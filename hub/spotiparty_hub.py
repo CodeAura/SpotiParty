@@ -411,7 +411,8 @@ class Hub:
         """The album on the screens, when the dashboard says so: always, or only while the music is paused or a
         break runs. None otherwise."""
         mode = self.cfg.get("album_show", "off")
-        if mode == "off" or not self.album:
+        # Photos switched off in the dashboard: no slideshow either (a pause shows the pause sign only).
+        if mode == "off" or not self.album or not self.cfg.get("photos_on", True):
             return None
         if mode == "pause":
             p = self.spotify.player

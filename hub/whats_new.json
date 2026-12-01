@@ -1,9 +1,9 @@
 {
-  "version": "3.10.1",
-  "title": "Nieuw in SpotiParty 3.10.1",
+  "version": "3.10.2",
+  "title": "Nieuw in SpotiParty 3.10.2",
   "items": [
-    ["pause", "Gepauzeerd? Dan foto's", "Pauzeer je de muziek, dan zegt de slideshow bovenaan dat de muziek gepauzeerd is, met de foto's eronder."],
-    ["images", "Fotoalbum als slideshow", "Zet het fotoalbum op de schermen, altijd of als de muziek stilstaat. De naam en het bericht staan nu onder de foto."],
+    ["images", "Foto's uit is echt uit", "Zet je foto's uit bij Berichten, dan komt er geen slideshow in beeld en verdwijnt Bekijk je foto's van de gastenpagina. Een pauze toont dan alleen het pauzeteken."],
+    ["pause", "Gepauzeerd? Dan foto's", "Staan foto's aan, dan zegt de slideshow bovenaan dat de muziek gepauzeerd is, met de foto's eronder."],
     ["message-square-text", "Wachtrij voor berichten", "Gasten zien hoeveelste ze zijn, en het scherm hoeveel berichten er nog wachten."]
   ]
 }

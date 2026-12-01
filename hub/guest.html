@@ -343,9 +343,9 @@ function render() {
   $("message").hidden = !s.msg_on;
   $("msg-how").textContent = s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
     : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
-  $("album-link").hidden = !s.album;
-  // Photos can be switched off in the dashboard: then no picker (and a chosen photo goes).
+  // Photos can be switched off in the dashboard: then no picker (and a chosen photo goes), and no link to your photos.
   const photos = s.photos_on !== false;
+  $("album-link").hidden = !s.album || !photos;
   $("msg-pick").hidden = !photos;
   if (!photos && photo) setPhoto("");
   if (s.msg_on) renderQueue(s.msg_queue);

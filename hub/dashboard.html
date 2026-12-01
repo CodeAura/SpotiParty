@@ -366,7 +366,7 @@
         <option value="pause">Als de muziek gepauzeerd is of tijdens een pauze</option>
         <option value="on">Altijd</option>
       </select>
-      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Met een QR-code erbij: wie hem scant, ziet en downloadt alle foto's.</p>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Met een QR-code erbij: wie hem scant, ziet en downloadt alle foto's. Staan foto's uit, dan is er geen slideshow.</p>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
     </div>
@@ -861,6 +861,7 @@ function renderParty() {
   $("ms-auto").checked = !!pa.msg_auto;
   $("ms-photos").checked = pa.photos_on !== false;
   if (document.activeElement !== $("ms-show")) $("ms-show").value = pa.album_show || "off";
+  $("ms-show").disabled = pa.photos_on === false;   // no photos, no slideshow
   $("ms-queue").innerHTML = pa.msg_on && pa.msg_queue ? `<b>${pa.msg_queue}</b> ${pa.msg_queue === 1 ? "bericht" : "berichten"} in de wachtrij voor het scherm` : "";
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
