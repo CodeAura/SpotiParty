@@ -11,7 +11,7 @@ daarna die Hub.
 
 | Wat je krijgt | |
 | --- | --- |
-| **Container** | Debian 12, unprivileged, 1 core, 512 MB geheugen, 4 GB schijf |
+| **Container** | Debian (13 of 12), unprivileged, met sudo, 1 core, 512 MB geheugen, 4 GB schijf |
 | **Start** | Vanzelf, als Proxmox opstart |
 | **Netwerk** | Een eigen adres in je netwerk (DHCP of een vast adres), zodat tv's en telefoons de Hub vinden |
 | **Updates** | Elke nacht rond 04:30 de nieuwste release, nooit tijdens een feest |
@@ -39,12 +39,17 @@ Let op: dit is de shell van de **host** zelf, niet van een container of VM.
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
 ```
 
-Het script:
+Het script stelt eerst een paar vragen. Druk op Enter om de voorgestelde keuze te nemen:
 
-1. zoekt de nieuwste Debian 12-template en downloadt die als je hem nog niet hebt;
-2. maakt de container met het eerstvolgende vrije nummer en start hem;
-3. installeert Git en Python erin, haalt de nieuwste SpotiParty-release op en draait `server/install.sh`;
-4. toont aan het eind het adres van het dashboard.
+* **IP-adres:** `dhcp` (je router kiest er een) of een vast adres, zoals `192.168.1.50`. Bij een vast adres stelt het de gateway van je Proxmox-host voor, en het controleert of het adres nog vrij is;
+* **containernummer**, **naam** en **poort**.
+
+Je ziet daarna een overzicht; met **J** gaat het door. Dan:
+
+1. zoekt het de nieuwste Debian-template (13 of 12) en downloadt die als je hem nog niet hebt;
+2. maakt het de container en start hem;
+3. installeert het Git, Python en **sudo** erin, haalt de nieuwste SpotiParty-release op en draait `server/install.sh`;
+4. toont het aan het eind het adres van het dashboard (dat staat ook bij de container in Proxmox, onder **Summary**).
 
 Dat duurt een paar minuten, vooral het downloaden van de template.
 
@@ -89,7 +94,7 @@ bash proxmox.sh --ctid 120 --ip 192.168.1.50/24 --gw 192.168.1.1
 | `--hostname spotiparty` | `spotiparty` | De naam van de container |
 | `--storage local-lvm` | `local-lvm`, anders de eerste die kan | Waar de schijf van de container komt |
 | `--bridge vmbr0` | `vmbr0` | De netwerkbrug |
-| `--ip 192.168.1.50/24` | `dhcp` | Een vast adres (met netmasker) |
+| `--ip 192.168.1.50` | `dhcp` | Een vast adres (`/24` als je geen netmasker opgeeft; de gateway is dan die van de host) |
 | `--gw 192.168.1.1` | | De gateway bij een vast adres, meestal je router |
 | `--vlan 20` | | Een VLAN-tag op de netwerkkaart |
 | `--memory 512` `--disk 4` `--cores 1` | 512 MB, 4 GB, 1 | Geheugen, schijf en cores |

@@ -1,7 +1,12 @@
 {
-  "version": "3.11.7",
-  "title": "Nieuw in SpotiParty 3.11.7",
+  "version": "3.11.8",
+  "title": "Nieuw in SpotiParty 3.11.8",
   "items": [
+    [
+      "download",
+      "Bijwerken werkt nu ook op je server",
+      "Kloonde je SpotiParty zelf op de server, dan lukt bijwerken vanuit het dashboard nu ook. Gaat er iets mis, dan zie je welk commando faalde."
+    ],
     [
       "music",
       "Spotify koppelen zonder plakken",
@@ -21,11 +26,6 @@
       "play",
       "Bedienen na een lange pauze",
       "Afspelen en Volgende werken weer als de muziek lang op pauze stond, ook als de Hub intussen opnieuw is opgestart."
-    ],
-    [
-      "sliders-horizontal",
-      "Een echt dashboard",
-      "Bovenaan zie je in een oogopslag wat er speelt, hoeveel schermen en gasten er zijn, de berichten in de wachtrij en de foto's."
     ]
   ]
 }

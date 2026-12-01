@@ -126,16 +126,23 @@ DATA="$DATA"
 NOW="\${1:-}"
 # Asked from the dashboard: that is "now", music or not.
 if [ -e "\$DATA/update-now" ]; then rm -f "\$DATA/update-now"; NOW=--now; fi
-# What the dashboard shows under Updates.
+# What the dashboard shows under Updates (quotes and backslashes out: it is JSON).
 status() {
-  printf '{"state": "%s", "msg": "%s", "at": %s}\n' "\$1" "\$2" "\$(date +%s)" > "\$DATA/update-status.json"
+  msg="\$(printf '%s' "\$2" | tr -d '"\\\\' | tr '\n' ' ')"
+  printf '{"state": "%s", "msg": "%s", "at": %s}\n' "\$1" "\$msg" "\$(date +%s)" > "\$DATA/update-status.json"
   chown spotiparty: "\$DATA/update-status.json" 2>/dev/null || true
 }
-trap 'status error "Bijwerken mislukte. Kijk in het logboek: journalctl -u spotiparty-update"' ERR
+# A failure says which command failed, in the dashboard too.
+trap 'status error "Bijwerken mislukte bij: \$BASH_COMMAND. Logboek: journalctl -u spotiparty-update"' ERR
 status checking "Zoeken naar een nieuwe versie..."
+# systemd starts this without HOME; and git refuses a folder of another user (cloned by you, run as root) unless
+# it is marked safe. Both only for this run, nothing in your git settings changes.
+export HOME="\${HOME:-/root}" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="\$SRC"
 cd "\$SRC"
+owner="\$(stat -c %u:%g "\$SRC")"
 git fetch -q --tags --force origin
-latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
+# sed, not head: head stops reading early, and with pipefail that fails the whole line.
+latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
 [ -n "\$latest" ] || { echo "Geen release gevonden op GitHub."; status error "Geen release gevonden op GitHub."; exit 0; }
 # Only forward: a checkout that already contains this release (or is newer) stays as it is.
 if git merge-base --is-ancestor "\$latest" HEAD; then
@@ -165,6 +172,7 @@ fi
 echo "SpotiParty bijwerken naar \$latest"
 status installing "Bijwerken naar \$latest... De Hub start zo opnieuw."
 git -c advice.detachedHead=false checkout -q "\$latest"
+chown -R "\$owner" "\$SRC"   # git ran as root: the folder stays its owner's
 exec "\$SRC/server/install.sh" --port "\$PORT"
 EOF
   chmod 755 "$UPD"
