@@ -152,6 +152,7 @@ class Hub:
         self.screens = {}       # id -> {name, kind, ip, seen, song}
         self.notice = None      # {id, text, style, until (ms or 0 = until removed), targets}
         self.brk = None         # {id, title, minutes, until (ms), targets}
+        self.held = False       # the last song Spotify reported was paused (it may report none after a while)
         self.ident = {}         # screen id -> until (ms)
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
@@ -415,11 +416,13 @@ class Hub:
         if mode == "off" or not self.album or not self.cfg.get("photos_on", True):
             return None
         if mode == "pause":
-            # Paused: anything but "the account plays now". After a few minutes on pause Spotify reports no song at
-            # all (the device went idle); that is still the host's pause, so the photos stay.
+            # Paused: a song that stopped. After a few minutes on pause Spotify reports no song at all (the device
+            # went idle); that is still the host's pause, so the photos stay. But nothing played yet (or it played
+            # out) is no pause: then the screens say "Zet muziek aan in Spotify".
             p = self.spotify.player
-            playing = bool(p and p.get("playing") and time.time() - p["at"] < 60)
-            paused = self.spotify.linked() and not playing
+            if p and p.get("title"):
+                self.held = not p.get("playing")
+            paused = self.spotify.linked() and self.held
             if not (paused or (self.brk and not self.brk.get("resumed"))):
                 return None
         return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in self.album[:60]],
