@@ -123,6 +123,8 @@ gevallen vanzelf.
 | Wat je ziet | Wat je doet |
 | --- | --- |
 | _dit is geen Proxmox VE-host_ | Je zit in een container of VM. Open de **Shell** van de node zelf. |
+| _IP-adres krijgen_ duurt lang | DHCP op die netwerkbrug is traag of werkt niet. Kies bij **Eigen instellingen** een vast IP-adres: dan is deze stap meteen klaar. |
+| _Internet bereiken_ duurt lang | De DNS-server die de container van Proxmox meekrijgt, antwoordt niet. Na 10 seconden gebruikt het script je router en 1.1.1.1. |
 | _de container komt niet op internet_ | De container kreeg geen adres of geen DNS. Kijk of DHCP werkt op die brug, of geef een vast adres met `--ip` en `--gw`. |
 | _de netwerkbrug vmbr0 bestaat niet_ | Kies je brug met `--bridge` (zie **System → Network** in Proxmox). |
 | _container 120 bestaat al_ | Kies een ander nummer met `--ctid`, of laat de optie weg. |

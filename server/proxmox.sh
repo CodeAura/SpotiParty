@@ -84,14 +84,14 @@ die() {
 
 # step "Message" command...: the command runs with its output in the log; a spinner turns while it does.
 step() {
-  local msg="$1" pid rc=0 i=0 frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+  local msg="$1" pid rc=0 i=0 t0=$SECONDS took="" frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
   shift
-  echo "=== $msg" >> "$LOG"
+  echo "=== $msg ($(date +%T))" >> "$LOG"
   "$@" >> "$LOG" 2>&1 &
   pid=$!
   if [ -t 1 ]; then
     while kill -0 "$pid" 2>/dev/null; do
-      printf '\r  %s%s%s %s ' "$YW" "${frames[i++ % 10]}" "$CL" "$msg"
+      printf '\r  %s%s%s %s %s%s s%s ' "$YW" "${frames[i++ % 10]}" "$CL" "$msg" "$DM" "$((SECONDS - t0))" "$CL"
       sleep 0.1
     done
   fi
@@ -102,7 +102,8 @@ step() {
     tail -n 15 "$LOG" | sed 's/^/    /' >&2
     die "Dit lukte niet: $msg"
   fi
-  printf '%s  %s %s\n' "$EL" "$OK" "$msg"
+  [ $((SECONDS - t0)) -lt 5 ] || took=" ${DM}($((SECONDS - t0)) s)${CL}"
+  printf '%s  %s %s%s\n' "$EL" "$OK" "$msg" "$took"
 }
 
 ipv4() {   # a.b.c.d, each 0-255
@@ -248,16 +249,36 @@ step "Container $CTID maken" pct create "$CTID" "$TSTORE:vztmpl/$TEMPLATE" \
   --rootfs "$STORAGE:$DISK" --net0 "$NET" --unprivileged 1 --features nesting=1 \
   --onboot 1 --description "SpotiParty Hub (https://github.com/CodeAura/SpotiParty)"
 step "Container starten" pct start "$CTID"
-online() {
+# Waiting for the network, in two parts so you see which one takes the time: an address (DHCP), then a name
+# lookup (DNS). Asked every second; a DNS that doesn't answer is replaced after 10 seconds.
+address() {
   local _
-  for _ in $(seq 1 60); do
-    pct exec "$CTID" -- getent hosts github.com >/dev/null 2>&1 && return 0
-    sleep 2
+  for _ in $(seq 1 120); do
+    pct exec "$CTID" -- hostname -I 2>/dev/null | grep -qE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' && return 0
+    sleep 1
   done
-  echo "De container komt niet op internet (DHCP, gateway of DNS?). Kijk met: pct enter $CTID"
+  echo "De container kreeg geen IP-adres. Werkt DHCP op $BRIDGE? Of kies een vast adres. Kijk met: pct enter $CTID"
   return 1
 }
-step "Wachten op het netwerk" online
+dns() {
+  local n gw
+  for n in $(seq 1 60); do
+    pct exec "$CTID" -- getent hosts github.com >/dev/null 2>&1 && return 0
+    if [ "$n" -eq 10 ]; then
+      # The container has an address but can't look up names: the DNS server Proxmox gave it doesn't answer
+      # (a host that uses 127.0.0.1 itself, for example). Use the router and a public one instead.
+      gw="$(pct exec "$CTID" -- ip route show default 2>/dev/null | awk '{print $3; exit}')"
+      echo "DNS antwoordt niet; nu via ${gw:+$gw en }1.1.1.1"
+      pct exec "$CTID" -- sh -c "printf '${gw:+nameserver $gw\\n}nameserver 1.1.1.1\\nnameserver 9.9.9.9\\n' > /etc/resolv.conf"
+      pct set "$CTID" --nameserver "${gw:+$gw }1.1.1.1" >/dev/null 2>&1 || true
+    fi
+    sleep 1
+  done
+  echo "De container heeft een adres maar komt niet op internet (gateway of firewall?). Kijk met: pct enter $CTID"
+  return 1
+}
+step "IP-adres krijgen" address
+step "Internet bereiken" dns
 
 # ---------- SpotiParty in the container ----------
 run() { pct exec "$CTID" -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive bash -c "$1"; }
