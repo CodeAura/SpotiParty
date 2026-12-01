@@ -57,7 +57,7 @@ http://127.0.0.1:8770/spotify/callback
 
 Het Hub-dashboard toont dit adres ook, bij **🎵 Muziek bedienen**. Draait je Hub op een andere poort, dan staat daar het juiste adres.
 
-Draait je Hub op een server (Linux, Proxmox, Docker), of wil je inloggen vanaf je telefoon? Zet dan **ook** dit adres erbij:
+Draait je Hub op een server (Linux, Proxmox, Docker), of log je in vanaf je telefoon? Dan plak je na het inloggen het adres in het dashboard. Wil je dat niet, zet dan **ook** dit adres erbij en vink het aan in het dashboard:
 
 ```
 https://spotiparty.netlify.app/callback.html

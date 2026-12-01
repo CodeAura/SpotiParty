@@ -929,10 +929,6 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Private-Network", "true")
         else:
             self.send_header("X-Frame-Options", "DENY")
-            self.send_header("Referrer-Policy", "no-referrer")
-            # Not the party screen (/scherm/): it loads lyrics from lrclib.net and talks to the Hub from other places.
-            if ctype.startswith("text/html") and not self.path.startswith("/scherm"):
-                self.send_header("Content-Security-Policy", self.CSP)
         self.end_headers()
         self.wfile.write(body)
 
@@ -947,12 +943,6 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return body if isinstance(body, dict) else None
         except (ValueError, OSError):
             return None
-
-    # The hub's own pages (dashboard, guest page, album) load nothing from elsewhere: a script slipped in through a
-    # guest's name could not phone home, and no other site may show them in a frame.
-    CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-           "img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
-           "object-src 'none'; form-action 'self'")
 
     def do_OPTIONS(self):
         # Chrome's private-network preflight for screens on another origin.

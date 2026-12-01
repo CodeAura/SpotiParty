@@ -1,16 +1,16 @@
 {
-  "version": "3.11.10",
-  "title": "Nieuw in SpotiParty 3.11.10",
+  "version": "3.11.11",
+  "title": "Nieuw in SpotiParty 3.11.11",
   "items": [
+    [
+      "music",
+      "Spotify koppelen op een server",
+      "Weer zoals vroeger: inloggen, het adres uit de adresbalk kopiëren en plakken. Zonder plakken kan ook, met een vinkje bij Muziek bedienen."
+    ],
     [
       "download",
       "Bijwerken werkt nu ook op je server",
       "Kloonde je SpotiParty zelf op de server, dan lukt bijwerken vanuit het dashboard nu ook. Gaat er iets mis, dan zie je welk commando faalde."
-    ],
-    [
-      "music",
-      "Spotify koppelen zonder plakken",
-      "Op een server of vanaf je telefoon kom je na het inloggen vanzelf terug bij je Hub. Zet daarvoor één keer het adres uit Muziek bedienen in je Spotify-app."
     ],
     [
       "download",
