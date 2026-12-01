@@ -117,6 +117,11 @@ class Hub:
         self.setup_remote = setup_remote
         self.data_dir = pathlib.Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        if os.name == "posix":   # hub.json holds the PIN and the Spotify login: not for other users on this computer
+            try:
+                os.chmod(self.data_dir, 0o700)
+            except OSError:
+                pass
         self.web_dir = pathlib.Path(web_dir)
         self.static_dir = pathlib.Path(static_dir)
         self.port = port
@@ -146,6 +151,7 @@ class Hub:
         self.ident = {}         # screen id -> until (ms)
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
+        self.lockouts = {}      # ip -> how often it was locked out: each time twice as long
         self.httpd = None
         self.udp = None
 
@@ -389,7 +395,11 @@ class Hub:
 
     def _save(self):
         tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.cfg, indent=2), "utf-8")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # readable by this user only
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(self.cfg, indent=2))
+        if os.name == "posix":
+            os.chmod(tmp, 0o600)   # an older .tmp kept its mode
         os.replace(tmp, self.file)
 
     @staticmethod
@@ -730,11 +740,15 @@ class Hub:
                 return False
             if secrets.compare_digest(str(pin), self.cfg["pin"]):
                 self.fails.pop(ip, None)
+                self.lockouts.pop(ip, None)
                 return True
+            # 5 wrong PINs: locked for a minute, then 2, 4, 8 ... up to an hour (a 4-digit PIN can't be tried through).
             n += 1
-            self.fails[ip] = [n, time.time() + 60 if n >= 5 else 0]
+            rounds = self.lockouts.get(ip, 0)
+            self.fails[ip] = [n, 0]
             if n >= 5:
-                self.fails[ip][0] = 0
+                self.lockouts[ip] = rounds + 1
+                self.fails[ip] = [0, time.time() + min(3600, 60 * 2 ** rounds)]
             return False
 
     # ---------- servers ----------
@@ -805,8 +819,30 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Private-Network", "true")
         else:
             self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            # Not the party screen (/scherm/): it loads lyrics from lrclib.net and talks to the Hub from other places.
+            if ctype.startswith("text/html") and not self.path.startswith("/scherm"):
+                self.send_header("Content-Security-Policy", self.CSP)
         self.end_headers()
         self.wfile.write(body)
+
+    def _body(self, cap):
+        """The JSON body, or None when it is missing a sane length, too big, or not JSON. Never reads more than cap
+        bytes, and never waits for bytes a client announced but doesn't send (a negative length did that)."""
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if not 0 <= n <= cap:
+                return None
+            body = json.loads(self.rfile.read(n) or b"{}")
+            return body if isinstance(body, dict) else None
+        except (ValueError, OSError):
+            return None
+
+    # The hub's own pages (dashboard, guest page, album) load nothing from elsewhere: a script slipped in through a
+    # guest's name could not phone home, and no other site may show them in a frame.
+    CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+           "img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
+           "object-src 'none'; form-action 'self'")
 
     def do_OPTIONS(self):
         # Chrome's private-network preflight for screens on another origin.
@@ -904,14 +940,11 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             # Guests on the home network: no PIN, only skip votes and quiz guesses, rate-limited per phone.
             if not self.hub.guest_ok(self.client_address[0]):
                 return self._send(429, {"error": "Even rustig aan."})
-            try:
-                n = int(self.headers.get("Content-Length", 0))
-                cap = 5 * 1024 * 1024 if url.path == "/api/guest/message" else 4096   # a message may carry a photo
-                if n > cap:
-                    return self._send(413, {"error": "Die foto is te groot."})
-                body = json.loads(self.rfile.read(n) or b"{}")
-            except (ValueError, OSError):
-                return self._send(400, {"error": "json"})
+            cap = 5 * 1024 * 1024 if url.path == "/api/guest/message" else 4096   # a message may carry a photo
+            body = self._body(cap)
+            if body is None:
+                big = self.headers.get("Content-Length", "0").isdigit() and int(self.headers["Content-Length"]) > cap
+                return self._send(413, {"error": "Die foto is te groot."}) if big else self._send(400, {"error": "json"})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)
             return self._send(code, obj)
         if not url.path.startswith("/api/admin/") and url.path != "/api/setup":
@@ -921,19 +954,16 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         if origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host", ""):
             return self._send(403, {"error": "origin"})
         if url.path == "/api/setup":
-            try:
-                body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 1024)) or b"{}")
-            except (ValueError, OSError):
+            body = self._body(1024)
+            if body is None:
                 return self._send(400, {"error": "json"})
             return self._send(*self.hub.setup(body.get("pin"), self.client_address[0]))
         if self.hub.needs_pin():
             return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
         if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
             return self._send(401, {"error": "PIN klopt niet."})
-        try:
-            n = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(min(n, 64 * 1024)) or b"{}")
-        except (ValueError, OSError):
+        body = self._body(64 * 1024)
+        if body is None:
             return self._send(400, {"error": "json"})
         try:
             code, obj = self.hub.admin(url.path[len("/api/admin/"):], body)

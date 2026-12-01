@@ -1,10 +1,8 @@
 {
-  "version": "3.9.0",
-  "title": "Nieuw in SpotiParty 3.9.0",
+  "version": "3.9.1",
+  "title": "Nieuw in SpotiParty 3.9.1",
   "items": [
-    ["images", "Foto's en een fotoalbum", "Gasten sturen een foto mee met hun bericht. Die komt groot op het scherm en in het fotoalbum. Berichten kunnen nu ook zonder jouw goedkeuring."],
-    ["mic-vocal", "Quiz verklapt niets meer", "Tijdens Raad het nummer verdwijnen Hierna en de Jam, en gaat Stem het volgende nummer uit."],
-    ["pause", "Pauzeteken en songteksten uit", "Gepauzeerd? De schermen tonen een groot pauzeteken. Songteksten zet je bij Feest uit voor alle schermen."],
-    ["monitor", "SpotiParty op Linux", "Nu ook als app voor Fedora, Bazzite en de Steam Deck."]
+    ["lock", "Beter beveiligd", "Je PIN en Spotify-login zijn alleen nog leesbaar voor jouw gebruiker op deze computer. Wie vaak een verkeerde PIN probeert, moet steeds langer wachten."],
+    ["images", "Foto's en een fotoalbum", "Gasten sturen een foto mee met hun bericht. Die komt groot op het scherm en in het fotoalbum."]
   ]
 }
