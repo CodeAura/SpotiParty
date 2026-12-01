@@ -88,7 +88,13 @@ De container gebruikt `network_mode: host`, zodat Android TV de Hub vanzelf vind
 het dashboard het goede adres toont. Dat werkt alleen op Linux. Op Docker Desktop (Mac of Windows) zet je in
 `server/docker-compose.yml` de regel `network_mode` uit en de `ports` aan; de tv vul je dan zelf het adres van de Hub in.
 
-**Bijwerken:** `git pull && docker compose up -d --build`. De instellingen staan in het volume `spotiparty-data`.
+**Bijwerken:** naast de Hub draait een kleine container `spotiparty-updater`. Druk in het dashboard onder **Hub → Updates** op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `spotiparty-data`.
+
+{% hint style="info" %}
+De updater gebruikt de Docker-socket (`/var/run/docker.sock`) om de Hub opnieuw te bouwen. Daarmee kan hij Docker op deze machine besturen. Wil je dat niet, start dan alleen de Hub met `docker compose up -d --build hub` en werk zelf bij met `git pull && docker compose up -d --build hub`.
+{% endhint %}
+
+Draaide je de Hub al met Docker vóór 3.11.6? Haal de nieuwe versie één keer zelf op met `git pull && docker compose up -d --build`; daarna staat de updater erbij.
 
 ## Spotify koppelen op een server
 

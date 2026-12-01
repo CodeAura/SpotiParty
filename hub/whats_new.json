@@ -1,11 +1,11 @@
 {
-  "version": "3.11.5",
-  "title": "Nieuw in SpotiParty 3.11.5",
+  "version": "3.11.6",
+  "title": "Nieuw in SpotiParty 3.11.6",
   "items": [
     [
       "download",
       "Bijwerken vanuit het dashboard",
-      "Draait je Hub op een Linux-server of in Proxmox? Onder Hub zie je nu je versie en de nieuwste, en werk je met één knop bij."
+      "Op een Linux-server, in Proxmox en nu ook in Docker: onder Hub zie je je versie en de nieuwste, en werk je met één knop bij."
     ],
     [
       "mic-vocal",

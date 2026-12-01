@@ -557,8 +557,13 @@ class Hub:
         threading.Thread(target=ask, daemon=True, name="hub-latest").start()
         return self._latest_tag
 
+    def updater(self):
+        """Is something watching update-now? The systemd path unit (server/install.sh, Proxmox) or the Docker
+        updater container (SPOTIPARTY_UPDATES=1 in server/docker-compose.yml)."""
+        return self.UPDATE_PATH_UNIT.exists() or os.environ.get("SPOTIPARTY_UPDATES") == "1"
+
     def update_state(self):
-        if not self.UPDATE_PATH_UNIT.exists():
+        if not self.updater():
             return {"server": False}
         try:
             status = json.loads((self.data_dir / "update-status.json").read_text("utf-8"))
@@ -691,7 +696,7 @@ class Hub:
                 self.party.new_party()
                 return 200, self.party.admin()
             if action == "update":
-                if not self.UPDATE_PATH_UNIT.exists():
+                if not self.updater():
                     return 400, {"error": "Deze Hub werkt zichzelf bij (de app), of draait in Docker: zie de handleiding."}
                 (self.data_dir / "update-now").write_text(str(int(time.time())), "utf-8")   # systemd starts the updater
                 return 200, {"update": self.update_state()}

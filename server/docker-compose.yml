@@ -1,6 +1,7 @@
 # The SpotiParty Hub with Docker Compose:
 #   cd server && docker compose up -d --build
-# Updating: git pull && docker compose up -d --build   (the settings stay in the volume)
+# Updating: "Bijwerken" in the dashboard (Hub -> Updates), every night at about 04:30 by the updater below, or by hand:
+#   git pull && docker compose up -d --build   (the settings stay in the volume)
 services:
   hub:
     build:
@@ -15,8 +16,25 @@ services:
     # ports:
     #   - "8770:8770"
     #   - "8771:8771/udp"
+    environment:
+      - SPOTIPARTY_UPDATES=1   # the updater below watches /data: the dashboard shows "Bijwerken"
     volumes:
       - spotiparty-data:/data
+
+  # Updates the hub to the newest release: when the dashboard asks, and every night (not while music plays).
+  # It needs the Docker socket to rebuild the hub (that gives it control over Docker on this machine). Don't want
+  # that? Leave this service out (or: docker compose up -d hub) and update by hand as above.
+  updater:
+    image: docker:27-cli
+    container_name: spotiparty-updater
+    restart: unless-stopped
+    network_mode: host
+    command: ["sh", "-c", "apk add --no-cache -q git && exec sh /src/server/docker-updater.sh"]
+    volumes:
+      - ..:/src
+      - spotiparty-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/localtime:/etc/localtime:ro
 
 volumes:
   spotiparty-data:
