@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.11.12](../../releases/tag/v3.11.12)** (nieuwste) | **Spotify koppelen opgeruimd:** het vinkje om via de SpotiParty-site terug te komen is weg; inloggen gaat weer alleen met het 127.0.0.1-adres. |
+| **[3.11.13](../../releases/tag/v3.11.13)** (nieuwste) | **Schermen starten altijd:** de Hub weigerde soms een bestand als een scherm opstartte, waardoor het bleef hangen. Ook: berichten passen op een staand scherm, en de songtekst kleurt niet meer mee. |
+| [3.11.12](../../releases/tag/v3.11.12) | **Spotify koppelen opgeruimd:** het vinkje om via de SpotiParty-site terug te komen is weg; inloggen gaat weer alleen met het 127.0.0.1-adres. |
 | [3.11.11](../../releases/tag/v3.11.11) | **Spotify koppelen op een server zoals vroeger:** weer met het 127.0.0.1-adres en plakken; zonder plakken is een vinkje. De beveiligingsheaders uit 3.9.1 zijn weg. |
 | [3.11.10](../../releases/tag/v3.11.10) | **Sneller netwerk in de Proxmox-installer:** het wachten is gesplitst in IP-adres en internet, met een teller, en een DNS die niet antwoordt wordt na 10 seconden vervangen. |
 | [3.11.9](../../releases/tag/v3.11.9) | **Proxmox-installer met vensters:** kies Standaard of Eigen instellingen (zoals een vast IP-adres) in vensters, en zie elke stap met een groen vinkje voorbijkomen. |
@@ -277,11 +278,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.11.12)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.11.13)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.11.12.exe`](../../releases/download/v3.11.12/SpotiParty-Setup-3.11.12.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.11.13.exe`](../../releases/download/v3.11.13/SpotiParty-Setup-3.11.13.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

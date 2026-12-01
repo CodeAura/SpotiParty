@@ -294,24 +294,16 @@ function showLines(index, note) {
 /** The next line with GSAP, whole lines only: all lines glide up one place, the line that was sung dims from white,
  *  and the new line grows from a little smaller and fainter. A jump (seeking, a new song) only fades the line in. */
 let lyricAt = -2;
-/** Livelier: the new line pops in with a little overshoot and a glow that fades, and while it is sung it fills
- *  from left to right (white over dimmed), as long as the line lasts until the next one. It waits while paused. */
-let lyricFill = null;
+/** Livelier: the new line pops in with a little overshoot and a glow that fades. */
 function lyricMotion(cur, step) {
   Motion.killTweensOf(lyricEls);
-  if (lyricFill) lyricFill.kill();
   if (step) {
     Motion.fromTo(lyricEls, { y: "1.3em" }, { y: 0, duration: .6, ease: "power3.out", stagger: .03, clearProps: "transform" });
     Motion.fromTo(lyricEls[0], { color: "#fff", filter: "blur(0px)" }, { color: "#fff5", filter: "blur(1.5px)", duration: .8, ease: "power1.out", clearProps: "color" });
   }
   Motion.fromTo(cur, { opacity: .2, scale: .9, transformOrigin: "0% 50%", filter: "drop-shadow(0 0 18px rgb(161 204 165 / .9))" },
-    { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.7)", filter: "drop-shadow(0 2px 8px rgb(0 0 0 / .55))", clearProps: "opacity,transform" });
-  // How long this line is sung: until the next line's time (at most 10 s; the last line gets 4 s).
-  const i = lyr.shown, next = lyr.times[i + 1], at = position() + 250 - lyricDelay;
-  const secs = Math.max(.6, Math.min(10, next !== undefined ? (next - at) / 1000 : 4));
-  cur.classList.toggle("sing", lyr.synced && i >= 0);
-  if (!cur.classList.contains("sing")) return;
-  lyricFill = Motion.fromTo(cur, { "--fill": "0%" }, { "--fill": "100%", duration: secs, ease: "none", paused: !(now && now.playing) });
+    { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.7)", filter: "drop-shadow(0 0 0px rgb(161 204 165 / 0))",
+      clearProps: "opacity,transform,filter" });
 }
 
 // The music paused (by the host): a big pause sign after a moment, not during a skip, the break or the quiz.
@@ -324,7 +316,6 @@ function showHeld() {
 
 setInterval(() => {
   showHeld();
-  if (lyricFill) lyricFill.paused(!(now && now.playing));   // the fill waits while the music is paused
   if (!now) return;
   const p = position();
   if (now.durationMs > 0) $("bar").firstElementChild.style.width = (p / now.durationMs) * 100 + "%";

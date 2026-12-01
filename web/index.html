@@ -132,10 +132,6 @@
   #lyrics .l1 { font-size: clamp(18px, 6cqh, 64px); font-weight: 700; white-space: normal;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: .3em 0; }
   #lyrics .l1.enter { animation: rise .26s ease-out; }
-  /* The line being sung fills from left to right (GSAP moves --fill); the rest of it stays dimmed until then. */
-  #lyrics .l1.sing { --fill: 0%; color: transparent; -webkit-background-clip: text; background-clip: text;
-    background-image: linear-gradient(90deg, #fff calc(var(--fill) - 6%), #ffffff70 calc(var(--fill) + 6%)); text-shadow: none; }
-  #lyrics .l1.sing { filter: drop-shadow(0 2px 8px rgb(0 0 0 / .55)); }   /* text-shadow can't show through clipped text */
   #lyrics .l2 { font-size: clamp(13px, 3.8cqh, 40px); color: #fff9; }
   #lyrics .l3 { font-size: clamp(12px, 3cqh, 30px); color: #fff5; }
   #lyrics.note .l1 { font-size: clamp(14px, 3.8cqh, 36px); font-weight: 500; color: #fffc; }
@@ -359,6 +355,15 @@
     .qrcard > div { display: none; }
     .game { display: none; }
     #shout { align-self: center; margin-bottom: 1.5cqh; }
+    /* Standing up: the message may wrap, so nothing sticks out of its box. With a photo: the photo on top, the
+       words and "nog 3 in de wachtrij" underneath. */
+    #shout { flex-wrap: wrap; justify-content: center; max-width: 92cqw; border-radius: 3cqh; row-gap: .5em; }
+    #shout span { white-space: normal; flex: 0 1 auto; }
+    #shout.withphoto { padding: 1.4cqh; font-size: clamp(14px, 2.8cqh, 32px); }
+    #shout.withphoto img { flex: 0 0 100%; width: 100%; max-width: none; height: 15cqh; }
+    #shout.withphoto span { -webkit-line-clamp: 2; }
+    /* A message takes room: then only the line being sung, so nothing slides under the QR code. */
+    body:has(#shout:not([hidden])) #lyrics .l2 { display: none; }
   }
   @container (max-height: 260px) {
     #lyrics .l0, #lyrics .l2, #lyrics .l3 { display: none; }
@@ -588,5 +593,9 @@
 <script src="qr.js"></script>
 <script src="party.js"></script>
 <script src="hub.js"></script>
+<script>
+// A script that didn't arrive (a busy network, a Hub that was restarting) left the screen dead for good: try again.
+if (typeof Hub === "undefined" || typeof setNow === "undefined") setTimeout(() => location.reload(), 3000);
+</script>
 </body>
 </html>

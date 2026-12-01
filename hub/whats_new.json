@@ -1,7 +1,17 @@
 {
-  "version": "3.11.12",
-  "title": "Nieuw in SpotiParty 3.11.12",
+  "version": "3.11.13",
+  "title": "Nieuw in SpotiParty 3.11.13",
   "items": [
+    [
+      "monitor",
+      "Schermen starten altijd",
+      "Bleef een scherm soms hangen op Koppel je Spotify aan de Hub? Dat is opgelost."
+    ],
+    [
+      "message-square-text",
+      "Berichten op een staand scherm",
+      "De foto staat bovenaan, de tekst eronder, en alles past in de box."
+    ],
     [
       "music",
       "Spotify koppelen werkt weer",
@@ -16,16 +26,6 @@
       "download",
       "Bijwerken vanuit het dashboard",
       "Op een Linux-server, in Proxmox en nu ook in Docker: onder Hub zie je je versie en de nieuwste, en werk je met één knop bij."
-    ],
-    [
-      "mic-vocal",
-      "Songteksten lopen mee",
-      "De regel die gezongen wordt kleurt mee. En stond de tekst bij sommige nummers stil, dan zoekt SpotiParty nu een versie die meeloopt."
-    ],
-    [
-      "play",
-      "Bedienen na een lange pauze",
-      "Afspelen en Volgende werken weer als de muziek lang op pauze stond, ook als de Hub intussen opnieuw is opgestart."
     ]
   ]
 }

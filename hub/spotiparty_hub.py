@@ -859,7 +859,7 @@ class Hub:
     # ---------- servers ----------
     def start(self):
         handler = functools.partial(HubHandler, self)
-        self.httpd = http.server.ThreadingHTTPServer(("0.0.0.0", self.port), handler)
+        self.httpd = HubServer(("0.0.0.0", self.port), handler)
         self.httpd.daemon_threads = True
         threading.Thread(target=self.httpd.serve_forever, daemon=True, name="hub-http").start()
         threading.Thread(target=self._spotify_loop, daemon=True, name="hub-spotify-now").start()
@@ -893,6 +893,13 @@ class Hub:
         if self.udp:
             u, self.udp = self.udp, None
             u.close()
+
+
+class HubServer(http.server.ThreadingHTTPServer):
+    # The default backlog is 5 waiting connections: a screen asks for its 6 scripts at once, and a phone or TV got
+    # the 6th refused, so the screen never started. Room for many screens and phones at the same moment.
+    request_queue_size = 128
+    daemon_threads = True
 
 
 class HubHandler(http.server.BaseHTTPRequestHandler):
