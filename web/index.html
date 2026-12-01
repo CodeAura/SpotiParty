@@ -67,14 +67,15 @@
   #next .list { padding: .9em 1em .7em; border-radius: 1.4em; }
   #next .list .head { display: flex; align-items: center; gap: .5em; margin-bottom: .45em; }
   #next .list .head .ic { color: var(--accent); }
-  #next .row { display: flex; align-items: center; gap: .7em; padding: .32em 0; min-width: 0; }
+  /* Every row as tall as a cover, with or without one: the list keeps even spacing whatever the queue holds. */
+  #next .row { display: flex; align-items: center; gap: .7em; padding: .32em 0; min-width: 0; min-height: 2.84em; box-sizing: border-box; }
   #next .row + .row { border-top: 1px solid rgb(255 255 255 / .1); }
-  #next .row b { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center;
+  #next .row b { flex: none; width: 2.82em; height: 2.82em; border-radius: 50%; display: grid; place-items: center;
     font-size: .78em; background: rgb(255 255 255 / .12); }
-  #next .row:first-child b { background: var(--accent); color: #000; }
+  #next .head + .row b { background: var(--accent); color: #000; }
   #next .cov { flex: none; width: 2.2em; height: 2.2em; border-radius: 50%; object-fit: cover; display: block;
     box-shadow: 0 0 0 .14em rgb(255 255 255 / .22); animation: spin-in .7s cubic-bezier(.2, .9, .25, 1) both; }
-  #next .row:first-child .cov { box-shadow: 0 0 0 .16em var(--accent); }
+  #next .head + .row .cov { box-shadow: 0 0 0 .16em var(--accent); }
   #next .pill .cov { width: 1.9em; height: 1.9em; margin: -.2em 0; }
   #next .list.g .cov { animation: none; }   /* GSAP brings these in */
   @keyframes spin-in { from { opacity: 0; transform: rotate(-90deg) scale(.6); } }
@@ -95,6 +96,13 @@
   #hubdown .ic { color: #ffb4ab; }
   #hubdown div { min-width: 0; }
   #hubdown small { display: block; font-weight: 500; font-size: .7em; opacity: .85; }
+  /* Something new for the guests (the host switched it on): the same pill as "Hub niet verbonden", in green. */
+  #newpill { left: 0; right: 0; width: fit-content; margin: 0 auto; background: linear-gradient(135deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05)),
+    color-mix(in srgb, var(--accent) 30%, rgb(10 20 12 / .6)); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  #newpill .dot { width: .6em; height: .6em; border-radius: 50%; background: var(--accent); flex: none;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); animation: ping 1.8s ease-out infinite; }
+  #newpill .ic { color: var(--accent); }
+  #newpill small { display: block; font-weight: 500; font-size: .7em; opacity: .9; }
   @keyframes ping { 70% { box-shadow: 0 0 0 .7em transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
   /* "Raad het nummer": the song stays hidden while guests guess, then the answer and the top 5. */
@@ -133,6 +141,12 @@
     text-align: center; padding: 0 10cqw 18cqh; font-size: clamp(16px, 4.5cqh, 44px); font-weight: 700;
     white-space: pre-line; }
   body.idle #idle { display: flex; }
+  /* Nothing plays: the logo above the message, slowly floating (GSAP). */
+  #idlemark { position: absolute; left: 0; right: 0; top: 22cqh; margin: 0 auto; width: clamp(56px, 18cqh, 200px); display: none;
+    filter: drop-shadow(0 3cqh 6cqh rgb(161 204 165 / .25)); }
+  #idlemark svg { display: block; width: 100%; height: auto; }
+  body.idle #idlemark { display: block; }
+  body.idle #idle { padding-top: 16cqh; }
   body.idle #song, body.idle #lyrics { visibility: hidden; }
 
   /* Never under the song column (cover, bar, Hierna): from the right edge up to just right of it. */
@@ -416,6 +430,7 @@
   </section>
 </main>
 
+<div id="idlemark"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="idle-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#idle-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg></div>
 <div id="idle">Zet muziek aan</div>
 <div id="quiz" class="coverbg" hidden><div class="card glass"></div></div>
 <div id="votes" class="pilltop glass" hidden><i data-icon="thumbs-down"></i><span></span><div class="meter"><i></i></div></div>
@@ -465,6 +480,7 @@
   </div>
 </div>
 <div id="ident" hidden></div>
+<div id="newpill" class="pilltop glass" hidden><span class="dot"></span><i data-icon="sparkles"></i><div><span class="t"></span><small>Scan de QR-code en doe mee op je telefoon</small></div></div>
 <div id="hubdown" class="pilltop glass" hidden><span class="dot"></span><i data-icon="wifi-off"></i><div>Hub niet verbonden<small></small></div></div>
 
 <div id="tools">

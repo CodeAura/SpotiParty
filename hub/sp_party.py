@@ -89,11 +89,13 @@ class Party:
         self.scores = {}                     # voter -> {"name", "pts", "quiz", "bingo", "next"}
         self.names = {}                      # voter -> name
         self.winner_until = 0.0              # "Winnaar van de avond" on the screens until then
+        self.winner_kind = "winner"          # ... or "stand": the Tussenstand
         # Messages
         self.msgs = []                       # waiting for the host: {id, voter, name, text, at}
         self.shown = []                      # approved, still to show: {id, name, text}
         self.msg_now = None                  # on the screens now: {id, name, text, until}
         self.msg_last = {}                   # voter -> when they last sent one
+        self.guests_seen = {}                # voter -> when their guest page last asked
         # A playlist for "Stem het volgende nummer" and bingo
         self.pool = []                       # [{id, uri, title, artist}]
         self.pool_name = ""
@@ -142,11 +144,13 @@ class Party:
         order = sorted(self.scores, key=lambda v: -self.scores[v]["pts"])
         return order.index(voter) + 1 if voter in order else 0
 
-    def show_winner(self):
-        """The winner of the evening (and the top 5) on every screen, for a while."""
+    def show_winner(self, kind="winner"):
+        """The winner of the evening (and the top 5) on every screen, for a while. kind "stand": the standings so
+        far (Tussenstand), the same board halfway through the party."""
         if not self.scores:
             return False
         self.winner_until = time.time() + WINNER_SHOW_S
+        self.winner_kind = "stand" if kind == "stand" else "winner"
         return True
 
     def new_party(self):
@@ -160,9 +164,28 @@ class Party:
         self.new_party()
 
     # ---------- skip votes ----------
+    GUEST_ACTIVE_S = 30    # a guest page that asked within this long counts as open
+
+    def seen(self, voter: str):
+        """A guest page asked for its state: that guest is here (for "Automatisch" skip votes)."""
+        now = time.time()
+        self.guests_seen[voter] = now
+        if len(self.guests_seen) > 500:
+            self.guests_seen = {v: t for v, t in self.guests_seen.items() if now - t < self.GUEST_ACTIVE_S}
+
+    def need(self) -> int:
+        """Votes needed to skip: the dashboard's number, or with "Automatisch" (0) more than half of the guests
+        who have the guest page open (5 guests: 3 votes)."""
+        n = int(self.cfg.get("vote_needed", 3))
+        if n > 0:
+            return n
+        now = time.time()
+        here = sum(1 for t in self.guests_seen.values() if now - t < self.GUEST_ACTIVE_S)
+        return max(1, here // 2 + 1)
+
     def vote(self, voter: str):
         """Returns (votes, needed, skip_now)."""
-        need = max(1, int(self.cfg.get("vote_needed", 3)))
+        need = self.need()
         if not self.cfg.get("vote_on") or not self.song:
             return len(self.voters), need, False
         self.voters.add(voter)
@@ -390,7 +413,7 @@ class Party:
     def screen(self, now_ms: int):
         out, now = {}, now_ms / 1000
         if self.cfg.get("vote_on") and self.voters:
-            out["votes"] = [len(self.voters), max(1, int(self.cfg.get("vote_needed", 3)))]
+            out["votes"] = [len(self.voters), self.need()]
         r = self.round
         if self.quiz_on and r:
             if now < r["until"]:
@@ -418,14 +441,14 @@ class Party:
                 out["bingo"]["show"] = {"name": b["show"]["name"], "rank": b["show"]["rank"],
                                         "until": int(b["show"]["until"] * 1000)}
         if now < self.winner_until and self.scores:
-            out["winner"] = {"until": int(self.winner_until * 1000), "top": self.top()}
+            out["winner"] = {"until": int(self.winner_until * 1000), "top": self.top(), "kind": self.winner_kind}
         return out or None
 
     def guest(self, voter: str) -> dict:
         r, now = self.round, time.time()
         g = (r or {}).get("guesses", {}).get(voter, {})
         out = {"vote_on": bool(self.cfg.get("vote_on")), "voted": voter in self.voters,
-               "votes": [len(self.voters), max(1, int(self.cfg.get("vote_needed", 3)))],
+               "votes": [len(self.voters), self.need()],
                "quiz_on": self.quiz_on, "name": self.names.get(voter, ""),
                "round": {"id": r["id"], "open": now < r["until"], "left": max(0, int(r["until"] - now)),
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
@@ -449,11 +472,12 @@ class Party:
         b = self.bingo
         return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0),
                 "lyrics_on": self.cfg.get("lyrics_on", True), "vote_on": bool(self.cfg.get("vote_on")),
-                "vote_needed": self.cfg.get("vote_needed", 3), "votes": len(self.voters),
+                "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
+                "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
                 "quiz_on": self.quiz_on, "top": self.top(20),
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
                             "next": s.get("next", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
-                "winner_showing": time.time() < self.winner_until,
+                "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
                 "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),

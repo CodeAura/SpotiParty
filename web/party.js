@@ -281,10 +281,24 @@ function showLines(index, note) {
     const s = at >= 0 && at < lyr.lines.length ? lyr.lines[at] : "";
     el.textContent = !s && i === 1 ? "♪" : s;
   });
-  const cur = lyricEls[1];
+  const cur = lyricEls[1], step = index === lyricAt + 1;
+  lyricAt = index;
+  if (Motion) { lyricMotion(cur, step); return; }
   cur.classList.remove("enter");
   void cur.offsetWidth;
   cur.classList.add("enter");
+}
+/** The next line with GSAP, whole lines only: all lines glide up one place, the line that was sung dims from white,
+ *  and the new line grows from a little smaller and fainter. A jump (seeking, a new song) only fades the line in. */
+let lyricAt = -2;
+function lyricMotion(cur, step) {
+  Motion.killTweensOf(lyricEls);
+  if (step) {
+    Motion.fromTo(lyricEls, { y: "1.3em" }, { y: 0, duration: .55, ease: "power3.out", clearProps: "transform" });
+    Motion.from(lyricEls[0], { color: "#fff", duration: .8, ease: "power1.out", clearProps: "color" });
+  }
+  Motion.fromTo(cur, { opacity: .25, scale: .94, transformOrigin: "0% 50%" },
+    { opacity: 1, scale: 1, duration: .55, ease: "power3.out", clearProps: "opacity,transform" });
 }
 
 // The music paused (by the host): a big pause sign after a moment, not during a skip, the break or the quiz.
@@ -886,6 +900,22 @@ function splashIntro(gs, el, logo, hold, done) {
     .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold)
     .to(el, { opacity: 0, duration: .5, ease: "power1.out" }, hold + .2);
 }
+
+/** The logo above "Zet muziek aan": it pops in and then floats gently, only while nothing plays. */
+const idleFloat = Motion && Motion.timeline({ repeat: -1, yoyo: true, paused: true })
+  .to("#idlemark", { y: "-2cqh", rotation: 3, duration: 2.4, ease: "sine.inOut" })
+  .to("#idlemark circle", { scale: 1.25, transformOrigin: "50% 50%", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+let idleShown = false;
+function idleMotion() {
+  const idle = document.body.classList.contains("idle");
+  if (!Motion || idle === idleShown) return;
+  idleShown = idle;
+  if (idle) {
+    Motion.fromTo("#idlemark", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .9, ease: "back.out(1.7)" });
+    idleFloat.play();
+  } else idleFloat.pause();
+}
+setInterval(idleMotion, 500);
 
 // ---------- start ----------
 (async () => {

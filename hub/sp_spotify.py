@@ -229,12 +229,15 @@ class Spotify:
                                     "client_id": self.cfg["sp_client"]}, acct), acct, save=acct in self._accounts())
         return acct["access"]
 
-    def _call(self, method: str, path: str, acct=None):
+    def _call(self, method: str, path: str, acct=None, body=None):
         """(status, json or None) for an account (the active one by default). Retries once with a fresh token."""
         acct = acct or self.active()
         for force in (False, True):
-            req = urllib.request.Request(API + path, method=method, data=b"" if method in ("PUT", "POST") else None,
-                                         headers={"Authorization": "Bearer " + self._access(acct, force)})
+            data = json.dumps(body).encode() if body is not None else (b"" if method in ("PUT", "POST") else None)
+            headers = {"Authorization": "Bearer " + self._access(acct, force)}
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+            req = urllib.request.Request(API + path, method=method, data=data, headers=headers)
             try:
                 with urllib.request.urlopen(req, timeout=8) as r:
                     raw = r.read()
@@ -269,6 +272,10 @@ class Spotify:
         else:
             method = {"play": "PUT", "pause": "PUT", "next": "POST", "previous": "POST"}[cmd]
             st, body = self._call(method, "/me/player/" + cmd)
+            if st == 404 and cmd == "pause":
+                return   # after a long pause the device went idle: it is paused already
+            if st == 404 and self._wake(cmd):
+                return
         if st in (200, 202, 204):
             threading.Timer(0.8, self.refresh).start()
             return
@@ -283,6 +290,22 @@ class Spotify:
         if st == 403 and cmd in ("play", "pause"):
             return   # already playing / already paused: nothing to do
         raise SpotifyError(f"Spotify zei {st}" + (f" ({message})" if message else "") + ".")
+
+    def _wake(self, cmd: str) -> bool:
+        """After a few minutes on pause Spotify forgets the device ("no active device"). Wake the last one the account
+        played on (playback moves back to it), then skip if that was asked. False when there is none to wake."""
+        d, act = self.cfg.get("sp_device") or {}, self.active() or {}
+        dev = d.get("id") if d.get("acct") == act.get("key") else ""   # a device of this account only
+        if not dev:
+            return False
+        st, _ = self._call("PUT", "/me/player", body={"device_ids": [dev], "play": cmd == "play"})
+        if st not in (200, 202, 204):
+            return False
+        if cmd in ("next", "previous"):
+            time.sleep(0.6)
+            self._call("POST", "/me/player/" + cmd)
+        threading.Timer(0.8, self.refresh).start()
+        return True
 
     # ---------- playlists and the queue (the party games) ----------
     def _error(self, st, body, what):
@@ -374,6 +397,11 @@ class Spotify:
             return
         self.player_err = ""
         if st == 204 or not p or not p.get("item"):
+            prev = self.player or {}
+            if prev.get("title") and not prev.get("playing"):
+                # Paused for a while: Spotify reports nothing any more, but the song is still the one on pause.
+                self.player = dict(prev, at=time.time())
+                return
             self.player = {"title": "", "artist": "", "playing": False,
                            "device": (p or {}).get("device", {}).get("name", "") if p else "", "volume": None,
                            "at": time.time()}
@@ -381,6 +409,10 @@ class Spotify:
         item = p["item"]
         artists = ", ".join(a.get("name", "") for a in item.get("artists", [])) or (item.get("show") or {}).get("name", "")
         dev = p.get("device") or {}
+        if dev.get("id") and (self.cfg.get("sp_device") or {}).get("id") != dev["id"]:
+            self.cfg["sp_device"] = {"id": dev["id"], "name": dev.get("name", ""),   # to wake it after a long pause
+                                     "acct": (self.active() or {}).get("key", "")}
+            self.save()
         images = (item.get("album") or item.get("show") or {}).get("images") or []
         prev = self.player or {}
         same = prev.get("id") == item.get("id")

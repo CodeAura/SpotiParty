@@ -13,7 +13,7 @@ De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld.
 
 ## Komende nummers
 
-Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna"), **3** of **5**. De schermen tonen dan zoveel nummers uit de wachtrij van je Spotify-account.
+Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna") of **3**. De schermen tonen dan zoveel nummers uit de wachtrij van je Spotify-account, elk met zijn hoes in een rondje.
 
 Loopt de songtekst voor op wat je hoort? Kies bij **Songtekst later tonen** 0,5 tot 3 seconden. Spotify meldt de plek in het nummer net iets eerder dan je speaker hem laat horen; met deze instelling wachten alle schermen even.
 
@@ -23,7 +23,7 @@ Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauze
 
 ## 👎 Stemmen om over te slaan
 
-Zet **Gasten mogen stemmen om over te slaan** aan en kies hoeveel stemmen er nodig zijn (standaard 3). Gasten scannen de QR-code op het scherm en tikken op **Skip**. Zijn er genoeg stemmen, dan slaat de Hub het nummer over. Op het scherm zie je hoeveel stemmen er al zijn. Bij elk nieuw nummer begint de telling opnieuw.
+Zet **Gasten mogen stemmen om over te slaan** aan en kies hoeveel stemmen er nodig zijn (standaard 3). Gasten scannen de QR-code op het scherm en tikken op **Skip**. Zijn er genoeg stemmen, dan slaat de Hub het nummer over. Op het scherm zie je hoeveel stemmen er al zijn. Bij elk nieuw nummer begint de telling opnieuw. Vink je **Stemmen nodig automatisch** aan, dan is het meer dan de helft van de gasten die de gastenpagina open hebben: bij 5 gasten 3 stemmen, bij 10 gasten 6.
 
 ## 🎤 Raad het nummer
 
@@ -84,7 +84,7 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 

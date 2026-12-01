@@ -41,6 +41,7 @@ const Hub = (() => {
   function hubDown(why) {
     const el = $("hubdown");
     el.hidden = why === null;
+    if (why !== null) $("newpill").hidden = true;
     if (why !== null) el.querySelector("small").textContent = why;
   }
 
@@ -167,7 +168,7 @@ const Hub = (() => {
     if (!p) return null;
     if (p.quiz) return p.quiz;
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
-    if (p.winner) return { phase: "winner", id: "w" + p.winner.until, ...p.winner };
+    if (p.winner) return { phase: "winner", id: "w" + p.winner.until + (p.winner.kind || ""), ...p.winner };
     return null;
   }
 
@@ -209,7 +210,11 @@ const Hub = (() => {
       add("big", q.name);
       add("sub", "heeft een volle rij", "trophy");
     } else {
-      if (q.phase === "winner") {
+      if (q.phase === "winner" && q.kind === "stand") {
+        add("q", "Tussenstand", "trophy");
+        add("big", q.top && q.top.length ? q.top[0][0] : "");
+        add("sub", "staat nu bovenaan", "crown");
+      } else if (q.phase === "winner") {
         add("q", "Winnaar van de avond", "crown");
         add("big", q.top && q.top.length ? q.top[0][0] : "");
         add("sub", "", "trophy");
@@ -260,6 +265,7 @@ const Hub = (() => {
     // With skip votes or the quiz on, the QR code leads to the hub's guest page (the Jam link is on it too).
     const guest = d && d.guest && /^http:\/\/[\d.]+:\d+\/gast$/.test(d.guest) ? d.guest : "";
     const has = d && d.guest_has ? d.guest_has : null;
+    newOnGuestPage(has);
     if (jam !== hubJam || guest !== hubGuest || JSON.stringify(has) !== JSON.stringify(hubHas)) {
       hubJam = jam; hubGuest = guest; hubHas = has; showJam();
     }
@@ -357,6 +363,29 @@ const Hub = (() => {
       .fromTo(img, { scale: 1 }, { scale: 1.09, duration: SLIDE_MS / 1000 + 1.5, ease: "none" }, 0)
       .fromTo(cap, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power3.out" }, .6)
       .fromTo(count, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: "power2.out" }, .2);
+  }
+
+  /** The host switched something on for the guests: a pill at the top says what, for 15 seconds. Not when the screen
+   *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
+  const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
+    photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo" };
+  let guestHasSeen = null, newTimer = 0;
+  function newOnGuestPage(has) {
+    if (!has) return;
+    let fresh = guestHasSeen ? Object.keys(GUEST_NAMES).filter(k => has[k] && !guestHasSeen[k]) : [];
+    if (fresh.includes("msg")) fresh = fresh.filter(k => k !== "photos");   // messages on: photos come with them
+    guestHasSeen = has;
+    if (!fresh.length || !$("hubdown").hidden) return;
+    const pill = $("newpill"), names = fresh.map(k => GUEST_NAMES[k]);
+    pill.querySelector(".t").textContent = "Nieuw op de gastenpagina: " +
+      (names.length > 1 ? names.slice(0, -1).join(", ") + " en " + names[names.length - 1] : names[0]);
+    pill.hidden = false;
+    if (Motion) Motion.fromTo(pill, { y: "-8cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "back.out(1.6)" });
+    clearTimeout(newTimer);
+    newTimer = setTimeout(() => {
+      if (Motion) Motion.to(pill, { y: "-8cqh", opacity: 0, duration: .5, ease: "power2.in", onComplete: () => { pill.hidden = true; Motion.set(pill, { clearProps: "all" }); } });
+      else pill.hidden = true;
+    }, 15000);
   }
 
   function mmss(ms) {

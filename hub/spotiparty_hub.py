@@ -275,7 +275,7 @@ class Hub:
         out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
                                      "playing", "next", "device", "id")}
         # During the quiz no "Hierna": it would give the next answer away.
-        n = 0 if self.party.quiz_on else max(0, int(self.cfg.get("upnext", 3)))
+        n = 0 if self.party.quiz_on else max(0, min(3, int(self.cfg.get("upnext", 3))))
         out["upnext"] = (p.get("upnext") or [])[:n]
         out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
         out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
@@ -297,6 +297,7 @@ class Hub:
 
     def guest_state(self, voter):
         with self.lock:
+            self.party.seen(voter)
             out = self.party.guest(voter)
             m = self.music()
             r = self.party.round
@@ -527,6 +528,7 @@ class Hub:
                        # What the guest page offers, so the screen can say what scanning does.
                        guest_has={"jam": bool(self.jam), "skip": bool(self.cfg.get("vote_on")),
                                   "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
+                                  "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo)})
             for k in ("notice", "brk"):
                 if out[k]:
@@ -550,6 +552,7 @@ class Hub:
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
+                    "photos": len(self.album),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
     def admin(self, action, body):
@@ -634,7 +637,7 @@ class Hub:
                 return 200, {}
             if action == "party":
                 if "upnext" in b:
-                    self.cfg["upnext"] = max(0, min(5, int(b["upnext"])))
+                    self.cfg["upnext"] = max(0, min(3, int(b["upnext"])))
                 if "lyrics_on" in b:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "lyric_delay" in b:
@@ -642,7 +645,7 @@ class Hub:
                 if "vote_on" in b:
                     self.cfg["vote_on"] = bool(b["vote_on"])
                 if "vote_needed" in b:
-                    self.cfg["vote_needed"] = max(1, min(50, int(b["vote_needed"])))
+                    self.cfg["vote_needed"] = max(0, min(50, int(b["vote_needed"])))   # 0: automatic
                 self._save()
                 return 200, self.party.admin()
             if action == "quiz":
@@ -656,7 +659,7 @@ class Hub:
                 self.party.new_party()
                 return 200, self.party.admin()
             if action == "winner":
-                if not self.party.show_winner():
+                if not self.party.show_winner(str(b.get("kind", "winner"))):
                     return 400, {"error": "Er zijn nog geen punten: speel eerst een spel."}
                 return 200, self.party.admin()
             if action == "messages":
@@ -849,7 +852,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     STATIC = {"/": ("dashboard.html", "text/html; charset=utf-8"),
               "/qr.js": ("qr.js", "text/javascript; charset=utf-8"),
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
-              "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # the guest page's animations
+              "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
+              "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
@@ -997,7 +1001,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(200, self.hub.admin_state())
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
-            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js") else self.hub.static_dir) / name
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js") else self.hub.static_dir) / name
             try:
                 return self._send(200, raw=path.read_bytes(), ctype=ctype)
             except OSError:
