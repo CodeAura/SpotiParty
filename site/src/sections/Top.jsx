@@ -18,7 +18,7 @@ export function Nav() {
   }, { scope: ref });
   return (
     <>
-      <div className="concept"><span className="tag">Nieuw</span>SpotiParty 3.9: nu ook voor Linux en de Steam Deck, en gasten sturen foto's naar het scherm.</div>
+      <div className="concept"><span className="tag">Nieuw</span>SpotiParty 3.10: het fotoalbum als slideshow op je schermen, een wachtrij voor berichten en hoezen bij Hierna.</div>
       <nav ref={ref} className="nav">
         <div className="wrap">
           <a className="brand" href="#top" aria-label="SpotiParty"><img src="/assets/logo.svg" alt="SpotiParty" width="137" height="36" /></a>
