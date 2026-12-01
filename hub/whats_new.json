@@ -1,9 +1,9 @@
 {
-  "version": "3.10.3",
-  "title": "Nieuw in SpotiParty 3.10.3",
+  "version": "3.10.4",
+  "title": "Nieuw in SpotiParty 3.10.4",
   "items": [
+    ["list-music", "Hoes uit Hierna", "Begint het volgende nummer, dan vliegt zijn hoes uit Hierna omhoog en wordt hij de grote hoes op het scherm."],
     ["sparkles", "Vanavond aan", "Gasten zien bovenaan de gastenpagina wat er aanstaat en wat er nu gebeurt. Wat op ze wacht, licht op."],
-    ["images", "Foto's uit is echt uit", "Zet je foto's uit, dan komt er geen slideshow in beeld en verdwijnt Bekijk je foto's van de gastenpagina."],
-    ["pause", "Gepauzeerd? Dan foto's", "Staan foto's aan, dan zegt de slideshow bovenaan dat de muziek gepauzeerd is, met de foto's eronder."]
+    ["images", "Foto's uit is echt uit", "Zet je foto's uit, dan komt er geen slideshow in beeld en verdwijnt Bekijk je foto's van de gastenpagina."]
   ]
 }

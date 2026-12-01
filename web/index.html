@@ -50,6 +50,7 @@
 
   /* A new song: the cover swings in, the title and artist rise. */
   #song.swap #cover { animation: cover-in .9s cubic-bezier(.2, .9, .25, 1); }
+  #song.swap.flying #cover { animation: none; }   /* it flies in from Hierna (GSAP) */
   #song.swap #title { animation: rise-in .7s .12s cubic-bezier(.2, .9, .25, 1) both; }
   #song.swap #artist { animation: rise-in .7s .2s cubic-bezier(.2, .9, .25, 1) both; }
   #song.swap #next { animation: rise-in .7s .3s cubic-bezier(.2, .9, .25, 1) both; }
