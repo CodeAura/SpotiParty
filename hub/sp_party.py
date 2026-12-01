@@ -80,6 +80,8 @@ class Party:
         cfg.setdefault("vote_needed", 3)
         cfg.setdefault("msg_on", False)      # guests may send messages
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
+        cfg.setdefault("photos_on", True)    # ... with a photo
+        cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, on, pause
         self.song = ""                       # Spotify id of the song the votes and the round are about
         self.voters = set()
         self.quiz_on = False
@@ -228,7 +230,7 @@ class Party:
         self.msg_last[voter] = now
         m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
         if self.cfg.get("msg_auto"):
-            self.shown.append({k: m[k] for k in ("id", "name", "text", "photo")})
+            self.shown.append({k: m[k] for k in ("id", "voter", "name", "text", "photo")})
             wait = len(self.shown) - 1 + (1 if self.msg_now else 0)
             return {"ok": True, "msg": "Verstuurd! " + ("Het staat zo op het scherm." if not wait
                                                        else f"Er {'is' if wait == 1 else 'zijn'} nog {wait} voor je: over ongeveer {wait * MSG_SHOW_S} seconden staat het op het scherm.")}
@@ -242,8 +244,18 @@ class Party:
             return False
         self.msgs.remove(m)
         if ok:
-            self.shown.append({"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", "")})
+            self.shown.append({"id": m["id"], "voter": m["voter"], "name": m["name"], "text": m["text"],
+                               "photo": m.get("photo", "")})
         return True
+
+    def msg_queue(self, voter: str) -> dict:
+        """The message queue as one guest sees it: how many wait, where their own next one is, how many the host
+        still has to approve. pos 0: theirs is on the screens now."""
+        self._message_now(time.time())
+        mine = [i + 1 for i, m in enumerate(self.shown) if m.get("voter") == voter]
+        return {"total": len(self.shown) + (1 if self.msg_now else 0),
+                "pos": 0 if self.msg_now and self.msg_now.get("voter") == voter else (mine[0] if mine else None),
+                "pending": sum(1 for m in self.msgs if m["voter"] == voter)}
 
     def _message_now(self, now):
         """The message on the screens now; the next approved one when its time is up."""
@@ -389,7 +401,8 @@ class Party:
                                "title": r["title"], "artist": r["artist"], "top": self.top()}
         m = self._message_now(time.time())
         if m:
-            out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", "")}
+            out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
+                          "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n:
@@ -417,7 +430,8 @@ class Party:
                "round": {"id": r["id"], "open": now < r["until"], "left": max(0, int(r["until"] - now)),
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
-               "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto"))}
+               "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
+               "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter)}
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -441,6 +455,7 @@ class Party:
                             "next": s.get("next", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
+                "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
                 "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
                           "ago": int(time.time() - m["at"])}
                          for m in self.msgs],

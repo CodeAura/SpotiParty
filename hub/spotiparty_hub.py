@@ -139,7 +139,11 @@ class Hub:
         try:
             self.album = json.loads((self.photo_dir / "album.json").read_text("utf-8"))
         except (OSError, ValueError):
-            self.album = []     # newest first: [{id, name, text, at}]
+            self.album = []     # newest first: [{id, voter, name, text, at}]; voter never leaves the hub
+        # The key in the slideshow's QR code: whoever scans it sees (and downloads) the whole album.
+        if not self.cfg.get("album_key"):
+            self.cfg["album_key"] = secrets.token_urlsafe(12)
+            self._save()
         # The Jam link: kept in hub.json while it works, and gone when it stops working or another Spotify account
         # plays (a Jam belongs to one account). A link saved before the account was noted belongs to the active one.
         act = self.spotify.active()
@@ -299,7 +303,7 @@ class Hub:
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"]}
             out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
-            out["album"] = bool(self.album)
+            out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
             return out
 
     def guest_action(self, action, body):
@@ -326,6 +330,8 @@ class Hub:
                 with self.lock:
                     if not self.cfg.get("msg_on"):
                         return 200, {"ok": False, "msg": "Berichten sturen staat nu uit."}
+                    if not self.cfg.get("photos_on", True):
+                        return 200, {"ok": False, "msg": "Foto's sturen staat nu uit. Stuur je bericht zonder foto."}
                     if len(self.album) >= self.ALBUM_MAX:
                         return 200, {"ok": False, "msg": "Het fotoalbum is vol. Stuur een bericht zonder foto."}
                 photo = self.save_photo(str(b["photo"]))
@@ -334,7 +340,7 @@ class Hub:
             with self.lock:
                 out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo)
                 if photo and out.get("ok"):
-                    self.album.insert(0, {"id": photo, "name": self.party.names.get(voter, "Gast"),
+                    self.album.insert(0, {"id": photo, "voter": voter, "name": self.party.names.get(voter, "Gast"),
                                           "text": sp_party._clean(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
                     self._save_album()
                 elif photo:
@@ -378,6 +384,42 @@ class Hub:
         tmp = self.photo_dir / "album.tmp"
         tmp.write_text(json.dumps(self.album, ensure_ascii=False), "utf-8")
         os.replace(tmp, self.photo_dir / "album.json")
+
+    def album_for(self, voter="", key="", admin=False):
+        """The photos someone may see: all of them with the PIN or the slideshow's key, else the guest's own."""
+        everything = admin or (key and secrets.compare_digest(str(key), self.cfg["album_key"]))
+        return [{k: a.get(k) for k in ("id", "name", "text", "at")} for a in self.album
+                if everything or (voter and a.get("voter") == voter)], bool(everything)
+
+    def album_zip(self):
+        """All photos in one zip (stored, not compressed: JPEGs don't shrink)."""
+        import io
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+            for i, a in enumerate(reversed(self.album), 1):
+                try:
+                    raw = (self.photo_dir / (a["id"] + ".jpg")).read_bytes()
+                except OSError:
+                    continue
+                name = "".join(c for c in a.get("name", "") if c.isalnum() or c in " -_")[:24].strip() or "gast"
+                ext = "png" if raw[:4] == b"\x89PNG" else "jpg"
+                z.writestr(f"{i:03d} {name}.{ext}", raw)
+        return buf.getvalue()
+
+    def slideshow(self):
+        """The album on the screens, when the dashboard says so: always, or only while the music is paused or a
+        break runs. None otherwise."""
+        mode = self.cfg.get("album_show", "off")
+        if mode == "off" or not self.album:
+            return None
+        if mode == "pause":
+            p = self.spotify.player
+            paused = bool(p and p.get("title") and time.time() - p["at"] < 15 and not p.get("playing"))
+            if not (paused or (self.brk and not self.brk.get("resumed"))):
+                return None
+        return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in self.album[:60]],
+                "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
 
     def delete_photo(self, pid):
         if not self.photo_id_ok(pid):
@@ -472,6 +514,7 @@ class Hub:
                        # Spotify is linked at the hub only; screens without it say "Koppel je Spotify aan de Hub".
                        spotify=self.spotify.linked(),
                        party=self.party.screen(self.now_ms()),
+                       album=self.slideshow(),
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
                        # What the guest page offers, so the screen can say what scanning does.
@@ -614,6 +657,10 @@ class Hub:
                     self.cfg["msg_auto"] = bool(b["auto"])
                 if "on" in b:
                     self.party.set_messages(bool(b.get("on")))
+                if "photos" in b:
+                    self.cfg["photos_on"] = bool(b["photos"])
+                if b.get("album_show") in ("off", "on", "pause"):
+                    self.cfg["album_show"] = b["album_show"]
                 self._save()
                 return 200, self.party.admin()
             if action == "message":
@@ -795,10 +842,12 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     STATIC = {"/": ("dashboard.html", "text/html; charset=utf-8"),
               "/qr.js": ("qr.js", "text/javascript; charset=utf-8"),
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
+              "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # the guest page's animations
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
-                    "icons.js": "text/javascript; charset=utf-8"}
+                    "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
+                    "Flip.min.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub
@@ -807,10 +856,12 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False):
+    def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False, headers=None):
         body = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -894,9 +945,21 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, raw=(self.hub.static_dir / "album.html").read_bytes(), ctype="text/html; charset=utf-8")
             except OSError:
                 return self._send(404, {"error": "niet gevonden"})
-        if url.path == "/api/album":
+        if url.path in ("/api/album", "/api/album.zip"):
+            if not self.hub.guest_ok(self.client_address[0]):
+                return self._send(429, {"error": "Even rustig aan."})
+            pin = self.headers.get("X-SpotiParty-Pin", "")
+            admin = bool(pin) and self.hub.pin_ok(pin, self.client_address[0])
             with self.hub.lock:
-                return self._send(200, {"hub": self.hub.cfg["name"], "album": self.hub.album})
+                photos, everything = self.hub.album_for(q.get("voter", ""), q.get("k", ""), admin)
+                if url.path == "/api/album.zip":
+                    if not everything:
+                        return self._send(403, {"error": "Alleen met de QR-code van de slideshow."})
+                    return self._send(200, raw=self.hub.album_zip(), ctype="application/zip",
+                                      headers={"Content-Disposition": 'attachment; filename="SpotiParty-fotos.zip"'})
+                # The key goes to the host only: with it, the album page offers the download.
+                return self._send(200, {"hub": self.hub.cfg["name"], "album": photos, "all": everything,
+                                        "k": self.hub.cfg["album_key"] if everything else ""})
         if url.path == "/api/guest":
             if not self.hub.guest_ok(self.client_address[0]):
                 return self._send(429, {"error": "Even rustig aan."})
@@ -927,7 +990,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(200, self.hub.admin_state())
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
-            path = (self.hub.web_dir if name in ("qr.js", "icons.js") else self.hub.static_dir) / name
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js") else self.hub.static_dir) / name
             try:
                 return self._send(200, raw=path.read_bytes(), ctype=ctype)
             except OSError:

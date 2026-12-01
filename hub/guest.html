@@ -58,6 +58,19 @@
   .photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
   .photo button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
     background: #000b; color: #fff; font-size: 22px; line-height: 1; }
+  /* The message queue: where your message is, and the others as dots (yours lit). */
+  .queue { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #ffffff0d; }
+  .queue[hidden] { display: none; }
+  .queue .pos { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 24px; font-weight: 800; background: var(--accent); color: #000; font-variant-numeric: tabular-nums; }
+  .queue .pos.idle { background: #ffffff1a; color: #fff; }
+  .queue .t { min-width: 0; }
+  .queue .t b { display: block; font-size: 16px; }
+  .queue .t span { font-size: 13px; color: var(--muted); }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #ffffff33; }
+  .dots i.now { background: #fff; }
+  .dots i.me { background: var(--accent); box-shadow: 0 0 0 3px #a1cca540; }
   .album-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-weight: 700; }
   .bar { height: 8px; border-radius: 99px; background: #fff2; overflow: hidden; margin: 10px 0 4px; }
   .bar div { height: 100%; background: #ff7b72; width: 0; transition: width .3s; }
@@ -94,6 +107,8 @@
     background: radial-gradient(60% 60% at 50% 42%, #2a4130 0%, #111d13 55%, var(--bg) 100%);
     transition: opacity .7s ease, visibility 0s .7s; }
   #splash.gone { opacity: 0; visibility: hidden; }
+  #splash.g * { animation: none !important; }   /* GSAP plays the intro */
+  #splash.g .name { overflow: hidden; padding: 0 .05em .08em; }
   #splash .in { display: grid; justify-items: center; gap: 14px; }
   #splash .mark { width: 34vmin; max-width: 180px; height: auto; filter: drop-shadow(0 20px 40px rgb(161 204 165 / .3));
     animation: splash-pop 1s cubic-bezier(.2, 1.3, .4, 1) both; }
@@ -104,6 +119,7 @@
   @keyframes splash-rise { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
 </style>
+<script src="/gsap.js"></script>
 </head>
 <body>
 <div id="splash" aria-label="SpotiParty, door Mike den Hertog">
@@ -114,12 +130,35 @@
   </div>
 </div>
 <script>
+/** The intro with GSAP: the logo spins in, the S and the dot pop up, the name rises letter by letter from behind a
+ *  mask, then everything lifts away. Without GSAP the CSS animations play instead. */
+function splashIntro(gs, el, logo, hold, done) {
+  el.classList.add("g");
+  const name = el.querySelector(".name");
+  name.replaceChildren(...[...name.textContent].map(c => {
+    const s = document.createElement("span"); s.textContent = c; s.style.display = "inline-block"; return s;
+  }));
+  const c = { transformOrigin: "50% 50%" };
+  gs.timeline({ onComplete: done })
+    .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
+    .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
+    .from(logo.querySelector("circle"), { ...c, scale: 0, duration: .9, ease: "elastic.out(1, .35)" }, .7)
+    .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
+    .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
+    .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
+    .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold)
+    .to(el, { opacity: 0, duration: .5, ease: "power1.out" }, hold + .2);
+}
 (() => {
   const el = document.getElementById("splash");
   let seen = false;
   try { seen = sessionStorage.getItem("gast.intro") === "1"; sessionStorage.setItem("gast.intro", "1"); } catch {}
   if (seen) { el.remove(); return; }
   el.onclick = () => el.classList.add("gone");
+  if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    splashIntro(gsap, el, el.querySelector(".mark"), 1.9, () => el.remove());
+    return;
+  }
   setTimeout(() => el.classList.add("gone"), 2200);
   setTimeout(() => el.remove(), 3000);
 })();
@@ -194,13 +233,17 @@
   <section id="message" hidden>
     <h2><i data-icon="message-square-text"></i>Stuur een bericht</h2>
     <p id="msg-how">Komt op het scherm zodra de host het goedkeurt.</p>
+    <div class="queue" id="queue" hidden aria-live="polite">
+      <div class="pos" id="q-pos">0</div>
+      <div class="t"><b id="q-title"></b><span id="q-sub"></span><div class="dots" id="q-dots"></div></div>
+    </div>
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
     <div class="photo" id="msg-photo" hidden><img alt=""><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button></div>
-    <label class="btn pick"><input type="file" id="msg-file" accept="image/*" hidden><i data-icon="camera"></i> Foto toevoegen</label>
+    <label class="btn pick" id="msg-pick"><input type="file" id="msg-file" accept="image/*" hidden><i data-icon="camera"></i> Foto toevoegen</label>
     <button class="go" id="msg-btn">Versturen</button>
     <div class="msg" id="msg-msg"></div>
-    <a class="album-link" id="album-link" href="/album" hidden><i data-icon="images"></i> Bekijk het fotoalbum</a>
+    <a class="album-link" id="album-link" href="/album" hidden><i data-icon="images"></i> Bekijk je foto's</a>
   </section>
 
   <section id="board" hidden>
@@ -301,6 +344,11 @@ function render() {
   $("msg-how").textContent = s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
     : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
   $("album-link").hidden = !s.album;
+  // Photos can be switched off in the dashboard: then no picker (and a chosen photo goes).
+  const photos = s.photos_on !== false;
+  $("msg-pick").hidden = !photos;
+  if (!photos && photo) setPhoto("");
+  if (s.msg_on) renderQueue(s.msg_queue);
 
   $("quiz").hidden = !s.quiz_on;
   if (s.quiz_on) {
@@ -314,6 +362,48 @@ function render() {
     $("guess-btn").disabled = !can;
     $("answer").disabled = !can;
   }
+}
+
+/** The message queue: your place in it, counted down with a little animation, and every waiting message as a dot. */
+const motion = !!window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let queueKey = "", shownPos = null;
+function renderQueue(q) {
+  if (!q) { $("queue").hidden = true; return; }
+  const key = JSON.stringify(q);
+  if (key === queueKey) return;
+  queueKey = key;
+  const pos = q.pos, wait = pos === null || pos === undefined;
+  const box = $("queue"), wasHidden = box.hidden;
+  box.hidden = !q.total && !q.pending && wait;
+  if (box.hidden) { shownPos = null; return; }
+  const posEl = $("q-pos");
+  posEl.classList.toggle("idle", wait);
+  const title = $("q-title"), sub = $("q-sub");
+  if (pos === 0) { title.textContent = "Jouw bericht staat nu op het scherm!"; sub.textContent = "Kijk maar."; }
+  else if (!wait) {
+    title.textContent = `Je bent nummer ${pos} in de wachtrij`;
+    sub.textContent = `Over ongeveer ${pos * 10} seconden op het scherm.`;
+  } else if (q.pending) {
+    title.textContent = "Je bericht wacht op de host";
+    sub.textContent = q.total ? `Er ${q.total === 1 ? "staat" : "staan"} ${q.total} in de wachtrij.` : "Daarna komt het op het scherm.";
+  } else {
+    title.textContent = `${q.total} ${q.total === 1 ? "bericht" : "berichten"} in de wachtrij`;
+    sub.textContent = "Stuur er ook een!";
+  }
+  // The dots: the one on the screen now (white), then the waiting ones; yours in the accent colour.
+  const dots = [];
+  for (let i = 0; i < Math.min(q.total, 24); i++) dots.push(i === 0 ? (pos === 0 ? "me" : "now") : i === pos ? "me" : "");
+  $("q-dots").innerHTML = dots.map(c => `<i class="${c}"></i>`).join("");
+  const target = wait ? q.total : pos;
+  if (motion) {
+    if (wasHidden) gsap.from(box, { y: 14, opacity: 0, duration: .5, ease: "power3.out" });
+    gsap.from("#q-dots i", { scale: 0, duration: .35, ease: "back.out(2.5)", stagger: .03 });
+    // The number counts to its new value and pops when your message moves up.
+    const n = { v: shownPos === null ? target : +posEl.textContent || 0 };
+    gsap.to(n, { v: target, duration: .6, ease: "power2.out", onUpdate: () => { posEl.textContent = Math.round(n.v); } });
+    if (shownPos !== null && target !== shownPos) gsap.fromTo(posEl, { scale: 1.25 }, { scale: 1, duration: .6, ease: "elastic.out(1, .4)" });
+  } else posEl.textContent = target;
+  shownPos = target;
 }
 
 /** Welcome with a name field the first time; after that a small card with your name, points and place. */
@@ -431,13 +521,23 @@ $("msg-btn").onclick = async () => {
   try {
     const d = await post("message", { name, text: $("msg-text").value, photo });
     msg("msg-msg", d.msg, !d.ok);
-    if (d.ok) { $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(""); refresh(); }
+    if (d.ok) {
+      $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(""); refresh();
+      if (motion) gsap.fromTo(btn, { scale: .92 }, { scale: 1, duration: .7, ease: "elastic.out(1, .35)" });
+    }
   } catch (err) { msg("msg-msg", err.message, true); }
   btn.disabled = false;
 };
 $("answer").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
 
 
+// A section that appears (the host switched a game on) slides in instead of jumping into place.
+if (motion) {
+  new MutationObserver(list => {
+    const shown = list.filter(m => m.attributeName === "hidden" && m.target.tagName === "SECTION" && !m.target.hidden).map(m => m.target);
+    if (shown.length) gsap.from(shown, { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .08, clearProps: "all" });
+  }).observe(document.querySelector("main"), { attributes: true, attributeFilter: ["hidden"], subtree: true });
+}
 refresh();
 setInterval(refresh, 2000);
 </script>

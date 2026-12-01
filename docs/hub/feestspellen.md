@@ -76,7 +76,11 @@ Zet **Gasten mogen een berichtje sturen** aan. Gasten typen op de gastenpagina e
 
 Zet je **Zonder goedkeuring** aan, dan gaan berichten meteen op het scherm, in volgorde.
 
-Gasten kunnen een **foto** meesturen. Die staat groot naast het bericht op het scherm en komt in het **fotoalbum** op `http://<hub>:8770/album`. De gastenpagina linkt ernaar. Open je het album op een apparaat waar je het dashboard al gebruikt, dan staat bij elke foto **Verwijderen**.
+Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesturen** uitzet. De foto staat groot naast het bericht op het scherm en komt in het **fotoalbum** op `http://<hub>:8770/album`. Een gast ziet daar alleen zijn eigen foto's. Open je het album op een apparaat waar je het dashboard al gebruikt, dan zie je alle foto's en staat bij elke foto **Verwijderen**.
+
+**Wachtrij.** Berichten komen één voor één op het scherm, elk 10 seconden. Op de gastenpagina ziet een gast hoeveelste hij is, en op het scherm staat hoeveel er nog wachten.
+
+**Fotoalbum als slideshow.** Kies bij **Fotoalbum als slideshow op de schermen** *Altijd*, of *Als de muziek gepauzeerd is of tijdens een pauze*. De schermen tonen dan alle foto's één voor één, met een QR-code: wie die scant, ziet het hele album en kan alle foto's in één keer downloaden.
 
 ## Stand van de avond
 

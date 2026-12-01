@@ -127,6 +127,12 @@ const Hub = (() => {
       sh.hidden = false;
       sh.style.animation = "none"; void sh.offsetWidth; sh.style.animation = "";
     }
+    if (m) {
+      const q = $("shout").querySelector("em"), n = +m.queue || 0, was = q.hidden ? null : +q.dataset.n;
+      q.hidden = !n;
+      q.dataset.n = n;
+      if (n) countTo(q, was, n, v => `nog ${v} in de wachtrij`);
+    }
     const n = p && p.next, nv = $("nextvote");
     // While guests vote, the card takes Hierna's place; once the song is chosen, Hierna comes back (with the winner).
     // Only with the QR code on the screen: that is where you vote.
@@ -171,7 +177,9 @@ const Hub = (() => {
     const v = party && party.votes, vb = $("votes");
     vb.hidden = !v;
     if (v) {
-      vb.querySelector("span").textContent = `${v[0]}/${v[1]} willen overslaan`;
+      const vs = vb.querySelector("span");
+      countTo(vs, vs.dataset.n === undefined ? null : +vs.dataset.n, v[0], n => `${n}/${v[1]} willen overslaan`);
+      vs.dataset.n = v[0];
       vb.querySelector(".meter > i").style.width = `${Math.min(100, v[0] / Math.max(1, v[1]) * 100)}%`;
     }
     const q = overlay(party), box = $("quiz");
@@ -204,7 +212,10 @@ const Hub = (() => {
       if (q.phase === "winner") {
         add("q", "Winnaar van de avond", "crown");
         add("big", q.top && q.top.length ? q.top[0][0] : "");
-        add("sub", `${q.top && q.top.length ? q.top[0][1] : 0} punten`, "trophy");
+        add("sub", "", "trophy");
+        const pts = q.top && q.top.length ? q.top[0][1] : 0, el = card.lastElementChild, t = document.createElement("span");
+        el.append(t);
+        countTo(t, Motion ? 0 : null, pts, n => `${n} punten`);
       } else {
         add("q", "Het was", "music");
         add("big", q.title);
@@ -216,11 +227,12 @@ const Hub = (() => {
           const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
           li.innerHTML = `<span class="n">${i ? i + 1 : Icon.svg("crown")}</span>`;
           s.textContent = n;
-          b.textContent = pts;
           li.append(s, b);
           ol.append(li);
+          if (Motion) Motion.delayedCall(.4 + i * .12, () => countTo(b, 0, pts)); else b.textContent = pts;
         });
         card.append(ol);
+        if (Motion) Motion.from(ol.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .12, delay: .2 });
       }
     }
     tickQuiz();
@@ -252,6 +264,7 @@ const Hub = (() => {
       hubJam = jam; hubGuest = guest; hubHas = has; showJam();
     }
     applyParty(d && d.party);
+    applyAlbum(d && d.album);
     last = d && d.pro ? d : null;
     const n = last && last.notice;
     const box = $("notice");
@@ -284,6 +297,68 @@ const Hub = (() => {
     tick();
   }
 
+  /** The photo album as a slideshow, when the dashboard puts it on the screens: a new photo every 7 seconds, each
+   *  flying in its own way, with a QR code that downloads them all. */
+  let album = null, slideAt = 0, slideI = -1, slideTimer = 0, albumQr = "";
+  const SLIDE_MS = 7000, FLY = ["in-a", "in-b", "in-c"];
+  function applyAlbum(a) {
+    const box = $("slides");
+    const photos = a && Array.isArray(a.photos) ? a.photos.filter(p => /^[0-9a-f]{16}$/.test(p.id)) : [];
+    if (!photos.length) {
+      if (!box.hidden) { box.hidden = true; clearInterval(slideTimer); slideTimer = 0; album = null; }
+      return;
+    }
+    const first = box.hidden;
+    album = photos;
+    const url = /^http:\/\/[\d.]+:\d+\/album\?k=[\w-]+$/.test(a.url || "") ? a.url : "";
+    box.querySelector(".qrcard").hidden = !url;
+    if (url && url !== albumQr) { albumQr = url; Qr.paint(box.querySelector("canvas"), url); }
+    if (first) {
+      box.hidden = false;
+      slideI = -1;
+      nextSlide();
+      slideTimer = setInterval(nextSlide, SLIDE_MS);
+    }
+  }
+  function nextSlide() {
+    const box = $("slides");
+    if (!album || !album.length) return;
+    slideI = (slideI + 1) % album.length;
+    const p = album[slideI], src = `${base()}/foto/${p.id}.jpg`;
+    box.querySelectorAll("figure").forEach(f => {
+      if (f.dataset.out) { f.remove(); return; }
+      f.dataset.out = "1";
+      if (Motion) {
+        Motion.to(f, { x: `${rnd(-1, 1) > 0 ? "" : "-"}40cqw`, y: rnd(-8, 8) + "cqh", rotation: rnd(-25, 25), scale: .8, opacity: 0,
+          duration: 1, ease: "power2.in", overwrite: true, onComplete: () => f.remove() });
+      } else { f.className = "out"; setTimeout(() => f.remove(), 1000); }
+    });
+    const f = document.createElement("figure");
+    f.className = Motion ? "g" : FLY[slideI % FLY.length];
+    f.innerHTML = `<img alt=""><figcaption class="glass"><b></b><span></span></figcaption>`;
+    f.querySelector("img").src = src;
+    f.querySelector("b").textContent = p.name || "Gast";
+    f.querySelector("span").textContent = p.text ? ": " + p.text : "";
+    box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
+    const count = box.querySelector(".count");
+    count.textContent = `Fotoalbum · ${slideI + 1} van ${album.length}`;
+    box.insertBefore(f, box.querySelector(".head"));
+    if (Motion) slideIn(f, count);
+  }
+  /** One timeline per photo: it flies in from a random side with a tilt, settles slightly crooked like a photo on a
+   *  table, and keeps zooming slowly until the next one pushes it away. The counter rolls to the new number. */
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function slideIn(f, count) {
+    const side = Math.floor(Math.random() * 4), img = f.querySelector("img"), cap = f.querySelector("figcaption");
+    const from = [{ x: "-60cqw" }, { x: "60cqw" }, { y: "70cqh" }, { y: "-70cqh" }][side];
+    Motion.timeline()
+      .fromTo(f, { ...from, rotation: rnd(-22, 22), scale: .6, opacity: 0 },
+        { x: 0, y: 0, rotation: rnd(-3, 3), scale: 1, opacity: 1, duration: 1.3, ease: "back.out(1.1)" })
+      .fromTo(img, { scale: 1 }, { scale: 1.09, duration: SLIDE_MS / 1000 + 1.5, ease: "none" }, 0)
+      .from(cap, { y: 30, opacity: 0, duration: .7, ease: "power3.out" }, .6)
+      .fromTo(count, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: "power2.out" }, .2);
+  }
+
   function mmss(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0");
@@ -308,6 +383,13 @@ const Hub = (() => {
     if (!ring.hidden) ring.firstElementChild.style.width =
       `${Math.max(0, Math.min(100, (n.until - (Date.now() + offset)) / (n.secs * 1000) * 100))}%`;
     const b = last && last.brk, el = $("pause");
+    // During a break the slideshow shows the countdown too (it covers the break's own card).
+    const sb = $("slides").querySelector(".brk");
+    sb.hidden = !b || $("slides").hidden;
+    if (!sb.hidden) {
+      const left = b.until - (Date.now() + offset);
+      sb.querySelector("span").textContent = left > 0 ? `${b.title} · ${mmss(left)}` : "We gaan weer verder!";
+    }
     if (!b) { el.hidden = true; return; }
     const left = b.until - (Date.now() + offset), total = b.minutes * 60000;
     el.hidden = false;

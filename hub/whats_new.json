@@ -1,8 +1,9 @@
 {
-  "version": "3.9.1",
-  "title": "Nieuw in SpotiParty 3.9.1",
+  "version": "3.10.0",
+  "title": "Nieuw in SpotiParty 3.10.0",
   "items": [
-    ["lock", "Beter beveiligd", "Je PIN en Spotify-login zijn alleen nog leesbaar voor jouw gebruiker op deze computer. Wie vaak een verkeerde PIN probeert, moet steeds langer wachten."],
-    ["images", "Foto's en een fotoalbum", "Gasten sturen een foto mee met hun bericht. Die komt groot op het scherm en in het fotoalbum."]
+    ["images", "Fotoalbum als slideshow", "Zet het fotoalbum op de schermen, altijd of als de muziek stilstaat. Met een QR-code om alle foto's te downloaden. Gasten zien zelf alleen hun eigen foto's."],
+    ["message-square-text", "Wachtrij voor berichten", "Gasten zien hoeveelste ze zijn, en het scherm hoeveel berichten er nog wachten. Foto's sturen zet je bij Berichten aan of uit."],
+    ["list-music", "Hoezen bij Hierna", "De komende nummers staan er met hun hoes, en schuiven door als het volgende nummer begint."]
   ]
 }

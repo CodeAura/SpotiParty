@@ -17,6 +17,7 @@ SpotiParty/
 │   ├── spotiparty-card.js  De Home Assistant-kaart (ook volledig scherm)
 │   ├── qr.js         QR-codes zonder bibliotheek
 │   ├── icons.js      Iconen (Lucide, ISC-licentie), ook voor het dashboard en de gastenpagina
+│   ├── gsap.min.js   GSAP en Flip.min.js: animaties op het scherm en de gastenpagina
 │   ├── serve.py      Kleine server op 127.0.0.1:8769
 │   └── start.cmd     Dubbelklik-starter voor Windows
 ├── hub/              De SpotiParty Hub: admin-dashboard op :8770

@@ -355,8 +355,18 @@
       <h2><i data-icon="message-square-text"></i>Berichten van gasten</h2>
       <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
       <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
-      <p>Een bericht staat 10 seconden boven de songtekst, daarna komt het volgende. Gasten kunnen er een foto bij sturen;
-        die komen ook in het <a href="/album" target="_blank" style="color:var(--accent)">fotoalbum</a>, waar jij ze kunt verwijderen.</p>
+      <label class="check"><input type="checkbox" id="ms-photos"> Gasten mogen een foto meesturen</label>
+      <p>Een bericht staat 10 seconden boven de songtekst, daarna komt het volgende; gasten zien op hun telefoon hoeveel er
+        voor ze in de wachtrij staan. Foto's komen in het <a href="/album" target="_blank" style="color:var(--accent)">fotoalbum</a>,
+        waar jij ze kunt verwijderen. Een gast ziet daar alleen zijn eigen foto's.</p>
+      <div class="live-box" id="ms-queue"></div>
+      <label for="ms-show">Fotoalbum als slideshow op de schermen</label>
+      <select id="ms-show">
+        <option value="off">Niet</option>
+        <option value="pause">Als de muziek gepauzeerd is of tijdens een pauze</option>
+        <option value="on">Altijd</option>
+      </select>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Met een QR-code erbij: wie hem scant, ziet en downloadt alle foto's.</p>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
     </div>
@@ -849,6 +859,9 @@ function renderParty() {
 
   $("ms-on").checked = !!pa.msg_on;
   $("ms-auto").checked = !!pa.msg_auto;
+  $("ms-photos").checked = pa.photos_on !== false;
+  if (document.activeElement !== $("ms-show")) $("ms-show").value = pa.album_show || "off";
+  $("ms-queue").innerHTML = pa.msg_on && pa.msg_queue ? `<b>${pa.msg_queue}</b> ${pa.msg_queue === 1 ? "bericht" : "berichten"} in de wachtrij voor het scherm` : "";
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
     $("ms-list").dataset.key = mkey;
@@ -901,6 +914,18 @@ $("ms-auto").onchange = async e => {
 $("ms-on").onchange = async e => {
   try { await api("messages", { on: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen nu berichten sturen." : ""); refresh(); }
   catch (err) { msg("ms-msg", err.message, true); }
+};
+$("ms-photos").onchange = async e => {
+  try { await api("messages", { photos: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen weer een foto meesturen." : "Foto's sturen staat uit."); refresh(); }
+  catch (err) { msg("ms-msg", err.message, true); }
+};
+$("ms-show").onchange = async e => {
+  const v = e.target.value;
+  try {
+    await api("messages", { album_show: v });
+    msg("ms-msg", v === "on" ? "Het fotoalbum staat op de schermen." : v === "pause" ? "Het fotoalbum komt op de schermen als de muziek stilstaat." : "");
+    refresh();
+  } catch (err) { msg("ms-msg", err.message, true); }
 };
 $("ms-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");

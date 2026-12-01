@@ -26,8 +26,9 @@ COVER = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover.j
 SONG = {"id": "demo-zomeravond", "title": "Zomeravond", "artist": "De Voorbeelden", "album": "Zomeravond",
         "duration": 214000}
 POSITION = 61000   # where the song stays: on "Dit is onze zomeravond"
-UPNEXT = [{"title": "Neonlicht", "artist": "Stadslichten"}, {"title": "Dansen tot de zon", "artist": "De Voorbeelden"},
-          {"title": "Laatste ronde", "artist": "Het Vreugdeteam"}]
+UPNEXT = [{"title": "Neonlicht", "artist": "Stadslichten", "art": COVER},
+          {"title": "Dansen tot de zon", "artist": "De Voorbeelden", "art": COVER},
+          {"title": "Laatste ronde", "artist": "Het Vreugdeteam", "art": COVER}]
 LYRICS = ("S[00:41.00]De zon zakt weg achter de daken\n[00:48.50]We hebben nergens meer haast\n"
           "[00:55.00]Dit is onze zomeravond\n[01:08.00]Zet hem harder, nog één keer\n"
           "[01:15.00]We dansen tot de lampen aangaan\n[01:22.00]En niemand gaat nog naar huis")

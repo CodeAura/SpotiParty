@@ -7,6 +7,17 @@ const $ = id => document.getElementById(id);
 // The Home Assistant card (one file, page inlined) hands its options over as SP_PARAMS instead of a URL.
 const params = new URLSearchParams(window.SP_PARAMS || location.search);
 const TICK_MS = 150;
+// GSAP (the slideshow, counters, Hierna): only when it loaded and the screen doesn't ask for less motion; the CSS
+// animations stay as the fallback.
+const Motion = window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches ? window.gsap : null;
+if (Motion && window.Flip) Motion.registerPlugin(window.Flip);
+/** Count an element's number from one value to another (or just set it without GSAP). */
+function countTo(el, from, to, fmt = n => String(n)) {
+  if (!Motion || from === null || from === undefined || from === to) { el.textContent = fmt(to); return; }
+  const o = { v: from };
+  el.textContent = fmt(from);
+  Motion.to(o, { v: to, duration: .8, ease: "power2.out", overwrite: true, onUpdate: () => { el.textContent = fmt(Math.round(o.v)); } });
+}
 
 // ---------- storage ----------
 const store = {
@@ -93,8 +104,22 @@ function showArt(url) {
 }
 
 /** Hierna, under the progress bar: one song is a pill, more songs a list. [{title, artist}]; a string is a note. */
+/** A song's cover as a small circle for Hierna; the number when it has none. */
+function thumb(x, n) {
+  if (/^(https:\/\/|data:image\/)/.test(x.art || "")) {
+    const img = document.createElement("img");
+    img.className = "cov"; img.alt = ""; img.src = x.art;
+    return img;
+  }
+  const b = document.createElement("b");
+  b.textContent = n;
+  return b;
+}
+
 function renderNext(list, note) {
   const el = $("next");
+  // With GSAP's Flip: the songs that stay glide to their new place (one up when a song starts), new ones come in.
+  const flip = Motion && window.Flip && el.querySelector(".row") ? Flip.getState("#next .row") : null;
   el.replaceChildren();
   list = (list || []).filter(x => x && x.title);
   const line = (x, parent) => {
@@ -112,6 +137,7 @@ function renderNext(list, note) {
     const pill = document.createElement("div");
     pill.className = "pill glass";
     pill.innerHTML = Icon.svg("skip-forward") + '<span class="lbl">Hierna</span>';
+    if (!note && list[0].art) { const c = thumb(list[0], ""); if (c.tagName === "IMG") pill.append(c); }
     if (note) { const t = document.createElement("span"); t.className = "txt"; t.textContent = note; pill.append(t); }
     else line(list[0], pill);
     el.append(pill);
@@ -122,11 +148,20 @@ function renderNext(list, note) {
     list.forEach((x, i) => {
       const row = document.createElement("div");
       row.className = "row";
-      row.innerHTML = `<b>${i + 1}</b>`;
+      row.dataset.flipId = x.title + "\n" + (x.artist || "");
+      // The cover in a circle (the number when there is none, like a podcast without art).
+      row.append(thumb(x, i + 1));
       line(x, row);
       box.append(row);
     });
+    if (Motion) box.classList.add("g");
     el.append(box);
+    if (flip) {
+      Flip.from(flip, { targets: box.querySelectorAll(".row"), duration: .8, ease: "power2.inOut",
+        onEnter: rows => Motion.from(rows, { y: 24, opacity: 0, duration: .7, delay: .35, ease: "power3.out" }) });
+    } else if (Motion) {
+      Motion.from(box.querySelectorAll(".cov"), { rotation: -90, scale: .6, opacity: 0, duration: .7, ease: "back.out(1.6)", stagger: .08 });
+    }
   }
   el.hidden = !list.length && !note;
 }
@@ -428,7 +463,8 @@ const Spotify = (() => {
       if (q === undefined) return;
       const n = q && q.currently_playing && q.queue && q.queue[0];
       if (!n) { el.hidden = true; return; }
-      renderNext([{ title: n.name, artist: (n.artists || []).map(a => a.name).join(", ") }]);
+      const imgs = (n.album || {}).images || n.images || [];
+      renderNext([{ title: n.name, artist: (n.artists || []).map(a => a.name).join(", "), art: imgs.length ? imgs[imgs.length - 1].url : "" }]);
     } catch (e) {
       renderNext([], e.message === "forbidden" ? "Spotify geeft deze app geen toegang tot de wachtrij" : "");
     }
@@ -831,12 +867,33 @@ addEventListener("storage", e => {
   } else if (e.key === "party.jam") showJam();
 });
 
+/** The intro with GSAP: the logo spins in, the S and the dot pop up, the name rises letter by letter from behind a
+ *  mask, then everything lifts away. Without GSAP the CSS animations play instead. */
+function splashIntro(gs, el, logo, hold, done) {
+  el.classList.add("g");
+  const name = el.querySelector(".name");
+  name.replaceChildren(...[...name.textContent].map(c => {
+    const s = document.createElement("span"); s.textContent = c; s.style.display = "inline-block"; return s;
+  }));
+  const c = { transformOrigin: "50% 50%" };
+  gs.timeline({ onComplete: done })
+    .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
+    .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
+    .from(logo.querySelector("circle"), { ...c, scale: 0, duration: .9, ease: "elastic.out(1, .35)" }, .7)
+    .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
+    .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
+    .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
+    .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold)
+    .to(el, { opacity: 0, duration: .5, ease: "power1.out" }, hold + .2);
+}
+
 // ---------- start ----------
 (async () => {
   if (params.get("kiosk") === "1") document.body.classList.add("kiosk");
   // The startup screen stays about 2.5 seconds (the screen connects meanwhile), then fades away.
   const splash = $("splash");
   if (params.get("splash") === "0") splash.remove();
+  else if (Motion) splashIntro(Motion, splash, splash.querySelector(".logo"), 2.1, () => splash.remove());
   else setTimeout(() => { splash.classList.add("gone"); setTimeout(() => splash.remove(), 1000); }, 2500);
   Icon.fill(document.body);
   const login = await Spotify.finishLogin();
