@@ -1,11 +1,31 @@
 {
-  "version": "3.11.0",
-  "title": "Nieuw in SpotiParty 3.11.0",
+  "version": "3.11.1",
+  "title": "Nieuw in SpotiParty 3.11.1",
   "items": [
-    ["sliders-horizontal", "Een echt dashboard", "Bovenaan zie je in een oogopslag wat er speelt, hoeveel schermen en gasten er zijn, de berichten in de wachtrij en de foto's."],
-    ["users", "Stemmen nodig: automatisch", "Kies dat er meer dan de helft van de gasten met de gastenpagina open nodig is om over te slaan. Bij 5 gasten zijn dat 3 stemmen."],
-    ["trophy", "Tussenstand", "Laat halverwege de avond de stand tot nu toe op alle schermen zien."],
-    ["sparkles", "Nieuw op de gastenpagina", "Zet je iets aan, dan zegt een pill bovenaan het scherm wat gasten nu kunnen doen."],
-    ["play", "Bedienen na een lange pauze", "Afspelen en Volgende werken weer als de muziek lang op pauze stond."]
+    [
+      "play",
+      "Bedienen na een lange pauze",
+      "Afspelen en Volgende werken weer als de muziek lang op pauze stond, ook als de Hub intussen opnieuw is opgestart."
+    ],
+    [
+      "sliders-horizontal",
+      "Een echt dashboard",
+      "Bovenaan zie je in een oogopslag wat er speelt, hoeveel schermen en gasten er zijn, de berichten in de wachtrij en de foto's."
+    ],
+    [
+      "users",
+      "Stemmen nodig: automatisch",
+      "Kies dat er meer dan de helft van de gasten met de gastenpagina open nodig is om over te slaan. Bij 5 gasten zijn dat 3 stemmen."
+    ],
+    [
+      "trophy",
+      "Tussenstand",
+      "Laat halverwege de avond de stand tot nu toe op alle schermen zien."
+    ],
+    [
+      "sparkles",
+      "Nieuw op de gastenpagina",
+      "Zet je iets aan, dan zegt een pill bovenaan het scherm wat gasten nu kunnen doen."
+    ]
   ]
 }

@@ -284,7 +284,7 @@ class Spotify:
         if "PREMIUM" in reason:
             raise SpotifyError("Spotify staat bediening alleen toe met Premium.")
         if st == 404 or "NO_ACTIVE_DEVICE" in reason:
-            raise SpotifyError("Er speelt nu geen Spotify op dit account. Zet eerst muziek aan.")
+            raise SpotifyError("Spotify ziet geen apparaat op dit account. Open Spotify op je telefoon, pc of tv en probeer het opnieuw.")
         if st == 403 and ("scope" in message.lower() or not (self.active() or {}).get("scope", "").count("modify")):
             raise SpotifyError("Log opnieuw in bij Spotify, dan mag de Hub de muziek bedienen.")
         if st == 403 and cmd in ("play", "pause"):
@@ -296,6 +296,14 @@ class Spotify:
         played on (playback moves back to it), then skip if that was asked. False when there is none to wake."""
         d, act = self.cfg.get("sp_device") or {}, self.active() or {}
         dev = d.get("id") if d.get("acct") == act.get("key") else ""   # a device of this account only
+        # Not remembered (the Hub started while the music was on pause): ask Spotify which devices the account has
+        # and take the active one, else the one it last played on by name, else the first that can be controlled.
+        st, body = self._call("GET", "/me/player/devices")
+        devices = [x for x in ((body or {}).get("devices") or []) if x.get("id") and not x.get("is_restricted")]
+        if devices and not any(x["id"] == dev for x in devices):
+            pick = (next((x for x in devices if x.get("is_active")), None)
+                    or next((x for x in devices if d.get("name") and x.get("name") == d.get("name")), None) or devices[0])
+            dev = pick["id"]
         if not dev:
             return False
         st, _ = self._call("PUT", "/me/player", body={"device_ids": [dev], "play": cmd == "play"})
