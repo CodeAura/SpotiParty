@@ -14,10 +14,12 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -104,6 +106,22 @@ public class MainActivity extends Activity {
                 Uri u = req.getUrl();
                 String h = hub;
                 return h == null || !(u.getScheme() + "://" + u.getAuthority()).equals(h);
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                // GSAP and its Flip plugin (the screen's animations, about 100 KB) come with the app: the screen
+                // starts at once instead of fetching them from the Hub each time. Same version as web/ in the repo.
+                String p = req.getUrl().getPath();
+                if (p != null && (p.endsWith("/scherm/gsap.min.js") || p.endsWith("/scherm/Flip.min.js"))) {
+                    try {
+                        return new WebResourceResponse("text/javascript", "utf-8",
+                                getAssets().open(p.substring(p.lastIndexOf('/') + 1)));
+                    } catch (IOException e) {
+                        return null;   // not in the app: the Hub sends it
+                    }
+                }
+                return null;
             }
 
             @Override

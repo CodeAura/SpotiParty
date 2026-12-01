@@ -1,7 +1,12 @@
 {
-  "version": "3.11.13",
-  "title": "Nieuw in SpotiParty 3.11.13",
+  "version": "3.11.14",
+  "title": "Nieuw in SpotiParty 3.11.14",
   "items": [
+    [
+      "tv",
+      "Sneller op de tv",
+      "De Android TV-app heeft de animaties nu zelf aan boord: het scherm staat sneller klaar."
+    ],
     [
       "monitor",
       "Schermen starten altijd",
@@ -21,11 +26,6 @@
       "download",
       "Bijwerken werkt nu ook op je server",
       "Kloonde je SpotiParty zelf op de server, dan lukt bijwerken vanuit het dashboard nu ook. Gaat er iets mis, dan zie je welk commando faalde."
-    ],
-    [
-      "download",
-      "Bijwerken vanuit het dashboard",
-      "Op een Linux-server, in Proxmox en nu ook in Docker: onder Hub zie je je versie en de nieuwste, en werk je met één knop bij."
     ]
   ]
 }

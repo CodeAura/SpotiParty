@@ -922,14 +922,19 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False, headers=None):
+    # Libraries that never change within a release (GSAP, Flip, Lenis): screens and phones may keep them a day,
+    # instead of fetching 100 KB again on every start (a TV notices that).
+    LIBS = {"gsap.min.js", "Flip.min.js", "lenis.min.js"}
+
+    def _send(self, code, obj=None, raw=None, ctype="application/json; charset=utf-8", cors=False, headers=None,
+              cache=False):
         body = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         for k, v in (headers or {}).items():
             self.send_header(k, v)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=86400" if cache else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         if cors:
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -978,7 +983,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             name = url.path[len("/scherm/"):] or "index.html"
             if name in self.SCREEN_FILES:
                 try:
-                    return self._send(200, raw=(self.hub.web_dir / name).read_bytes(), ctype=self.SCREEN_FILES[name])
+                    return self._send(200, raw=(self.hub.web_dir / name).read_bytes(), ctype=self.SCREEN_FILES[name],
+                                      cache=name in self.LIBS)
                 except OSError:
                     pass
             return self._send(404, {"error": "niet gevonden"})
@@ -1048,7 +1054,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             name, ctype = self.STATIC[url.path]
             path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js") else self.hub.static_dir) / name
             try:
-                return self._send(200, raw=path.read_bytes(), ctype=ctype)
+                return self._send(200, raw=path.read_bytes(), ctype=ctype, cache=name in self.LIBS)
             except OSError:
                 pass
         self._send(404, {"error": "niet gevonden"})
