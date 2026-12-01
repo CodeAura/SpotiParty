@@ -101,10 +101,7 @@ Draaide je de Hub al met Docker vóór 3.11.6? Haal de nieuwe versie één keer 
 De Redirect URI blijft `http://127.0.0.1:8770/spotify/callback`, ook op een server. Na het inloggen probeert je
 browser dus `127.0.0.1` te openen en lukt dat niet: dat hoort zo. Kopieer het hele adres uit de adresbalk, plak het in
 het dashboard bij **Muziek bedienen** en klik **Koppelen**.
-
-Liever niet plakken? Zet in je Spotify-app bij **Redirect URIs** ook `https://spotiparty.netlify.app/callback.html`
-en vink in het dashboard **Ik zette ook … in mijn Spotify-app** aan. Na het inloggen stuurt die pagina je browser dan
-vanzelf terug naar je Hub. Zie ook [Spotify koppelen](hub-dashboard.md).
+Zie ook [Spotify koppelen](hub-dashboard.md).
 
 ## Schermen aan de server koppelen
 

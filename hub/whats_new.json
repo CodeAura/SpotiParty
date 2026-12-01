@@ -1,11 +1,11 @@
 {
-  "version": "3.11.11",
-  "title": "Nieuw in SpotiParty 3.11.11",
+  "version": "3.11.12",
+  "title": "Nieuw in SpotiParty 3.11.12",
   "items": [
     [
       "music",
-      "Spotify koppelen op een server",
-      "Weer zoals vroeger: inloggen, het adres uit de adresbalk kopiëren en plakken. Zonder plakken kan ook, met een vinkje bij Muziek bedienen."
+      "Spotify koppelen werkt weer",
+      "Ook op een server: inloggen, het adres uit de adresbalk kopiëren en plakken bij Muziek bedienen."
     ],
     [
       "download",

@@ -284,8 +284,6 @@
       </ol>
       <label for="sp-client">Client ID</label>
       <input id="sp-client" autocomplete="off" spellcheck="false" placeholder="32 tekens">
-      <label class="check" id="sp-relay-row" hidden><input type="checkbox" id="sp-relay"> Ik zette ook
-        <code id="sp-relay-uri"></code> in mijn Spotify-app: dan kom je na het inloggen vanzelf terug, zonder plakken</label>
       <div class="row"><button class="go" id="sp-login">Inloggen bij Spotify</button></div>
       <div id="sp-paste" hidden>
         <p>Kom je na het inloggen op een pagina die niet opent (<b>127.0.0.1</b>)? Kopieer dat hele adres uit de
@@ -849,11 +847,8 @@ function renderPlayer() {
   $("m-unlinked").hidden = !!sp.linked && !addingAccount;
   $("sp-intro").hidden = !!sp.linked;
   $("sp-intro-add").hidden = !sp.linked;
-  // The Redirect URI is 127.0.0.1, everywhere (as before). From a phone or for a Hub on a server you paste the
-  // address afterwards, or tick that the SpotiParty website's address is in your app too (then it comes back itself).
+  // The Redirect URI is 127.0.0.1, everywhere. From a phone or for a Hub on a server you paste the address afterwards.
   $("sp-redirect").textContent = sp.redirect || "";
-  $("sp-relay-row").hidden = !remote() || !sp.relay;
-  $("sp-relay-uri").textContent = sp.relay || "";
   if (!$("sp-client").value && sp.client) $("sp-client").value = sp.client;
   const p = sp.player;
   const act = (sp.accounts || []).find(a => a.active);
@@ -880,17 +875,13 @@ document.querySelector(".player").onclick = async e => {
   setTimeout(() => { delete $("m-msg").dataset.sent; }, 4000);
 };
 const remote = () => !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
-try { $("sp-relay").checked = localStorage.getItem("hub.sp-relay") === "1"; } catch {}
-$("sp-relay").onchange = e => { try { localStorage.setItem("hub.sp-relay", e.target.checked ? "1" : "0"); } catch {} };
 $("sp-login").onclick = async () => {
   try {
-    const relay = remote() && $("sp-relay").checked;
-    const r = await api("spotify-login", { client: $("sp-client").value.trim(), hub: relay ? location.origin : "" });
+    const r = await api("spotify-login", { client: $("sp-client").value.trim() });
     window.open(r.url, "_blank", "noopener");
-    // As before: from another device the browser ends on 127.0.0.1 (that page doesn't open), and you paste it here.
-    $("sp-paste").hidden = !remote() || relay;
-    msg("sp-msg", relay ? "Log in in het venster dat opent en kies Akkoord. Daarna kom je vanzelf terug bij je Hub."
-      : "Log in in het venster dat opent en kies Akkoord.");
+    // From another device the browser ends on 127.0.0.1 (that page doesn't open), and you paste it here.
+    $("sp-paste").hidden = !remote();
+    msg("sp-msg", "Log in in het venster dat opent en kies Akkoord.");
   } catch (e) { msg("sp-msg", e.message, true); }
 };
 $("sp-finish").onclick = async () => {
