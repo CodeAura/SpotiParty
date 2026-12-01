@@ -1,5 +1,5 @@
 ---
-description: SpotiParty.exe, de Windows-installer en de Mac-app zelf maken met PyInstaller.
+description: SpotiParty.exe, de Windows-installer, de Mac-app en de Linux-AppImage zelf maken met PyInstaller.
 icon: box
 ---
 
@@ -23,6 +23,16 @@ Het script maakt een eigen bouwomgeving in `desktop/build/`, bouwt de app, onder
 * `desktop/dist/SpotiParty-macos-apple-silicon.dmg` (of `-intel.dmg` op een Mac met Intel)
 
 De app wordt gebouwd voor de processor van de Mac waarop je bouwt. Voor de Intel-versie bouw je op een Intel-Mac.
+{% endtab %}
+
+{% tab title="Linux" %}
+Eén commando, op Linux met **Python 3.10 of nieuwer met Tk** (Ubuntu/Debian: `sudo apt install python3-tk python3-venv libpython3-dev binutils`):
+
+```bash
+./desktop/build-linux.sh
+```
+
+Het script maakt een eigen bouwomgeving in `desktop/build/linux/`, bouwt de app met PyInstaller en pakt hem in met [appimagetool](https://github.com/AppImage/appimagetool). Resultaat: `desktop/dist/SpotiParty-linux-x86_64.AppImage`. Bouw op de oudste Linux die je wilt ondersteunen; GitHub Actions bouwt op Ubuntu 22.04.
 {% endtab %}
 
 {% tab title="Windows" %}

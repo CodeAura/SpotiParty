@@ -252,7 +252,16 @@ function showLines(index, note) {
   cur.classList.add("enter");
 }
 
+// The music paused (by the host): a big pause sign after a moment, not during a skip, the break or the quiz.
+let pausedAt = 0;
+function showHeld() {
+  pausedAt = now && !now.playing ? pausedAt || Date.now() : 0;
+  const show = !!pausedAt && Date.now() - pausedAt > 2500 && $("pause").hidden && !document.body.classList.contains("quiz");
+  if ($("held").hidden === show) $("held").hidden = !show;
+}
+
 setInterval(() => {
+  showHeld();
   if (!now) return;
   const p = position();
   if (now.durationMs > 0) $("bar").firstElementChild.style.width = (p / now.durationMs) * 100 + "%";

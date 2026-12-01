@@ -17,6 +17,10 @@ Bij **Komende nummers op het scherm** kies je **Geen**, **1** (alleen "Hierna"),
 
 Loopt de songtekst voor op wat je hoort? Kies bij **Songtekst later tonen** 0,5 tot 3 seconden. Spotify meldt de plek in het nummer net iets eerder dan je speaker hem laat horen; met deze instelling wachten alle schermen even.
 
+Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Dat geldt voor alle schermen; berichten van gasten blijven wel zichtbaar.
+
+Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.
+
 ## 👎 Stemmen om over te slaan
 
 Zet **Gasten mogen stemmen om over te slaan** aan en kies hoeveel stemmen er nodig zijn (standaard 3). Gasten scannen de QR-code op het scherm en tikken op **Skip**. Zijn er genoeg stemmen, dan slaat de Hub het nummer over. Op het scherm zie je hoeveel stemmen er al zijn. Bij elk nieuw nummer begint de telling opnieuw.
@@ -34,6 +38,8 @@ Klik op **Quiz starten**. Bij elk nieuw nummer:
 | De titel                     | Tot **100**: hoe sneller, hoe meer |
 | Alleen de artiest            | De helft                 |
 
+Tijdens de quiz verdwijnen *Hierna* en de Jam van de schermen en de gastenpagina, en gaat **Stem het volgende nummer** uit: die verklappen welk nummer er komt.
+
 SpotiParty is mild met spelling: hoofdletters, "(Remix)", "feat. …" en een lidwoord als _The_ tellen niet mee, en een kleine typefout mag. De punten tellen mee in de [stand van de avond](#stand-van-de-avond).
 
 ## Afspeellijst voor de spellen
@@ -46,7 +52,7 @@ De Hub heeft daarvoor toestemming nodig om je afspeellijsten te lezen. Accounts 
 
 ## Stem het volgende nummer
 
-Klik op **Starten**. Bij elk nummer kiezen gasten op hun telefoon uit **drie nummers** uit de afspeellijst. Er wordt **60 seconden** gestemd: het scherm toont de stemmen en een aftelklok op de plek van *Hierna*. Daarna zet de Hub de winnaar in de wachtrij van je Spotify-account, zodat hij na dit nummer speelt, en is *Hierna* weer terug. Is het nummer korter, dan sluit het stemmen uiterlijk 25 seconden voor het einde. Wie op de winnaar stemde, krijgt **10 punten**. Bij een gelijke stand beslist het lot; zonder stemmen gebeurt er niets.
+Klik op **Starten**. Bij elk nummer kiezen gasten op hun telefoon uit **drie nummers** uit de afspeellijst. Er wordt **20 seconden** gestemd: het scherm toont de stemmen en een aftelklok op de plek van *Hierna*. Daarna zet de Hub de winnaar in de wachtrij van je Spotify-account, zodat hij na dit nummer speelt, en is *Hierna* weer terug. Is het nummer korter, dan sluit het stemmen uiterlijk 25 seconden voor het einde. Wie op de winnaar stemde, krijgt **10 punten**. Bij een gelijke stand beslist het lot; zonder stemmen gebeurt er niets.
 
 {% hint style="info" %}
 Speelt er een Jam, dan komt het gekozen nummer achter de nummers die gasten al in de Jam zetten: zo werkt de wachtrij van Spotify.
@@ -66,7 +72,11 @@ De afspeellijst moet minstens 16 nummers hebben. **Bingo stoppen** haalt de kaar
 
 ## Berichten van gasten
 
-Zet **Gasten mogen een berichtje sturen** aan. Gasten typen op de gastenpagina een kort bericht (tot 80 tekens, één per halve minuut), zoals _Gefeliciteerd Sanne!_. Het komt eerst bij jou in het dashboard: met **Op het scherm** verschijnt het **12 seconden** in een balkje boven de songtekst, met **Weg** gooi je het weg. Meerdere goedgekeurde berichten komen na elkaar.
+Zet **Gasten mogen een berichtje sturen** aan. Gasten typen op de gastenpagina een kort bericht (tot 80 tekens, één per halve minuut), zoals _Gefeliciteerd Sanne!_. Het komt eerst bij jou in het dashboard: met **Op het scherm** verschijnt het **10 seconden** boven de songtekst, met **Weg** gooi je het weg. Meerdere berichten komen na elkaar, elk 10 seconden.
+
+Zet je **Zonder goedkeuring** aan, dan gaan berichten meteen op het scherm, in volgorde.
+
+Gasten kunnen een **foto** meesturen. Die staat groot naast het bericht op het scherm en komt in het **fotoalbum** op `http://<hub>:8770/album`. De gastenpagina linkt ernaar. Open je het album op een apparaat waar je het dashboard al gebruikt, dan staat bij elke foto **Verwijderen**.
 
 ## Stand van de avond
 

@@ -93,6 +93,7 @@ const Hub = (() => {
     if (!m || !m.title) return;
     hubMusicUntil = Date.now() + 8000;
     lyricDelay = +m.lyric_delay || 0;
+    document.body.classList.toggle("nolyrics", m.lyrics === false);   // the dashboard switched lyrics off
     setNow({
       key: m.artist + "\n" + m.title, title: m.title, artist: m.artist || "", album: m.album || "",
       durationMs: m.duration || 0, positionMs: m.progress || 0,
@@ -116,8 +117,13 @@ const Hub = (() => {
     if (!m) { sh.hidden = true; shoutId = ""; }
     else if (m.id !== shoutId) {
       shoutId = m.id;
-      sh.querySelector("b").textContent = m.name + ":";
+      sh.querySelector("b").textContent = m.name + (m.text ? ":" : "");
       sh.querySelector("span").textContent = m.text;
+      // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
+      const img = sh.querySelector("img");
+      sh.classList.toggle("withphoto", !!m.photo);
+      img.hidden = !m.photo;
+      img.src = m.photo && /^[0-9a-f]{16}$/.test(m.photo) ? `${base()}/foto/${m.photo}.jpg` : "";
       sh.hidden = false;
       sh.style.animation = "none"; void sh.offsetWidth; sh.style.animation = "";
     }

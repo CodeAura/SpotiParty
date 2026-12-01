@@ -1,17 +1,20 @@
-"""Auto-update for the desktop app (Windows and macOS): the newest GitHub release, downloaded in the background.
+"""Auto-update for the desktop app (Windows, macOS, Linux): the newest GitHub release, downloaded in the background.
 
 Only for an installed copy: on Windows SpotiParty.exe as the setup installed it (next to unins000.exe), on macOS
 SpotiParty.app in a folder this user may write to (Applications), not run from the .dmg or from a quarantine
-copy. A copy run from source or a loose .exe is never touched. The flow:
+copy; on Linux the AppImage file, where this user may replace it. A copy run from source or a loose .exe is never
+touched. The flow:
   1. At start and every 6 hours: ask GitHub for the latest release of CodeAura/SpotiParty.
   2. Newer than this version and it has this platform's file: download it to <data>/update/.
        Windows: SpotiParty-Setup-<version>.exe
        macOS:   SpotiParty-macos-<apple-silicon|intel>.dmg (saved as SpotiParty-<version>-macos-<arch>.dmg)
+       Linux:   SpotiParty-linux-x86_64.AppImage (saved as SpotiParty-<version>-linux-x86_64.AppImage)
   3. Install: at the next start of SpotiParty by itself (before the Hub starts, so no party is interrupted),
      or at once with "Nu bijwerken". Then SpotiParty starts again.
        Windows: the setup runs silently.
        macOS: a small script waits for SpotiParty to quit, mounts the .dmg, checks the app in it (signature,
        bundle id, version), swaps it for the old one and opens it. If any check fails the old app stays.
+       Linux: a small script waits for SpotiParty to quit, puts the new AppImage in the old one's place and starts it.
 """
 import base64
 import json
@@ -29,6 +32,8 @@ API = os.environ.get("SPOTIPARTY_UPDATE_API", f"https://api.github.com/repos/{RE
 BUNDLE_ID = "io.github.codeaura.spotiparty"
 MIN_SIZE = 2_000_000   # a real setup or .dmg is 11-14 MB: anything much smaller is an error page, not an update
 MAC = sys.platform == "darwin"
+LINUX = sys.platform.startswith("linux")
+LINUX_ARCH = platform.machine() or "x86_64"   # only x86_64 is built (PCs, Steam Deck)
 TEST = bool(os.environ.get("SPOTIPARTY_UPDATE_TEST"))
 
 
@@ -40,6 +45,10 @@ if MAC:
     REMOTE = re.compile(rf"^SpotiParty-macos-{mac_arch()}\.dmg$")           # the release asset
     LOCAL = re.compile(rf"^SpotiParty-(\d+\.\d+\.\d+)-macos-{mac_arch()}\.dmg$")   # the downloaded copy
     LOCAL_GLOB = "SpotiParty-*-macos-*.dmg"
+elif LINUX:
+    REMOTE = re.compile(rf"^SpotiParty-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
+    LOCAL = re.compile(rf"^SpotiParty-(\d+\.\d+\.\d+)-linux-{re.escape(LINUX_ARCH)}\.AppImage$")
+    LOCAL_GLOB = "SpotiParty-*-linux-*.AppImage"
 else:
     REMOTE = re.compile(r"^SpotiParty-Setup-(\d+\.\d+\.\d+)\.exe$")
     LOCAL = REMOTE
@@ -73,7 +82,16 @@ def installed() -> bool:
         return os.access(app.parent, os.W_OK) and os.access(app, os.W_OK)
     if sys.platform == "win32":
         return (pathlib.Path(sys.executable).parent / "unins000.exe").exists()
+    if LINUX:
+        image = appimage()
+        return bool(image) and os.access(image, os.W_OK) and os.access(image.parent, os.W_OK)
     return False
+
+
+def appimage():
+    """Linux: the AppImage file this process runs from (its runtime says where), or None."""
+    p = os.environ.get("APPIMAGE")
+    return pathlib.Path(p) if p and os.path.isfile(p) else None
 
 
 class Updater:
@@ -108,6 +126,8 @@ class Updater:
                 continue
             if MAC:
                 return a, f"SpotiParty-{latest}-macos-{mac_arch()}.dmg"
+            if LINUX:
+                return a, f"SpotiParty-{latest}-linux-{LINUX_ARCH}.AppImage"
             if parse(m.group(1)) == parse(latest):
                 return a, a["name"]
         return None, None
@@ -174,6 +194,8 @@ class Updater:
         The caller stops this SpotiParty right after, so the update can replace it."""
         if MAC:
             return self._install_mac(update, reopen)
+        if LINUX:
+            return self._install_linux(update, reopen)
         exe = pathlib.Path(sys.executable)
 
         def ps(text) -> str:   # a PowerShell string literal
@@ -247,3 +269,44 @@ reopen
         with open(log, "w") as out:
             subprocess.Popen(["/bin/sh", str(script)], stdout=out, stderr=subprocess.STDOUT,
                              stdin=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+
+    def _install_linux(self, new: pathlib.Path, reopen: bool = False) -> None:
+        image = appimage()
+        m = LOCAL.match(new.name)
+        if not image or not m:
+            return
+        # An AppImage is an ELF program with "AI" and type 2 at byte 8. Anything else is not installed, and removed.
+        with open(new, "rb") as f:
+            head = f.read(11)
+        if head[:4] != b"\x7fELF" or head[8:11] != b"AI\x02":
+            new.unlink(missing_ok=True)
+            return
+        q = shlex.quote
+        script = self.folder / "install-linux.sh"
+        log = self.folder / "install-linux.log"
+        # The new file takes the old one's name and place (a rename: the running one keeps its own copy until it
+        # quits). Then the new version starts, without the old one's PyInstaller and AppImage variables.
+        script.write_text(f"""#!/bin/sh
+IMG={q(str(image))}
+NEW={q(str(new))}
+i=0; while kill -0 {os.getpid()} 2>/dev/null && [ $i -lt 60 ]; do sleep 0.5; i=$((i+1)); done
+chmod +x "$NEW"
+if cp -f "$NEW" "$IMG.new" && mv -f "$IMG.new" "$IMG"; then echo "updated to {m.group(1)}"; else echo "update failed"; rm -f "$IMG.new"; fi
+rm -f "$NEW"
+exec env -u LD_LIBRARY_PATH -u LD_LIBRARY_PATH_ORIG -u APPIMAGE -u APPDIR -u ARGV0 -u OWD setsid "$IMG" --updated{' --open' if reopen else ''}
+""")
+        script.chmod(0o755)
+        with open(log, "w") as out:
+            subprocess.Popen(["/bin/sh", str(script)], stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             start_new_session=True, close_fds=True, env=_clean_env())
+
+
+def _clean_env():
+    """The original environment for the install script (PyInstaller changes LD_LIBRARY_PATH for itself)."""
+    env = dict(os.environ)
+    orig = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if orig is None:
+        env.pop("LD_LIBRARY_PATH", None)
+    else:
+        env["LD_LIBRARY_PATH"] = orig
+    return env

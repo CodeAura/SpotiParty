@@ -1,8 +1,10 @@
 {
-  "version": "3.8.1",
-  "title": "Nieuw in SpotiParty 3.8.1",
+  "version": "3.9.0",
+  "title": "Nieuw in SpotiParty 3.9.0",
   "items": [
-    ["smartphone", "Intro op de gastenpagina", "Wie de QR-code scant, ziet eerst kort het logo en de maker, net als op het scherm."],
-    ["mic-vocal", "Songtekst later tonen", "Loopt de songtekst voor op wat je hoort? Zet hem bij Feest 0,5 tot 3 seconden later."]
+    ["images", "Foto's en een fotoalbum", "Gasten sturen een foto mee met hun bericht. Die komt groot op het scherm en in het fotoalbum. Berichten kunnen nu ook zonder jouw goedkeuring."],
+    ["mic-vocal", "Quiz verklapt niets meer", "Tijdens Raad het nummer verdwijnen Hierna en de Jam, en gaat Stem het volgende nummer uit."],
+    ["pause", "Pauzeteken en songteksten uit", "Gepauzeerd? De schermen tonen een groot pauzeteken. Songteksten zet je bij Feest uit voor alle schermen."],
+    ["monitor", "SpotiParty op Linux", "Nu ook als app voor Fedora, Bazzite en de Steam Deck."]
   ]
 }

@@ -15,6 +15,7 @@
 * [PC (Windows, Mac en Linux)](pc/README.md)
   * [Windows](pc/windows.md)
   * [macOS](pc/macos.md)
+  * [Linux (Fedora, SteamOS, Bazzite)](pc/linux.md)
   * [Starten met Python (ook Linux)](pc/python.md)
   * [Instellen op de PC](pc/instellen.md)
 * [Home Assistant](home-assistant/README.md)

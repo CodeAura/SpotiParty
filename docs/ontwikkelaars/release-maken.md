@@ -12,9 +12,10 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 | Mensen die downloaden       | `SpotiParty-Setup-<versie>.exe`            |
 | De **auto-updater** (Windows, vanaf 3.2.1) | `SpotiParty-Setup-<versie>.exe`, met precies die naam |
 | De **auto-updater** (Mac, vanaf 2.7.1) | `SpotiParty-macos-apple-silicon.dmg` en `SpotiParty-macos-intel.dmg`, met precies die naam |
+| De **auto-updater** (Linux)  | `SpotiParty-linux-x86_64.AppImage`, met precies die naam |
 | **HACS** (Home Assistant)   | `spotiparty-card.js` als bijlage           |
 
-De nieuwste release is nu [**v3.8.1**](https://github.com/CodeAura/SpotiParty/releases/tag/v3.8.1), met `SpotiParty-Setup-3.8.1.exe`, `SpotiParty-macos-apple-silicon.dmg` en `spotiparty-card.js`.
+De nieuwste release is nu [**v3.9.0**](https://github.com/CodeAura/SpotiParty/releases/tag/v3.9.0), met `SpotiParty-Setup-3.9.0.exe`, de twee Mac-`.dmg`'s, `SpotiParty-linux-x86_64.AppImage` en `spotiparty-card.js`.
 
 ## Stap voor stap
 
@@ -99,7 +100,7 @@ git push origin v2.7.1
 ```
 
 {% hint style="info" %}
-De workflow schrijft het versienummer **niet** in `desktop/sp_version.py`. Werk dat bestand dus bij vóór je de tag pusht, anders denkt de app dat hij een oudere versie is en blijft hij updates aanbieden. Ook `spotiparty-card.js` zet de workflow niet bij de release: voeg die met de hand toe.
+De workflow schrijft het versienummer **niet** in `desktop/sp_version.py`. Werk dat bestand dus bij vóór je de tag pusht, anders denkt de app dat hij een oudere versie is en blijft hij updates aanbieden. De workflow zet ook de Linux-AppImage en `dist/spotiparty-card.js` bij de release; bouw de kaart dus vóór de tag opnieuw (`python tools/build_ha.py`).
 {% endhint %}
 
 ```mermaid

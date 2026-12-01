@@ -1,4 +1,5 @@
-# Builds SpotiParty for the desktop: SpotiParty.exe (Windows) and SpotiParty.dmg (macOS, Apple silicon and Intel).
+# Builds SpotiParty for the desktop: SpotiParty.exe (Windows), SpotiParty.dmg (macOS, Apple silicon and Intel) and
+# SpotiParty-linux-x86_64.AppImage (Linux: Fedora, Bazzite, SteamOS, ...).
 # Run it by hand under Actions → Desktop apps → Run workflow (the files appear under the run's Artifacts),
 # or push a tag like v1.0.0 to also attach them to a GitHub release.
 name: Desktop apps
@@ -84,15 +85,42 @@ jobs:
           name: SpotiParty-macos-${{ matrix.arch }}
           path: SpotiParty-macos-${{ matrix.arch }}.dmg
 
+  linux:
+    # The oldest Ubuntu GitHub has: the AppImage then runs on every newer Linux (its libraries are at least as new).
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python with Tk
+        run: sudo apt-get update -q && sudo apt-get install -yq python3-tk python3-venv libpython3-dev binutils xvfb
+      - name: Build SpotiParty-linux-x86_64.AppImage
+        run: ./desktop/build-linux.sh
+      - name: Smoke test
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          desktop/dist/SpotiParty-linux-x86_64.AppImage --check-https
+          xvfb-run -a desktop/dist/SpotiParty-linux-x86_64.AppImage &
+          # The Hub starts a moment after the screen (first it looks for another Hub on the network).
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8770/api/ping 2>/dev/null | grep -q hub && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8769/index.html | grep -q SpotiParty || { echo "the screen did not start"; exit 1; }
+          curl -fsS http://127.0.0.1:8770/api/ping | grep -q hub || { echo "the hub did not start"; exit 1; }
+          pkill -f SpotiParty || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpotiParty-linux
+          path: desktop/dist/SpotiParty-linux-x86_64.AppImage
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: The Home Assistant card (HACS looks for it in the release)
+        run: cp dist/spotiparty-card.js out/
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*

@@ -78,6 +78,7 @@
   .msgs .m div { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
   .msgs .m small { color: var(--muted); }
   .msgs .m button { flex: none; padding: 6px 10px; font-size: 13px; }
+  .msgs .m .thumb { flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
   table.board { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
   table.board td, table.board th { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); }
   table.board td:first-child, table.board th:first-child { text-align: left; }
@@ -294,6 +295,7 @@
           <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
           <option value="3">3</option><option value="5">5</option>
         </select>
+        <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
         <label for="p-lyric">Songtekst later tonen</label>
         <select id="p-lyric">
           <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
@@ -314,7 +316,8 @@
 
     <div class="gm">
     <h2><i data-icon="mic-vocal"></i>Raad het nummer</h2>
-    <p>Titel, hoes en songtekst blijven 15 seconden verborgen. Gasten raden op hun telefoon; wie het snelst de titel raadt, krijgt de meeste punten.</p>
+    <p>Titel, hoes en songtekst blijven 15 seconden verborgen. Gasten raden op hun telefoon; wie het snelst de titel raadt, krijgt de meeste punten.
+      Tijdens de quiz verdwijnen Hierna en de Jam van de schermen, en Stem het volgende nummer gaat uit: die verklappen wat er komt.</p>
     <div class="row"><button class="go" id="q-toggle">Quiz starten</button></div>
     <div class="msg" id="q-msg"></div>
     </div>
@@ -332,7 +335,7 @@
 
     <div class="gm">
       <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
-      <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 60 seconden voor. Daarna zet de Hub de winnaar in
+      <p>Gasten kiezen uit drie nummers uit de afspeellijst en hebben daar 20 seconden voor. Daarna zet de Hub de winnaar in
         de wachtrij. Wie op de winnaar stemde, krijgt 10 punten.</p>
       <div class="live-box" id="nx-live"></div>
       <div class="row"><button class="go" id="nx-toggle">Starten</button></div>
@@ -351,7 +354,9 @@
     <div class="gm">
       <h2><i data-icon="message-square-text"></i>Berichten van gasten</h2>
       <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
-      <p>Jij keurt ze eerst goed; daarna staan ze even in een balkje boven de songtekst.</p>
+      <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
+      <p>Een bericht staat 10 seconden boven de songtekst, daarna komt het volgende. Gasten kunnen er een foto bij sturen;
+        die komen ook in het <a href="/album" target="_blank" style="color:var(--accent)">fotoalbum</a>, waar jij ze kunt verwijderen.</p>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
     </div>
@@ -679,6 +684,7 @@ function render() {
     const pa = s.party || {};
     $("p-upnext").value = String(pa.upnext ?? 3);
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
+    $("p-lyrics").checked = pa.lyrics_on !== false;
     $("p-vote").checked = !!pa.vote_on;
     $("p-need").value = pa.vote_needed || 3;
     const w = s.wifi;
@@ -842,10 +848,11 @@ function renderParty() {
     (bg.winners.length ? ` · bingo: ${bg.winners.map(esc).join(", ")}` : "");
 
   $("ms-on").checked = !!pa.msg_on;
+  $("ms-auto").checked = !!pa.msg_auto;
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
     $("ms-list").dataset.key = mkey;
-    $("ms-list").innerHTML = msgs.map(m => `<div class="m"><div><b>${esc(m.name)}</b>: ${esc(m.text)}</div>
+    $("ms-list").innerHTML = msgs.map(m => `<div class="m">${m.photo ? `<a href="/foto/${esc(m.photo)}.jpg" target="_blank"><img class="thumb" src="/foto/${esc(m.photo)}.jpg" alt=""></a>` : ""}<div><b>${esc(m.name)}</b>: ${esc(m.text)}</div>
       <button class="go" data-ok="1" data-id="${esc(m.id)}">Op het scherm</button><button data-ok="0" data-id="${esc(m.id)}">Weg</button></div>`).join("")
       || (pa.msg_on ? "<p>Nog geen berichten.</p>" : "");
   }
@@ -887,6 +894,10 @@ $("bg-toggle").onclick = async () => {
   try { await api("bingo", { on }); msg("bg-msg", on ? "Bingo loopt: elke gast krijgt een kaart op de gastenpagina." : "Bingo gestopt."); refresh(); }
   catch (e) { msg("bg-msg", e.message, true); }
 };
+$("ms-auto").onchange = async e => {
+  try { await api("messages", { auto: e.target.checked }); msg("ms-msg", e.target.checked ? "Berichten gaan nu meteen op het scherm." : "Jij keurt berichten weer eerst goed."); refresh(); }
+  catch (err) { msg("ms-msg", err.message, true); }
+};
 $("ms-on").onchange = async e => {
   try { await api("messages", { on: e.target.checked }); msg("ms-msg", e.target.checked ? "Gasten kunnen nu berichten sturen." : ""); refresh(); }
   catch (err) { msg("ms-msg", err.message, true); }
@@ -903,7 +914,7 @@ $("sc-show").onclick = async () => {
 };
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, vote_on: $("p-vote").checked, vote_needed: +$("p-need").value });
+    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: +$("p-need").value });
     msg("p-msg", $("p-vote").checked ? "Opgeslagen. De QR-code op de schermen leidt nu naar de gastenpagina." : "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }

@@ -4,7 +4,8 @@
   * "Raad het nummer": title and cover stay hidden for a while; guests guess, the fastest get the most points.
   * "Stem het volgende nummer": three songs from a playlist; the winner goes into the queue before this song ends.
   * Muziekbingo: every guest gets a 4x4 card of titles from a playlist; played songs are marked; a full line wins.
-  * Berichten: guests send a short message; the host approves it; the screens show it in a pill above the lyrics.
+  * Berichten: guests send a short message (and a photo); the host approves it, or not when that is off; the screens
+    show it above the lyrics, one every 10 seconds. Photos also go in the evening's photo album (/album).
   * The evening's scoreboard: the points of every game together, with a winner at the end of the party.
 
 No packages: plain Python, state in memory (scores live until the hub stops or you start a new party).
@@ -19,13 +20,13 @@ QUIZ_GUESS_S = 15      # title, cover and lyrics stay hidden this long after a s
 QUIZ_REVEAL_S = 8      # then the answer and the top 5, this long
 MAX_TRIES = 3          # wrong guesses per round per phone
 
-MSG_SHOW_S = 12        # an approved message stays on the screens this long
+MSG_SHOW_S = 10        # a message stays on the screens this long, then the next one
 MSG_MAX = 80           # characters
 MSG_EVERY_S = 30       # one message per phone per this many seconds
 MSG_PENDING_MAX = 30   # waiting for the host; older ones drop off
 
 NEXT_OPTIONS = 3       # "Stem het volgende nummer": this many songs to choose from
-NEXT_VOTE_S = 60       # how long guests can vote; then the winner goes into the queue
+NEXT_VOTE_S = 20       # how long guests can vote; then the winner goes into the queue
 NEXT_QUEUE_LEFT_S = 25  # a short song: the vote closes at the latest when this much of it is left
 NEXT_POINTS = 10       # for every guest who voted for the winner
 
@@ -77,7 +78,8 @@ class Party:
         cfg.setdefault("lyric_delay", 0)     # ms the lyrics wait: what you hear comes later than Spotify reports
         cfg.setdefault("vote_on", False)     # skip votes from the guests' phones
         cfg.setdefault("vote_needed", 3)
-        cfg.setdefault("msg_on", False)      # guests may send messages (shown after you approve them)
+        cfg.setdefault("msg_on", False)      # guests may send messages
+        cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         self.song = ""                       # Spotify id of the song the votes and the round are about
         self.voters = set()
         self.quiz_on = False
@@ -171,7 +173,9 @@ class Party:
     # ---------- quiz ----------
     def set_quiz(self, on: bool):
         self.quiz_on = on
-        if not on:
+        if on:   # the vote shows songs that are about to play: no guessing then
+            self.next_on, self.next = False, None
+        else:
             self.round = None
 
     def guess(self, voter: str, name: str, text: str) -> dict:
@@ -208,12 +212,13 @@ class Party:
         if not on:
             self.msgs = []
 
-    def message(self, voter: str, name: str, text: str) -> dict:
+    def message(self, voter: str, name: str, text: str, photo: str = "") -> dict:
+        """photo: the id of a photo the hub saved for this message ('' for none)."""
         if not self.cfg.get("msg_on"):
             return {"ok": False, "msg": "Berichten sturen staat nu uit."}
         name = _clean(name, 24) or self.names.get(voter) or "Gast"
         text = _clean(text, MSG_MAX)
-        if len(text) < 2:
+        if len(text) < 2 and not photo:
             return {"ok": False, "msg": "Typ eerst een berichtje."}
         now = time.time()
         wait = MSG_EVERY_S - (now - self.msg_last.get(voter, 0))
@@ -221,7 +226,13 @@ class Party:
             return {"ok": False, "msg": f"Even wachten: over {int(wait) + 1} seconden kun je weer een bericht sturen."}
         self.names[voter] = name
         self.msg_last[voter] = now
-        self.msgs.append({"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "at": now})
+        m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
+        if self.cfg.get("msg_auto"):
+            self.shown.append({k: m[k] for k in ("id", "name", "text", "photo")})
+            wait = len(self.shown) - 1 + (1 if self.msg_now else 0)
+            return {"ok": True, "msg": "Verstuurd! " + ("Het staat zo op het scherm." if not wait
+                                                       else f"Er {'is' if wait == 1 else 'zijn'} nog {wait} voor je: over ongeveer {wait * MSG_SHOW_S} seconden staat het op het scherm.")}
+        self.msgs.append(m)
         self.msgs = self.msgs[-MSG_PENDING_MAX:]
         return {"ok": True, "msg": "Verstuurd! Het komt op het scherm zodra de host het goedkeurt."}
 
@@ -231,7 +242,7 @@ class Party:
             return False
         self.msgs.remove(m)
         if ok:
-            self.shown.append({"id": m["id"], "name": m["name"], "text": m["text"]})
+            self.shown.append({"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", "")})
         return True
 
     def _message_now(self, now):
@@ -259,6 +270,8 @@ class Party:
     # ---------- "Stem het volgende nummer" ----------
     def set_next(self, on: bool) -> str:
         """'' when done, else why not (for the dashboard)."""
+        if on and self.quiz_on:
+            return "Zet eerst Raad het nummer uit: het stemmen laat zien welke nummers er komen."
         if on and len(self.pool) < NEXT_OPTIONS + 1:
             return f"Kies eerst een afspeellijst met minstens {NEXT_OPTIONS + 1} nummers."
         self.next_on = bool(on)
@@ -376,7 +389,7 @@ class Party:
                                "title": r["title"], "artist": r["artist"], "top": self.top()}
         m = self._message_now(time.time())
         if m:
-            out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"]}
+            out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", "")}
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n:
@@ -404,7 +417,7 @@ class Party:
                "round": {"id": r["id"], "open": now < r["until"], "left": max(0, int(r["until"] - now)),
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
-               "msg_on": bool(self.cfg.get("msg_on"))}
+               "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto"))}
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -420,14 +433,16 @@ class Party:
 
     def admin(self) -> dict:
         b = self.bingo
-        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0), "vote_on": bool(self.cfg.get("vote_on")),
+        return {"upnext": self.cfg.get("upnext", 3), "lyric_delay": self.cfg.get("lyric_delay", 0),
+                "lyrics_on": self.cfg.get("lyrics_on", True), "vote_on": bool(self.cfg.get("vote_on")),
                 "vote_needed": self.cfg.get("vote_needed", 3), "votes": len(self.voters),
                 "quiz_on": self.quiz_on, "top": self.top(20),
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
                             "next": s.get("next", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until,
-                "msg_on": bool(self.cfg.get("msg_on")),
-                "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "ago": int(time.time() - m["at"])}
+                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
+                "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
+                          "ago": int(time.time() - m["at"])}
                          for m in self.msgs],
                 "msg_queue": len(self.shown) + (1 if self.msg_now else 0),
                 "pool": {"name": self.pool_name, "size": len(self.pool)},

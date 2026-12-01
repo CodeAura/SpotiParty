@@ -15,6 +15,7 @@ Screens only read (GET /api/screen, every 2 s). Everything that changes somethin
 and needs the dashboard PIN, which is printed at start and shown in the desktop app.
 """
 import argparse
+import base64
 import functools
 import http.server
 import json
@@ -128,6 +129,12 @@ class Hub:
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
         self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
+        # The photo album: photos guests send with a message, kept in <data>/fotos until the host deletes them.
+        self.photo_dir = self.data_dir / "fotos"
+        try:
+            self.album = json.loads((self.photo_dir / "album.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            self.album = []     # newest first: [{id, name, text, at}]
         # The Jam link: kept in hub.json while it works, and gone when it stops working or another Spotify account
         # plays (a Jam belongs to one account). A link saved before the account was noted belongs to the active one.
         act = self.spotify.active()
@@ -252,11 +259,15 @@ class Hub:
         p = self.spotify.player
         if not p or not p.get("title") or time.time() - p["at"] > 15:
             return None
+        if p.get("id"):   # a new song starts its quiz round before any screen or phone sees it
+            self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""))
         out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
                                      "playing", "next", "device", "id")}
-        n = max(0, int(self.cfg.get("upnext", 3)))
+        # During the quiz no "Hierna": it would give the next answer away.
+        n = 0 if self.party.quiz_on else max(0, int(self.cfg.get("upnext", 3)))
         out["upnext"] = (p.get("upnext") or [])[:n]
         out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
+        out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
         if not n:
             out["next"] = ""     # "Geen" in the dashboard: older screens show no "Hierna" either
         return out
@@ -280,8 +291,9 @@ class Hub:
             r = self.party.round
             hidden = bool(r and self.party.quiz_on and time.time() < r["until"])
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"]}
-            out["jam"] = self.jam
+            out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
+            out["album"] = bool(self.album)
             return out
 
     def guest_action(self, action, body):
@@ -303,8 +315,25 @@ class Hub:
             with self.lock:
                 return 200, self.party.guess(voter, str(b.get("name", "")), str(b.get("text", ""))[:120])
         if action == "message":
+            photo = ""
+            if b.get("photo"):
+                with self.lock:
+                    if not self.cfg.get("msg_on"):
+                        return 200, {"ok": False, "msg": "Berichten sturen staat nu uit."}
+                    if len(self.album) >= self.ALBUM_MAX:
+                        return 200, {"ok": False, "msg": "Het fotoalbum is vol. Stuur een bericht zonder foto."}
+                photo = self.save_photo(str(b["photo"]))
+                if not photo:
+                    return 200, {"ok": False, "msg": "Die foto lukte niet. Probeer een andere."}
             with self.lock:
-                return 200, self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200])
+                out = self.party.message(voter, str(b.get("name", "")), str(b.get("text", ""))[:200], photo)
+                if photo and out.get("ok"):
+                    self.album.insert(0, {"id": photo, "name": self.party.names.get(voter, "Gast"),
+                                          "text": sp_party._clean(b.get("text", ""), sp_party.MSG_MAX), "at": int(time.time())})
+                    self._save_album()
+                elif photo:
+                    self.delete_photo(photo)
+                return 200, out
         if action == "next":
             try:
                 i = int(b.get("i", -1))
@@ -316,6 +345,47 @@ class Hub:
             with self.lock:
                 return 200, self.party.bingo_claim(voter, str(b.get("name", "")))
         return 404, {"error": "onbekend"}
+
+    # ---------- the photo album ----------
+    PHOTO_MAX = 3 * 1024 * 1024   # bytes; the guest page sends them resized (about 200 KB)
+    ALBUM_MAX = 300               # photos; the host deletes some to make room
+
+    @staticmethod
+    def photo_id_ok(pid):
+        return len(pid) == 16 and all(c in "0123456789abcdef" for c in pid)
+
+    def save_photo(self, data_url):
+        """A JPEG or PNG from the guest page (a data: URL) into <data>/fotos; its id, or '' when it is not a photo."""
+        try:
+            raw = base64.b64decode(data_url.split(",", 1)[-1], validate=True)
+        except ValueError:
+            return ""
+        if len(raw) > self.PHOTO_MAX or not (raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n"):
+            return ""
+        pid = secrets.token_hex(8)
+        self.photo_dir.mkdir(parents=True, exist_ok=True)
+        (self.photo_dir / (pid + ".jpg")).write_bytes(raw)
+        return pid
+
+    def _save_album(self):
+        self.photo_dir.mkdir(parents=True, exist_ok=True)
+        tmp = self.photo_dir / "album.tmp"
+        tmp.write_text(json.dumps(self.album, ensure_ascii=False), "utf-8")
+        os.replace(tmp, self.photo_dir / "album.json")
+
+    def delete_photo(self, pid):
+        if not self.photo_id_ok(pid):
+            return
+        with self.lock:
+            self.album = [a for a in self.album if a["id"] != pid]
+            self._save_album()
+            for m in self.party.shown + self.party.msgs + ([self.party.msg_now] if self.party.msg_now else []):
+                if m.get("photo") == pid:
+                    m["photo"] = ""
+        try:
+            (self.photo_dir / (pid + ".jpg")).unlink()
+        except OSError:
+            pass
 
     def _save(self):
         tmp = self.file.with_suffix(".tmp")
@@ -380,7 +450,7 @@ class Hub:
             # "pro" stays in the answer, always true: older screens only show the hub features when it is.
             out = {"now": self.now_ms(), "hub": self.cfg["name"], "pro": True,
                    "name": self.cfg["names"].get(sid) or self.screens[sid]["name"],
-                   "jam": self.jam, "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
+                   "jam": "" if self.party.quiz_on else self.jam, "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
             w = self.cfg["wifi"]
             out.update(notice=self._for(self.notice, sid), brk=self._for(self.brk, sid),
                        wifi={"ssid": w["ssid"], "password": "" if w["security"] == "nopass" else w["password"],
@@ -505,6 +575,8 @@ class Hub:
             if action == "party":
                 if "upnext" in b:
                     self.cfg["upnext"] = max(0, min(5, int(b["upnext"])))
+                if "lyrics_on" in b:
+                    self.cfg["lyrics_on"] = bool(b["lyrics_on"])
                 if "lyric_delay" in b:
                     self.cfg["lyric_delay"] = max(0, min(5000, int(b["lyric_delay"])))
                 if "vote_on" in b:
@@ -528,13 +600,19 @@ class Hub:
                     return 400, {"error": "Er zijn nog geen punten: speel eerst een spel."}
                 return 200, self.party.admin()
             if action == "messages":
-                self.party.set_messages(bool(b.get("on")))
+                if "auto" in b:
+                    self.cfg["msg_auto"] = bool(b["auto"])
+                if "on" in b:
+                    self.party.set_messages(bool(b.get("on")))
                 self._save()
                 return 200, self.party.admin()
             if action == "message":
                 if not self.party.approve(str(b.get("id", "")), bool(b.get("ok"))):
                     return 404, {"error": "Dat bericht is er niet meer."}
                 return 200, self.party.admin()
+            if action == "photo-delete":
+                self.delete_photo(str(b.get("id", "")))
+                return 200, {"album": self.album}
             if action == "next":
                 why = self.party.set_next(bool(b.get("on")))
                 if why:
@@ -766,6 +844,23 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, raw=(self.hub.static_dir / "guest.html").read_bytes(), ctype="text/html; charset=utf-8")
             except OSError:
                 return self._send(404, {"error": "niet gevonden"})
+        if url.path.startswith("/foto/") and url.path.endswith(".jpg"):
+            pid = url.path[len("/foto/"):-4]
+            if self.hub.photo_id_ok(pid):
+                try:
+                    raw = (self.hub.photo_dir / (pid + ".jpg")).read_bytes()
+                    return self._send(200, raw=raw, ctype="image/png" if raw[:4] == b"\x89PNG" else "image/jpeg", cors=True)
+                except OSError:
+                    pass
+            return self._send(404, {"error": "niet gevonden"})
+        if url.path in ("/album", "/album/"):
+            try:
+                return self._send(200, raw=(self.hub.static_dir / "album.html").read_bytes(), ctype="text/html; charset=utf-8")
+            except OSError:
+                return self._send(404, {"error": "niet gevonden"})
+        if url.path == "/api/album":
+            with self.hub.lock:
+                return self._send(200, {"hub": self.hub.cfg["name"], "album": self.hub.album})
         if url.path == "/api/guest":
             if not self.hub.guest_ok(self.client_address[0]):
                 return self._send(429, {"error": "Even rustig aan."})
@@ -811,7 +906,10 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(429, {"error": "Even rustig aan."})
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+                cap = 5 * 1024 * 1024 if url.path == "/api/guest/message" else 4096   # a message may carry a photo
+                if n > cap:
+                    return self._send(413, {"error": "Die foto is te groot."})
+                body = json.loads(self.rfile.read(n) or b"{}")
             except (ValueError, OSError):
                 return self._send(400, {"error": "json"})
             code, obj = self.hub.guest_action(url.path[len("/api/guest/"):], body)

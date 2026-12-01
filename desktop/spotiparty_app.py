@@ -101,6 +101,40 @@ def already_running() -> bool:
         return s.connect_ex(("127.0.0.1", PORT)) == 0
 
 
+LINUX = platform.system() == "Linux"
+# Linux browsers that can open a page as an app window, installed or as a Flatpak (SteamOS, Bazzite, Fedora Atomic).
+LINUX_BROWSERS = ("google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "brave-browser",
+                  "microsoft-edge-stable", "microsoft-edge")
+LINUX_FLATPAKS = ("org.chromium.Chromium", "com.google.Chrome", "com.brave.Browser", "com.microsoft.Edge",
+                  "io.github.ungoogled_software.ungoogled_chromium")
+
+
+def child_env():
+    """The environment for a browser or other program started from here. In the Linux build PyInstaller points
+    LD_LIBRARY_PATH at the app's own libraries: a browser started with that crashes, so it gets the original."""
+    env = dict(os.environ)
+    if LINUX and getattr(sys, "frozen", False):
+        orig = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if orig is None:
+            env.pop("LD_LIBRARY_PATH", None)
+        else:
+            env["LD_LIBRARY_PATH"] = orig
+    return env
+
+
+def linux_browser():
+    """(command, profile folder) for a Chromium-like browser on Linux, or None."""
+    for n in LINUX_BROWSERS:
+        if shutil.which(n):
+            return [shutil.which(n)], data_dir() / "browser"
+    if shutil.which("flatpak"):
+        for app in LINUX_FLATPAKS:
+            if subprocess.run(["flatpak", "info", app], capture_output=True, env=child_env()).returncode == 0:
+                # A Flatpak browser may only write in its own folder: the profile goes there.
+                return ["flatpak", "run", app], pathlib.Path.home() / ".var" / "app" / app / "spotiparty"
+    return None
+
+
 def find_browser():
     """Edge, Chrome, Brave or Chromium: those can open a page as an app window without tabs or an address bar."""
     system = platform.system()
@@ -113,8 +147,9 @@ def find_browser():
         candidates = [f"{root}/Applications/{a}.app/Contents/MacOS/{a}" for root in ("", str(pathlib.Path.home()))
                       for a in ("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium")]
     else:
-        candidates = [shutil.which(n) or "" for n in ("google-chrome", "chromium", "microsoft-edge", "brave-browser")]
-    return next((c for c in candidates if c and os.path.exists(c)), None)
+        return linux_browser()
+    found = next((c for c in candidates if c and os.path.exists(c)), None)
+    return ([found], data_dir() / "browser") if found else None
 
 
 # ---------- one Hub on the network ----------
@@ -165,17 +200,71 @@ def open_window():
     browser = find_browser()
     if browser:
         # A profile of its own: the Spotify login and settings stay with SpotiParty, apart from your normal browser.
-        profile = data_dir() / "browser"
+        browser, profile = browser
         flags = 0x08000000 if platform.system() == "Windows" else 0   # CREATE_NO_WINDOW
         # The screen must keep talking to the Hub (and run its play/pause commands) when it is behind another
         # window or minimised: without these flags Edge and Chrome slow its timers to once a minute.
         # --start-fullscreen: the party screen fills the monitor straight away (F11 / Esc leaves it).
-        subprocess.Popen([browser, f"--app={SCREEN_URL}", f"--user-data-dir={profile}", "--window-size=1280,760",
+        subprocess.Popen([*browser, f"--app={SCREEN_URL}", f"--user-data-dir={profile}", "--window-size=1280,760",
                           "--start-fullscreen", "--no-first-run", "--no-default-browser-check",
                           "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
-                          "--disable-backgrounding-occluded-windows"], creationflags=flags)
+                          "--disable-backgrounding-occluded-windows"], creationflags=flags, env=child_env())
+    elif LINUX and firefox_kiosk():
+        pass
     else:
-        webbrowser.open(SCREEN_URL)
+        open_url(SCREEN_URL)
+
+
+def open_url(url):
+    """A page in the normal browser. On Linux via xdg-open with a clean environment (see child_env)."""
+    if LINUX and shutil.which("xdg-open"):
+        subprocess.Popen(["xdg-open", url], env=child_env(), start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        webbrowser.open(url)
+
+
+def firefox_kiosk() -> bool:
+    """Linux without a Chromium-like browser (Bazzite and Fedora come with Firefox): Firefox full screen, with a
+    profile of its own. False when there is no Firefox either."""
+    cmd, profile = None, None
+    if shutil.which("firefox"):
+        cmd, profile = [shutil.which("firefox")], data_dir() / "firefox"
+    elif shutil.which("flatpak") and subprocess.run(["flatpak", "info", "org.mozilla.firefox"], capture_output=True,
+                                                     env=child_env()).returncode == 0:
+        cmd, profile = ["flatpak", "run", "org.mozilla.firefox"], pathlib.Path.home() / ".var/app/org.mozilla.firefox/spotiparty"
+    if not cmd:
+        return False
+    profile.mkdir(parents=True, exist_ok=True)
+    (profile / "user.js").write_text("\n".join(f'user_pref("{k}", {v});' for k, v in (
+        ("browser.aboutwelcome.enabled", "false"), ("browser.shell.checkDefaultBrowser", "false"),
+        ("startup.homepage_welcome_url", '""'), ("browser.startup.homepage_override.mstone", '"ignore"'),
+        ("datareporting.policy.dataSubmissionPolicyBypassNotification", "true"))) + "\n", "utf-8")
+    subprocess.Popen([*cmd, "--kiosk", "--new-instance", "--profile", str(profile), SCREEN_URL], env=child_env(),
+                     start_new_session=True)
+    return True
+
+
+def linux_menu_entry():
+    """The AppImage puts itself in the app menu (and so in Steam's "Add a Non-Steam Game"), pointing at wherever
+    the AppImage file is now. Again at every start, so a moved file keeps working."""
+    image = os.environ.get("APPIMAGE")
+    if not LINUX or not image:
+        return
+    try:
+        share = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local" / "share")
+        icon = share / "icons" / "hicolor" / "128x128" / "apps" / "spotiparty.png"
+        icon.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(bundle_dir("brand") / "app" / "window-icon.png", icon)
+        entry = share / "applications" / "spotiparty.desktop"
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        exe = '"' + image.replace("\\", "\\\\").replace('"', '\\"') + '"'
+        entry.write_text("[Desktop Entry]\nType=Application\nName=SpotiParty\nGenericName=Feestscherm\n"
+                         "Comment=Het feestscherm en de Hub voor je Spotify-feest\n"
+                         f"Exec={exe} %U\nIcon=spotiparty\nTerminal=false\nStartupWMClass=SpotiParty\n"
+                         "Categories=AudioVideo;Audio;Player;\n", "utf-8")
+    except OSError:
+        pass
 
 
 # ---------- the small window ----------
@@ -298,6 +387,7 @@ def main():
             open_window()   # a second start: just another window on the running SpotiParty
         return
     # A new version downloaded earlier: install it now, before anything starts (no party is interrupted).
+    linux_menu_entry()
     upd = sp_update.Updater(VERSION, data_dir()) if sp_update.installed() else None
     if upd and not updated:
         p = upd.pending()
@@ -336,7 +426,7 @@ def main():
             hub_busy = port_owner(spotiparty_hub.PORT)   # the screen still works; the window says why there's no Hub
     # The screen does not open by itself: Scherm openen in the window (or the tray menu, or the Dock icon) does.
 
-    root = tk.Tk()
+    root = tk.Tk(className=APP)
     root.title(f"{APP} {VERSION}")
     root.resizable(False, False)
     art = bundle_dir("brand") / "app"
@@ -376,7 +466,7 @@ def main():
     ctx.hub, ctx.remote, ctx.remote_label, ctx.hub_busy = hub, remote or "", remote_label, hub_busy
     ctx.hub_port, ctx.stop, ctx.music, ctx.switch_role = spotiparty_hub.PORT, stop, music, switch
     ctx.open_screen = lambda: open_screen()
-    ctx.open_dashboard = (lambda: webbrowser.open(dash)) if dash else None
+    ctx.open_dashboard = (lambda: open_url(dash)) if dash else None
     win = sp_window.Window(root, ctx)
     root.protocol("WM_DELETE_WINDOW", stop)
 
@@ -420,12 +510,12 @@ def main():
         elif remote:
             items.append((f"Scherm van de Hub {remote_label}", None, False))
         if setting_up():
-            items += [None, ("Hub instellen (kies je PIN)", lambda: webbrowser.open(dash), True),
+            items += [None, ("Hub instellen (kies je PIN)", lambda: open_url(dash), True),
                       ("Scherm openen", open_screen, False)]
         else:
             items += [None, ("Scherm openen", open_screen, True)]
         if dash and not setting_up():
-            items.append(("Dashboard openen", lambda: webbrowser.open(dash), True))
+            items.append(("Dashboard openen", lambda: open_url(dash), True))
         items += [("Venster van SpotiParty tonen", show_window, True), None, ("SpotiParty stoppen", stop, True)]
         return items
 

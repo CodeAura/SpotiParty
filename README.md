@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.8.1](../../releases/tag/v3.8.1)** (nieuwste) | **Intro op de gastenpagina:** wie de QR-code scant, ziet eerst kort het logo en de maker, net als op het scherm. |
+| **[3.9.0](../../releases/tag/v3.9.0)** (nieuwste) | **Linux-app en feestupdate:** SpotiParty als AppImage voor Fedora, Bazzite en SteamOS (Steam Deck). Gasten sturen foto's mee (met fotoalbum), berichten kunnen zonder goedkeuring, een groot pauzeteken, songteksten uit te zetten, en de quiz verklapt niets meer. |
+| [3.8.1](../../releases/tag/v3.8.1) | **Intro op de gastenpagina:** wie de QR-code scant, ziet eerst kort het logo en de maker, net als op het scherm. |
 | [3.8.0](../../releases/tag/v3.8.0) | **Songtekst later tonen:** loopt de tekst voor op wat je hoort, zet hem dan in het Hub-dashboard bij **Feest** 0,5 tot 3 seconden later, voor alle schermen tegelijk. |
 | [3.7.3](../../releases/tag/v3.7.3) | **Opgelost:** songteksten liepen soms een paar seconden voor. Het scherm kiest nu de versie van de tekst die precies bij de lengte van het nummer past. |
 | [3.7.2](../../releases/tag/v3.7.2) | **Opgelost:** op een Android TV ontbrak de vage cover op de achtergrond, waardoor de kleurtoon anders was dan in de webapp. Nu ziet de tv er hetzelfde uit. |
@@ -160,6 +161,9 @@ het SpotiParty-venster. Er draait één Hub per netwerk: start je de app op een 
 **Op een server die altijd aan staat?** De Hub draait ook zonder scherm op Linux, met systemd of Docker:
 `sudo ./server/install.sh` of `cd server && docker compose up -d --build`. Het feestscherm staat dan op
 `http://<server>:8770/scherm/`, voor elke browser of smart-tv. Zie [Hub op een Linux-server](docs/hub/linux-server.md).
+
+**Linux, zoals Fedora, Bazzite of een Steam Deck (SteamOS)?** Download `SpotiParty-linux-x86_64.AppImage` bij de release:
+dezelfde app als op Windows en Mac, zonder installatie. Zie [Linux (Fedora, SteamOS, Bazzite)](docs/pc/linux.md).
 
 **Proxmox?** Plak dit in de shell van je Proxmox-host: het maakt een container met de Hub erin. Zie
 [Hub op Proxmox](docs/hub/proxmox.md).
@@ -251,11 +255,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.8.1)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.9.0)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.8.1.exe`](../../releases/download/v3.8.1/SpotiParty-Setup-3.8.1.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.9.0.exe`](../../releases/download/v3.9.0/SpotiParty-Setup-3.9.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder
@@ -271,10 +275,13 @@ Kom je van 2.6.0 of ouder, draai dan één keer met de hand de nieuwe setup.
 
 ### Mac en Linux
 
-Voor een **Mac met Apple silicon** staat `SpotiParty-macos-apple-silicon.dmg` bij de nieuwste release: open hem en sleep
-**SpotiParty** naar **Apps**. Vanaf 2.7.1 werkt ook de Mac-app zichzelf bij. Op een Intel-Mac en op Linux
-start je SpotiParty met Python (hieronder), of je bouwt de Mac-app zelf met `./desktop/build-macos.sh`
-(zie [desktop/README.md](desktop/README.md)).
+Voor een **Mac** staan `SpotiParty-macos-apple-silicon.dmg` en `SpotiParty-macos-intel.dmg` bij de nieuwste release:
+open hem en sleep **SpotiParty** naar **Apps**. Vanaf 2.7.1 werkt ook de Mac-app zichzelf bij.
+
+Voor **Linux** (Fedora, Bazzite, SteamOS op de Steam Deck, Ubuntu, Arch, ...) staat
+`SpotiParty-linux-x86_64.AppImage` bij de release: één bestand, zonder installatie en zonder sudo. Maak het uitvoerbaar
+(`chmod +x`, of in je bestandsbeheer: Eigenschappen → Uitvoeren als programma) en dubbelklik. Het is dezelfde app als op
+Windows en Mac, met de Hub erin, en werkt zichzelf bij. Zie [Linux (Fedora, SteamOS, Bazzite)](docs/pc/linux.md).
 
 ### Starten met Python
 

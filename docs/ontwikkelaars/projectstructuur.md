@@ -25,6 +25,7 @@ SpotiParty/
 │   ├── guest.html          De gastenpagina /gast (Jam, Skip, quiz)
 │   ├── sp_spotify.py       Het Spotify-account van de Hub (login, wat speelt, bediening)
 │   └── sp_party.py         Skip-stemmen en "Raad het nummer"
+├── linux/            Een scherm op Linux (Fedora, SteamOS): install.sh en screen.sh, zonder sudo
 ├── pi/               Raspberry Pi: install.sh en kiosk.sh
 ├── server/           De Hub op een Linux-server: install.sh (systemd), Dockerfile, docker-compose.yml
 ├── desktop/

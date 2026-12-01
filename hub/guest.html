@@ -53,6 +53,12 @@
   label { font-size: 13px; color: var(--muted); }
   .msg { min-height: 1.3em; margin-top: 8px; font-size: 15px; color: var(--accent); }
   .msg.err { color: var(--err); }
+  .pick { background: #ffffff14; color: #fff; text-align: center; margin-bottom: 10px; cursor: pointer; }
+  .photo { position: relative; margin-bottom: 10px; }
+  .photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
+  .photo button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+    background: #000b; color: #fff; font-size: 22px; line-height: 1; }
+  .album-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-weight: 700; }
   .bar { height: 8px; border-radius: 99px; background: #fff2; overflow: hidden; margin: 10px 0 4px; }
   .bar div { height: 100%; background: #ff7b72; width: 0; transition: width .3s; }
   .clock { font-size: 34px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
@@ -187,11 +193,14 @@
 
   <section id="message" hidden>
     <h2><i data-icon="message-square-text"></i>Stuur een bericht</h2>
-    <p>Komt op het scherm zodra de host het goedkeurt.</p>
+    <p id="msg-how">Komt op het scherm zodra de host het goedkeurt.</p>
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
+    <div class="photo" id="msg-photo" hidden><img alt=""><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button></div>
+    <label class="btn pick"><input type="file" id="msg-file" accept="image/*" hidden><i data-icon="camera"></i> Foto toevoegen</label>
     <button class="go" id="msg-btn">Versturen</button>
     <div class="msg" id="msg-msg"></div>
+    <a class="album-link" id="album-link" href="/album" hidden><i data-icon="images"></i> Bekijk het fotoalbum</a>
   </section>
 
   <section id="board" hidden>
@@ -289,6 +298,9 @@ function render() {
   }
 
   $("message").hidden = !s.msg_on;
+  $("msg-how").textContent = s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
+    : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
+  $("album-link").hidden = !s.album;
 
   $("quiz").hidden = !s.quiz_on;
   if (s.quiz_on) {
@@ -386,14 +398,42 @@ $("bingo-btn").onclick = async () => {
   catch (err) { msg("bingo-msg", err.message, true); }
 };
 $("msg-text").addEventListener("input", () => { $("msg-count").textContent = `${$("msg-text").value.length}/80`; });
+// A photo with the message: made smaller on the phone first (at most 1280 px, a JPEG of about 200 KB).
+let photo = "";
+function setPhoto(url) {
+  photo = url;
+  $("msg-photo").hidden = !url;
+  $("msg-photo").querySelector("img").src = url || "";
+  if (!url) $("msg-file").value = "";
+}
+$("msg-photo-x").onclick = () => setPhoto("");
+$("msg-file").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  msg("msg-msg", "Foto klaarzetten...");
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    setPhoto(c.toDataURL("image/jpeg", 0.8));
+    msg("msg-msg", "");
+  } catch { setPhoto(""); msg("msg-msg", "Die foto kan deze telefoon niet openen. Probeer een andere.", true); }
+};
 $("msg-btn").onclick = async () => {
   const name = needName("msg-msg");
   if (!name) return;
+  const btn = $("msg-btn");
+  btn.disabled = true;
+  if (photo) msg("msg-msg", "Versturen...");
   try {
-    const d = await post("message", { name, text: $("msg-text").value });
+    const d = await post("message", { name, text: $("msg-text").value, photo });
     msg("msg-msg", d.msg, !d.ok);
-    if (d.ok) { $("msg-text").value = ""; $("msg-count").textContent = "0/80"; }
+    if (d.ok) { $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(""); refresh(); }
   } catch (err) { msg("msg-msg", err.message, true); }
+  btn.disabled = false;
 };
 $("answer").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
 
