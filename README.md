@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.10.5](../../releases/tag/v3.10.5)** (nieuwste) | **Hoes zoals eerst:** de hoes die uit Hierna vloog is teruggedraaid; een nieuw nummer zwaait weer in zoals in 3.10.3. |
+| **[3.10.6](../../releases/tag/v3.10.6)** (nieuwste) | **Slideshow blijft bij een lange pauze:** staat de muziek een paar minuten stil, dan blijven de foto's in beeld in plaats van het pauzescherm. |
+| [3.10.5](../../releases/tag/v3.10.5) | **Hoes zoals eerst:** de hoes die uit Hierna vloog is teruggedraaid; een nieuw nummer zwaait weer in zoals in 3.10.3. |
 | [3.10.4](../../releases/tag/v3.10.4) | **Hoes uit Hierna:** begint het volgende nummer, dan vliegt zijn ronde hoes uit Hierna omhoog en wordt hij de grote hoes. |
 | [3.10.3](../../releases/tag/v3.10.3) | **Vanavond aan:** de gastenpagina toont bovenaan chips met alles wat aanstaat en wat er nu gebeurt; wat op jou wacht, licht op. |
 | [3.10.2](../../releases/tag/v3.10.2) | **Foto's uit is echt uit:** staan foto's uit in de Hub, dan komt de slideshow niet in beeld (een pauze toont alleen het pauzeteken) en verdwijnt "Bekijk je foto's" van de gastenpagina. |
@@ -262,11 +263,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.10.5)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.10.6)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.10.5.exe`](../../releases/download/v3.10.5/SpotiParty-Setup-3.10.5.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.10.6.exe`](../../releases/download/v3.10.6/SpotiParty-Setup-3.10.6.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

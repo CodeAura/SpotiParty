@@ -415,8 +415,11 @@ class Hub:
         if mode == "off" or not self.album or not self.cfg.get("photos_on", True):
             return None
         if mode == "pause":
+            # Paused: anything but "the account plays now". After a few minutes on pause Spotify reports no song at
+            # all (the device went idle); that is still the host's pause, so the photos stay.
             p = self.spotify.player
-            paused = bool(p and p.get("title") and time.time() - p["at"] < 15 and not p.get("playing"))
+            playing = bool(p and p.get("playing") and time.time() - p["at"] < 60)
+            paused = self.spotify.linked() and not playing
             if not (paused or (self.brk and not self.brk.get("resumed"))):
                 return None
         return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in self.album[:60]],
