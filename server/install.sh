@@ -20,6 +20,7 @@ SVC=/etc/systemd/system/spotiparty-hub.service
 UPD=/usr/local/sbin/spotiparty-update
 UPD_SVC=/etc/systemd/system/spotiparty-update.service
 UPD_TIMER=/etc/systemd/system/spotiparty-update.timer
+UPD_PATH=/etc/systemd/system/spotiparty-update.path   # "Nu bijwerken" in the dashboard
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 PORT=8770 FIREWALL=0 UNINSTALL=0 AUTOUPDATE=1
 while [ $# -gt 0 ]; do
@@ -39,8 +40,8 @@ command -v systemctl >/dev/null || { echo "Dit script heeft systemd nodig. Gebru
 case "$PORT" in ''|*[!0-9]*) echo "--port moet een getal zijn." >&2; exit 2 ;; esac
 
 if [ "$UNINSTALL" = 1 ]; then
-  systemctl disable --now spotiparty-hub spotiparty-update.timer 2>/dev/null || true
-  rm -f "$SVC" "$UPD" "$UPD_SVC" "$UPD_TIMER"
+  systemctl disable --now spotiparty-hub spotiparty-update.timer spotiparty-update.path 2>/dev/null || true
+  rm -f "$SVC" "$UPD" "$UPD_SVC" "$UPD_TIMER" "$UPD_PATH"
   systemctl daemon-reload
   rm -rf "$DEST"
   echo "De SpotiParty Hub is verwijderd. De instellingen staan nog in $DATA (verwijder die zelf als je wilt)."
@@ -116,25 +117,39 @@ if [ "$AUTOUPDATE" = 1 ] && command -v git >/dev/null && git -C "$SRC" rev-parse
   cat > "$UPD" <<EOF
 #!/usr/bin/env bash
 # Made by SpotiParty's server/install.sh: updates the Hub to the newest release on GitHub (the highest v* tag).
-# Run by the timer spotiparty-update every night, or by hand:  sudo spotiparty-update [--now]
+# Run by the timer spotiparty-update every night, by "Nu bijwerken" in the dashboard (the Hub drops update-now in
+# its data folder and the path unit starts this), or by hand:  sudo spotiparty-update [--now]
 set -euo pipefail
 SRC="$SRC"
 PORT="$PORT"
+DATA="$DATA"
+NOW="\${1:-}"
+# Asked from the dashboard: that is "now", music or not.
+if [ -e "\$DATA/update-now" ]; then rm -f "\$DATA/update-now"; NOW=--now; fi
+# What the dashboard shows under Updates.
+status() {
+  printf '{"state": "%s", "msg": "%s", "at": %s}\n' "\$1" "\$2" "\$(date +%s)" > "\$DATA/update-status.json"
+  chown spotiparty: "\$DATA/update-status.json" 2>/dev/null || true
+}
+trap 'status error "Bijwerken mislukte. Kijk in het logboek: journalctl -u spotiparty-update"' ERR
+status checking "Zoeken naar een nieuwe versie..."
 cd "\$SRC"
 git fetch -q --tags --force origin
 latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
-[ -n "\$latest" ] || { echo "Geen release gevonden op GitHub."; exit 0; }
+[ -n "\$latest" ] || { echo "Geen release gevonden op GitHub."; status error "Geen release gevonden op GitHub."; exit 0; }
 # Only forward: a checkout that already contains this release (or is newer) stays as it is.
 if git merge-base --is-ancestor "\$latest" HEAD; then
   echo "SpotiParty is bijgewerkt (\$(git describe --tags --always))."
+  status uptodate "SpotiParty is al bijgewerkt."
   exit 0
 fi
 if [ -n "\$(git status --porcelain --untracked-files=no)" ]; then
   echo "Er zijn eigen wijzigingen in \$SRC: niet bijgewerkt naar \$latest." >&2
+  status error "Er zijn eigen wijzigingen op de server: niet bijgewerkt."
   exit 1
 fi
 # Never in the middle of a party: with music playing, the next night.
-if [ "\${1:-}" != "--now" ] && command -v python3 >/dev/null && python3 - "\$PORT" <<'PY'
+if [ "\$NOW" != "--now" ] && command -v python3 >/dev/null && python3 - "\$PORT" <<'PY'
 import json, sys, urllib.request
 try:
     with urllib.request.urlopen(f"http://127.0.0.1:{sys.argv[1]}/api/guest?voter=updater", timeout=5) as r:
@@ -144,9 +159,11 @@ except Exception:
 PY
 then
   echo "Er speelt muziek: \$latest wordt de volgende nacht geïnstalleerd (of nu met: spotiparty-update --now)."
+  status waiting "Er speelt muziek: \$latest komt vannacht, of druk op Nu bijwerken."
   exit 0
 fi
 echo "SpotiParty bijwerken naar \$latest"
+status installing "Bijwerken naar \$latest... De Hub start zo opnieuw."
 git -c advice.detachedHead=false checkout -q "\$latest"
 exec "\$SRC/server/install.sh" --port "\$PORT"
 EOF
@@ -173,11 +190,24 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+  # "Nu bijwerken" in the dashboard: the Hub (no rights of its own) drops this file, systemd starts the updater.
+  cat > "$UPD_PATH" <<EOF
+[Unit]
+Description=SpotiParty Hub: update when the dashboard asks
+
+[Path]
+PathExists=$DATA/update-now
+Unit=spotiparty-update.service
+
+[Install]
+WantedBy=paths.target
+EOF
   systemctl daemon-reload
   systemctl enable --now spotiparty-update.timer >/dev/null 2>&1
+  systemctl enable --now spotiparty-update.path >/dev/null 2>&1
 elif [ "$AUTOUPDATE" = 0 ]; then
-  systemctl disable --now spotiparty-update.timer 2>/dev/null || true
-  rm -f "$UPD" "$UPD_SVC" "$UPD_TIMER"
+  systemctl disable --now spotiparty-update.timer spotiparty-update.path 2>/dev/null || true
+  rm -f "$UPD" "$UPD_SVC" "$UPD_TIMER" "$UPD_PATH"
   systemctl daemon-reload
 else
   echo "→ Geen automatische updates: deze map is geen git-kloon (installeer met git clone voor updates)."

@@ -1,7 +1,12 @@
 {
-  "version": "3.11.4",
-  "title": "Nieuw in SpotiParty 3.11.4",
+  "version": "3.11.5",
+  "title": "Nieuw in SpotiParty 3.11.5",
   "items": [
+    [
+      "download",
+      "Bijwerken vanuit het dashboard",
+      "Draait je Hub op een Linux-server of in Proxmox? Onder Hub zie je nu je versie en de nieuwste, en werk je met één knop bij."
+    ],
     [
       "mic-vocal",
       "Songteksten lopen mee",
@@ -21,11 +26,6 @@
       "users",
       "Stemmen nodig: automatisch",
       "Kies dat er meer dan de helft van de gasten met de gastenpagina open nodig is om over te slaan. Bij 5 gasten zijn dat 3 stemmen."
-    ],
-    [
-      "trophy",
-      "Tussenstand",
-      "Laat halverwege de avond de stand tot nu toe op alle schermen zien."
     ]
   ]
 }

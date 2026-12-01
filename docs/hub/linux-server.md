@@ -61,7 +61,8 @@ release is, en installeert die dan met hetzelfde script. Je instellingen blijven
 
 * Speelt er op dat moment muziek, dan wacht de update tot de volgende nacht: een feest wordt nooit onderbroken.
 * Alleen echte releases (`v2.9.0` en zo), nooit half-afgemaakt werk.
-* Nu meteen bijwerken: `sudo spotiparty-update` (of `sudo spotiparty-update --now`, ook als er muziek speelt).
+* Nu meteen bijwerken: in het dashboard onder **Hub → Updates** zie je je versie en de nieuwste. Druk op **Bijwerken naar …**: de server installeert hem en de Hub start na een halve minuut opnieuw. In de terminal kan het ook: `sudo spotiparty-update` (of `sudo spotiparty-update --now`, ook als er muziek speelt).
+* Een server die je installeerde vóór 3.11.5 krijgt de knop na de eerstvolgende update (vannacht, of één keer `sudo spotiparty-update --now`).
 * Wat er gebeurde: `journalctl -u spotiparty-update`. Wanneer de volgende keer is: `systemctl list-timers spotiparty-update`.
 * Liever zelf bijwerken? Start het script met `--no-auto-update`.
 

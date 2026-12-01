@@ -479,6 +479,13 @@
     <div class="row"><button id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
     <div class="msg" id="h-msg"></div>
     <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
+    <div class="gm" id="up" hidden>
+      <h2><i data-icon="download"></i>Updates <small id="up-ver"></small></h2>
+      <p id="up-text"></p>
+      <div class="row"><button class="go" id="up-now">Nu bijwerken</button></div>
+      <div class="msg" id="up-msg"></div>
+      <p style="font-size:13px">Elke nacht rond 04:30 kijkt de server zelf naar een nieuwe versie (niet als er muziek speelt).</p>
+    </div>
   </section>
   </div>
   </div>
@@ -712,18 +719,45 @@ let revealed = false;
 function reveal() {
   if (revealed || !motion) return;
   revealed = true;
-  gsap.from("#kpis .kpi", { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" });
-  gsap.from("main > section:not([hidden]), .cards > section, .side > section", { y: 36, opacity: 0, duration: .7,
-    ease: "power3.out", stagger: .07, delay: .15, clearProps: "transform,opacity" });
+  const t = [gsap.from("#kpis .kpi", { y: 24, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" }),
+    gsap.from("main > section:not([hidden]), .cards > section, .side > section", { y: 36, opacity: 0, duration: .7,
+      ease: "power3.out", stagger: .07, delay: .15, clearProps: "transform,opacity" })];
+  // A tab in the background barely runs animations: never leave the cards invisible.
+  setTimeout(() => t.forEach(x => x.progress(1)), 2500);
 }
 if (motion && window.Lenis) {
   const lenis = new Lenis({ anchors: { offset: -70 }, autoRaf: true, lerp: .12 });
   window.hubLenis = lenis;
 }
 
+/** Updates on a Linux server or in Proxmox: the version, the newest one, and "Nu bijwerken" (the server's updater
+ *  does the work; the Hub restarts and this page reloads itself with the new version). */
+let upFrom = "";
+function renderUpdate(u) {
+  $("up").hidden = !(u && u.server);
+  if ($("up").hidden) return;
+  const newer = u.latest && u.latest !== u.version;
+  $("up-ver").textContent = "versie " + (u.version || "?");
+  $("up-text").textContent = !u.latest ? "Kijken of er een nieuwe versie is..."
+    : newer ? `Versie ${u.latest} staat klaar.` : "Je hebt de nieuwste versie.";
+  const st = u.status || {}, recent = Date.now() / 1000 - st.at < 300;
+  // "installing" lasts until the new version answers: then it is done (the updater can't say so, the Hub restarts).
+  const done = st.state === "installing" && !newer;
+  const busy = u.asked || (["checking", "installing"].includes(st.state) && recent && !done);
+  $("up-now").disabled = busy;
+  $("up-now").textContent = busy ? "Bezig met bijwerken..." : newer ? `Bijwerken naar ${u.latest}` : "Nu controleren";
+  if (upFrom && u.version && u.version !== upFrom) {
+    msg("up-msg", `Bijgewerkt naar ${u.version}. De pagina laadt opnieuw...`);
+    upFrom = "";
+    setTimeout(() => location.reload(), 2500);
+  } else if (done && recent) msg("up-msg", `Bijgewerkt naar ${u.version}.`);
+  else if (st.msg && (busy || Date.now() / 1000 - st.at < 600)) msg("up-msg", st.msg, st.state === "error");
+}
+
 function render() {
   const s = state;
   renderKpis(s);
+  renderUpdate(s.update);
   reveal();
   $("hubname").textContent = "· " + s.name;
   $("urls").innerHTML = s.urls.map(u => `<code>${esc(u)}</code>`).join(" ");
@@ -1004,6 +1038,17 @@ $("ms-list").onclick = async e => {
   if (!b) return;
   try { await api("message", { id: b.dataset.id, ok: b.dataset.ok === "1" }); msg("ms-msg", b.dataset.ok === "1" ? "Komt zo op het scherm." : ""); refresh(); }
   catch (err) { msg("ms-msg", err.message, true); }
+};
+$("up-now").onclick = async () => {
+  const p = state.spotify && state.spotify.player;
+  if (p && p.playing && !confirm("Er speelt muziek. De Hub start even opnieuw tijdens het bijwerken (ongeveer een halve minuut). Nu bijwerken?")) return;
+  try {
+    upFrom = state.update.version;
+    const r = await api("update", {});
+    state.update = r.update;
+    renderUpdate(r.update);
+    msg("up-msg", "De server zoekt de nieuwe versie en installeert hem. Dit duurt ongeveer een minuut.");
+  } catch (e) { upFrom = ""; msg("up-msg", e.message, true); }
 };
 $("sc-stand").onclick = async () => {
   try { await api("winner", { kind: "stand" }); msg("sc-msg", "De tussenstand staat 30 seconden op alle schermen."); refresh(); }

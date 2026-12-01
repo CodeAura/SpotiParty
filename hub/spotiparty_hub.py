@@ -148,6 +148,7 @@ class Hub:
         self.notice = None      # {id, text, style, until (ms or 0 = until removed), targets}
         self.brk = None         # {id, title, minutes, until (ms), targets}
         self.held = False       # the last song Spotify reported was paused (it may report none after a while)
+        self._latest_tag, self._latest_at = "", 0.0   # the newest release on GitHub (servers: "Nu bijwerken")
         self.ident = {}         # screen id -> until (ms)
         self.queue = {}         # screen id -> [{id, cmd, at}]: media commands waiting for that screen's next poll
         self.fails = {}         # ip -> [count, blocked_until]
@@ -526,6 +527,46 @@ class Hub:
                     out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
             return 200, out
 
+    # ---------- updates on a Linux server or in Proxmox ----------
+    # server/install.sh installs the updater (root) and a systemd path unit that starts it when the Hub drops a file
+    # in its data folder: the Hub itself runs as a user without rights and can't install anything.
+    UPDATE_PATH_UNIT = pathlib.Path("/etc/systemd/system/spotiparty-update.path")
+    RELEASES = "https://api.github.com/repos/CodeAura/SpotiParty/releases/latest"
+
+    def version(self):
+        try:
+            return json.loads((self.static_dir / "whats_new.json").read_text("utf-8")).get("version", "")
+        except (OSError, ValueError):
+            return ""
+
+    def _latest(self):
+        """The newest release on GitHub, asked at most every 30 minutes (in the background: the dashboard never waits)."""
+        t = time.time()
+        if t - self._latest_at < 1800:
+            return self._latest_tag
+        self._latest_at = t
+
+        def ask():
+            try:
+                req = urllib.request.Request(self.RELEASES, headers={"Accept": "application/vnd.github+json",
+                                                                     "User-Agent": "SpotiParty-Hub"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    self._latest_tag = str(json.load(r).get("tag_name", "")).lstrip("v")
+            except (OSError, ValueError):
+                self._latest_at = t - 1500   # try again in 5 minutes
+        threading.Thread(target=ask, daemon=True, name="hub-latest").start()
+        return self._latest_tag
+
+    def update_state(self):
+        if not self.UPDATE_PATH_UNIT.exists():
+            return {"server": False}
+        try:
+            status = json.loads((self.data_dir / "update-status.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            status = {}
+        return {"server": True, "version": self.version(), "latest": self._latest(), "status": status,
+                "asked": (self.data_dir / "update-now").exists()}
+
     # ---------- admin ----------
     def admin_state(self):
         with self.lock:
@@ -543,7 +584,7 @@ class Hub:
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
-                    "photos": len(self.album),
+                    "photos": len(self.album), "update": self.update_state(),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
     def admin(self, action, body):
@@ -649,6 +690,11 @@ class Hub:
             if action == "quiz-reset" or action == "new-party":
                 self.party.new_party()
                 return 200, self.party.admin()
+            if action == "update":
+                if not self.UPDATE_PATH_UNIT.exists():
+                    return 400, {"error": "Deze Hub werkt zichzelf bij (de app), of draait in Docker: zie de handleiding."}
+                (self.data_dir / "update-now").write_text(str(int(time.time())), "utf-8")   # systemd starts the updater
+                return 200, {"update": self.update_state()}
             if action == "winner":
                 if not self.party.show_winner(str(b.get("kind", "winner"))):
                     return 400, {"error": "Er zijn nog geen punten: speel eerst een spel."}
