@@ -257,6 +257,12 @@ function splashIntro(gs, el, logo, hold, done) {
     <a class="album-link" id="album-link" href="/album" hidden><i data-icon="images"></i> Bekijk je foto's</a>
   </section>
 
+  <section id="photos" hidden>
+    <h2><i data-icon="images"></i>Alle foto's van vanavond</h2>
+    <p>De foto's die gasten stuurden, ook op het scherm. Bekijk ze, of download ze allemaal in één keer.</p>
+    <a class="btn go" id="photos-all" href="/album">Bekijk en download alle foto's</a>
+  </section>
+
   <section id="board" hidden>
     <h2><i data-icon="trophy"></i>Stand van de avond</h2>
     <ol id="top"></ol>
@@ -356,7 +362,9 @@ function render() {
     : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
   // Photos can be switched off in the dashboard: then no picker (and a chosen photo goes), and no link to your photos.
   const photos = s.photos_on !== false;
-  $("album-link").hidden = !s.album || !photos;
+  $("album-link").hidden = !s.album || !photos || !!s.album_all;   // "alle foto's" below says it all
+  $("photos").hidden = !s.album_all;
+  if (s.album_all && $("photos-all").getAttribute("href") !== s.album_all) $("photos-all").setAttribute("href", s.album_all);
   $("msg-pick").hidden = !photos;
   if (!photos && photo) setPhoto("");
   if (s.msg_on) renderQueue(s.msg_queue);

@@ -304,8 +304,8 @@ const Hub = (() => {
   }
 
   /** The photo album as a slideshow, when the dashboard puts it on the screens: a new photo every 7 seconds, each
-   *  flying in its own way, with a QR code that downloads them all. */
-  let album = null, slideAt = 0, slideI = -1, slideTimer = 0, albumQr = "";
+   *  flying in its own way. (Downloading them all is on the guest page.) */
+  let album = null, slideAt = 0, slideI = -1, slideTimer = 0;
   const SLIDE_MS = 7000, FLY = ["in-a", "in-b", "in-c"];
   function applyAlbum(a) {
     const box = $("slides");
@@ -316,9 +316,6 @@ const Hub = (() => {
     }
     const first = box.hidden;
     album = photos;
-    const url = /^http:\/\/[\d.]+:\d+\/album\?k=[\w-]+$/.test(a.url || "") ? a.url : "";
-    box.querySelector(".qrcard").hidden = !url;
-    if (url && url !== albumQr) { albumQr = url; Qr.paint(box.querySelector("canvas"), url); }
     if (first) {
       box.hidden = false;
       slideI = -1;

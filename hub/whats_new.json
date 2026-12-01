@@ -1,7 +1,12 @@
 {
-  "version": "3.11.14",
-  "title": "Nieuw in SpotiParty 3.11.14",
+  "version": "3.11.15",
+  "title": "Nieuw in SpotiParty 3.11.15",
   "items": [
+    [
+      "images",
+      "Foto's downloaden op de gastenpagina",
+      "Staat de slideshow aan, dan kunnen gasten op de gastenpagina alle foto's bekijken en downloaden. De QR-code in de slideshow is weg."
+    ],
     [
       "tv",
       "Sneller op de tv",
@@ -21,11 +26,6 @@
       "music",
       "Spotify koppelen werkt weer",
       "Ook op een server: inloggen, het adres uit de adresbalk kopiëren en plakken bij Muziek bedienen."
-    ],
-    [
-      "download",
-      "Bijwerken werkt nu ook op je server",
-      "Kloonde je SpotiParty zelf op de server, dan lukt bijwerken vanuit het dashboard nu ook. Gaat er iets mis, dan zie je welk commando faalde."
     ]
   ]
 }

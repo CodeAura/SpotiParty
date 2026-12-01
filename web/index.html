@@ -267,7 +267,6 @@
   #slides .held span { display: block; font-size: clamp(11px, 2.2cqh, 26px); color: #fffc; }
   #slides.paused figure { inset: 12cqh 0 0; height: 80cqh; }
   #slides.paused figure img { max-height: 56cqh; }
-  #slides .qrcard { position: absolute; right: 3cqw; bottom: 3cqh; z-index: 1; }
   @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.07); } }
   @keyframes in-a { from { opacity: 0; transform: translateX(-40cqw) rotate(-14deg) scale(.7); } }
   @keyframes in-b { from { opacity: 0; transform: translateY(40cqh) rotate(10deg) scale(.8); } }
@@ -474,10 +473,6 @@
     <div class="glass brk" hidden><i data-icon="coffee"></i><span></span></div>
   </div>
   <div class="held glass" hidden><i data-icon="pause"></i><div><b>Muziek gepauzeerd door de host</b><span>Ondertussen: de foto's van vanavond</span></div></div>
-  <aside class="qrcard glass">
-    <canvas width="340" height="340"></canvas>
-    <div><b><i data-icon="images"></i>Alle foto's</b><span>Scan met je camera en download het fotoalbum.</span></div>
-  </aside>
 </div>
 <div id="held" hidden><div class="card glass"><i data-icon="pause"></i><b>Muziek gepauzeerd</b><span>De host heeft de muziek even stilgezet</span></div></div>
 <div id="pause" class="coverbg" hidden>

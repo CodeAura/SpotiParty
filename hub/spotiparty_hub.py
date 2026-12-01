@@ -303,6 +303,9 @@ class Hub:
             out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
+            # While the host shows the album on the screens (photos on), every guest may see and download all of it.
+            show = self.cfg.get("album_show", "off") != "off" and self.cfg.get("photos_on", True) and self.album
+            out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             return out
 
     def guest_action(self, action, body):
