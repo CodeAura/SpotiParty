@@ -224,17 +224,18 @@
   #slides .bg { position: absolute; inset: -6%; background: center / cover no-repeat; filter: blur(40px) brightness(.45) saturate(1.3);
     transition: background-image 1s; }
   /* Centred with margin, not translate: GSAP moves the figure with transforms of its own. */
-  #slides figure { position: absolute; inset: 0 0 6cqh; margin: auto; width: min(64cqw, 108cqh); height: 74cqh;
-    display: grid; place-items: center; }
-  #slides figure img { max-width: min(64cqw, 108cqh); max-height: 74cqh; border-radius: 2.4cqh; box-shadow: 0 3cqh 9cqh rgb(0 0 0 / .6);
+  /* The photo with its caption underneath (never over it). */
+  #slides figure { position: absolute; inset: 0 0 2cqh; margin: auto; width: min(64cqw, 108cqh); height: 82cqh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6cqh; }
+  #slides figure img { flex: none; min-height: 0; max-width: min(64cqw, 108cqh); max-height: 64cqh; border-radius: 2.4cqh; box-shadow: 0 3cqh 9cqh rgb(0 0 0 / .6);
     border: .9cqh solid #fff; animation: kenburns 7s linear both; }
   #slides figure.in-a { animation: in-a 1.1s cubic-bezier(.2, .9, .25, 1) both; }
   #slides figure.in-b { animation: in-b 1.1s cubic-bezier(.2, .9, .25, 1) both; }
   #slides figure.in-c { animation: in-c 1.2s cubic-bezier(.2, 1.3, .4, 1) both; }
   #slides figure.out { animation: out 1s ease-in both; }
-  #slides figure.g img { animation: none; }   /* GSAP moves this one */
+  #slides figure.g img, #slides figure.g figcaption { animation: none; }   /* GSAP moves these */
   #slides .count { display: inline-block; }
-  #slides figcaption { position: absolute; left: 0; right: 0; bottom: 4cqh; width: fit-content; margin: 0 auto; max-width: 60cqw; padding: 1.4cqh 3cqh;
+  #slides figcaption { flex: none; max-width: 60cqw; padding: 1.4cqh 3cqh;
     border-radius: 99px; font-size: clamp(14px, 3.4cqh, 40px); text-align: center; white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; animation: rise-in .8s .5s cubic-bezier(.2, .9, .25, 1) both; }
   #slides figcaption b { color: var(--accent); }
@@ -243,6 +244,15 @@
     font-size: clamp(12px, 2.6cqh, 28px); font-weight: 700; }
   #slides .head .ic { color: var(--accent); }
   #slides .head .brk[hidden] { display: none; }
+  /* The music is paused by the host: said at the top, with the photos underneath (a little smaller to make room). */
+  #slides .held { position: absolute; top: 3cqh; left: 0; right: 0; width: fit-content; margin: 0 auto; z-index: 2;
+    display: flex; align-items: center; gap: 1.6cqh; padding: 1.2cqh 3.2cqh 1.2cqh 1.6cqh; border-radius: 99px; }
+  #slides .held[hidden] { display: none; }
+  #slides .held .ic { width: 5.6cqh; height: 5.6cqh; padding: 1.2cqh; border-radius: 50%; background: var(--accent); color: #000; }
+  #slides .held b { display: block; font-size: clamp(14px, 3.6cqh, 42px); font-weight: 800; }
+  #slides .held span { display: block; font-size: clamp(11px, 2.2cqh, 26px); color: #fffc; }
+  #slides.paused figure { inset: 12cqh 0 0; height: 80cqh; }
+  #slides.paused figure img { max-height: 56cqh; }
   #slides .qrcard { position: absolute; right: 3cqw; bottom: 3cqh; z-index: 1; }
   @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.07); } }
   @keyframes in-a { from { opacity: 0; transform: translateX(-40cqw) rotate(-14deg) scale(.7); } }
@@ -439,6 +449,7 @@
     <div class="glass"><i data-icon="images"></i><span class="count"></span></div>
     <div class="glass brk" hidden><i data-icon="coffee"></i><span></span></div>
   </div>
+  <div class="held glass" hidden><i data-icon="pause"></i><div><b>Muziek gepauzeerd door de host</b><span>Ondertussen: de foto's van vanavond</span></div></div>
   <aside class="qrcard glass">
     <canvas width="340" height="340"></canvas>
     <div><b><i data-icon="images"></i>Alle foto's</b><span>Scan met je camera en download het fotoalbum.</span></div>

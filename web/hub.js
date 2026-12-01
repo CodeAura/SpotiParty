@@ -355,7 +355,7 @@ const Hub = (() => {
       .fromTo(f, { ...from, rotation: rnd(-22, 22), scale: .6, opacity: 0 },
         { x: 0, y: 0, rotation: rnd(-3, 3), scale: 1, opacity: 1, duration: 1.3, ease: "back.out(1.1)" })
       .fromTo(img, { scale: 1 }, { scale: 1.09, duration: SLIDE_MS / 1000 + 1.5, ease: "none" }, 0)
-      .from(cap, { y: 30, opacity: 0, duration: .7, ease: "power3.out" }, .6)
+      .fromTo(cap, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power3.out" }, .6)
       .fromTo(count, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: "power2.out" }, .2);
   }
 
@@ -386,6 +386,13 @@ const Hub = (() => {
     // During a break the slideshow shows the countdown too (it covers the break's own card).
     const sb = $("slides").querySelector(".brk");
     sb.hidden = !b || $("slides").hidden;
+    // The host paused the music (not a break, which says so itself): the slideshow says so at the top.
+    const sh = $("slides").querySelector(".held"), paused = !$("slides").hidden && !b && !!now && !now.playing;
+    if (sh.hidden === paused) {
+      sh.hidden = !paused;
+      $("slides").classList.toggle("paused", paused);
+      if (paused && Motion) Motion.from(sh, { y: "-12cqh", opacity: 0, duration: .8, ease: "back.out(1.4)" });
+    }
     if (!sb.hidden) {
       const left = b.until - (Date.now() + offset);
       sb.querySelector("span").textContent = left > 0 ? `${b.title} · ${mmss(left)}` : "We gaan weer verder!";

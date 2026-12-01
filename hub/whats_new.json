@@ -1,9 +1,9 @@
 {
-  "version": "3.10.0",
-  "title": "Nieuw in SpotiParty 3.10.0",
+  "version": "3.10.1",
+  "title": "Nieuw in SpotiParty 3.10.1",
   "items": [
-    ["images", "Fotoalbum als slideshow", "Zet het fotoalbum op de schermen, altijd of als de muziek stilstaat. Met een QR-code om alle foto's te downloaden. Gasten zien zelf alleen hun eigen foto's."],
-    ["message-square-text", "Wachtrij voor berichten", "Gasten zien hoeveelste ze zijn, en het scherm hoeveel berichten er nog wachten. Foto's sturen zet je bij Berichten aan of uit."],
-    ["list-music", "Hoezen bij Hierna", "De komende nummers staan er met hun hoes, en schuiven door als het volgende nummer begint."]
+    ["pause", "Gepauzeerd? Dan foto's", "Pauzeer je de muziek, dan zegt de slideshow bovenaan dat de muziek gepauzeerd is, met de foto's eronder."],
+    ["images", "Fotoalbum als slideshow", "Zet het fotoalbum op de schermen, altijd of als de muziek stilstaat. De naam en het bericht staan nu onder de foto."],
+    ["message-square-text", "Wachtrij voor berichten", "Gasten zien hoeveelste ze zijn, en het scherm hoeveel berichten er nog wachten."]
   ]
 }
