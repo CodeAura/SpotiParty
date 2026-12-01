@@ -1,7 +1,12 @@
 {
-  "version": "3.11.1",
-  "title": "Nieuw in SpotiParty 3.11.1",
+  "version": "3.11.2",
+  "title": "Nieuw in SpotiParty 3.11.2",
   "items": [
+    [
+      "mic-vocal",
+      "Levendigere songteksten",
+      "De regel die gezongen wordt kleurt van links naar rechts mee, precies zo lang als de regel duurt."
+    ],
     [
       "play",
       "Bedienen na een lange pauze",
@@ -21,11 +26,6 @@
       "trophy",
       "Tussenstand",
       "Laat halverwege de avond de stand tot nu toe op alle schermen zien."
-    ],
-    [
-      "sparkles",
-      "Nieuw op de gastenpagina",
-      "Zet je iets aan, dan zegt een pill bovenaan het scherm wat gasten nu kunnen doen."
     ]
   ]
 }

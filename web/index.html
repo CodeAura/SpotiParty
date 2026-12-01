@@ -132,6 +132,10 @@
   #lyrics .l1 { font-size: clamp(18px, 6cqh, 64px); font-weight: 700; white-space: normal;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: .3em 0; }
   #lyrics .l1.enter { animation: rise .26s ease-out; }
+  /* The line being sung fills from left to right (GSAP moves --fill); the rest of it stays dimmed until then. */
+  #lyrics .l1.sing { --fill: 0%; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(90deg, #fff calc(var(--fill) - 6%), #ffffff70 calc(var(--fill) + 6%)); text-shadow: none; }
+  #lyrics .l1.sing { filter: drop-shadow(0 2px 8px rgb(0 0 0 / .55)); }   /* text-shadow can't show through clipped text */
   #lyrics .l2 { font-size: clamp(13px, 3.8cqh, 40px); color: #fff9; }
   #lyrics .l3 { font-size: clamp(12px, 3cqh, 30px); color: #fff5; }
   #lyrics.note .l1 { font-size: clamp(14px, 3.8cqh, 36px); font-weight: 500; color: #fffc; }
