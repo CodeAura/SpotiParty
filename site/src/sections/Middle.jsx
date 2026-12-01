@@ -14,7 +14,7 @@ const SPOTS = [
   { box: [32.3, 26.9, 39, 29.6], title: "De songtekst, in de maat",
     text: "De regel die nu gezongen wordt staat groot in het midden. Teksten komen van lrclib.net: gratis, zonder account." },
   { box: [3.9, 69.6, 25.9, 21.6], title: "Hierna",
-    text: "Onder de balk, als glas over de hoes: één nummer als pil, of de komende 3 of 5 met hun hoes in een rondje. Begint het volgende nummer, dan schuift de lijst door. Loopt er een stemming, dan staat hier de stemkaart." },
+    text: "Onder de balk, als glas over de hoes: één nummer als pil, of de komende 3 met hun hoes in een rondje. Begint het volgende nummer, dan schuift de lijst door. Loopt er een stemming, dan staat hier de stemkaart." },
   { box: [62.8, 76.4, 34.6, 21.1], title: "Eén QR-code voor iedereen",
     text: "Vrienden scannen en doen mee met de Jam. Staan de feestspellen aan, dan zegt de kaart precies wat scannen doet." },
 ];
@@ -171,7 +171,7 @@ export function Hub() {
       <div className="wrap">
         <div className="center"><span className="eyebrow"><ShinyText text="De SpotiParty Hub" color="#a9bfab" shineColor="#ffffff" speed={3} /></span></div>
         <ScrollReveal baseOpacity={0.12} enableBlur blurStrength={6} baseRotation={2}>
-          Eén dashboard op je telefoon voor alle schermen in huis: de muziek, de Jam, meldingen, een pauze en de gasten-wifi.
+          Eén dashboard op je telefoon voor alle schermen in huis: de muziek, de Jam, meldingen, een pauze en de gasten-wifi. Bovenaan zie je de avond in cijfers: schermen, gasten, berichten en foto's.
         </ScrollReveal>
         <div className="hub-grid">
           <div className="browser">

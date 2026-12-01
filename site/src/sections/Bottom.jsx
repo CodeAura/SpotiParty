@@ -19,7 +19,7 @@ const PANELS = [
     text: "Bij elk nieuw nummer blijven titel en hoes 15 seconden geheim, en Hierna en de Jam verdwijnen zolang de quiz loopt. Gasten raden op hun telefoon: hoe sneller, hoe meer punten." },
   { img: "winner", tag: [Crown, "Stand van de avond"], title: "En de winnaar is…",
     alt: "De winnaar van de avond groot op het feestscherm, met de top 5 van gasten en hun punten",
-    text: "Quiz, bingo en stemmen tellen samen op. Aan het eind van het feest staat de winnaar groot op elk scherm." },
+    text: "Quiz, bingo en stemmen tellen samen op. Halverwege laat je de tussenstand zien, en aan het eind staat de winnaar groot op elk scherm." },
 ];
 
 export function Party() {
@@ -218,7 +218,7 @@ const FAQ = [
   ["Wat is de Hub?", "Een klein programma op je pc, Mac, Raspberry Pi, Linux-server of Proxmox. Daar koppel je één keer Spotify en je Jam-link, en vanuit het dashboard op je telefoon bestuur je alle schermen."],
   ["Hoe krijgt mijn tv updates?", "Vanzelf. De tv-app toont het scherm rechtstreeks van je Hub. Werkt de Hub zichzelf bij, dan heeft de tv de nieuwe versie zodra je SpotiParty opent."],
   ["Is SpotiParty echt gratis?", "Ja. SpotiParty is open source: de apps, de Hub en de broncode staan gratis op GitHub, met updates. De apps voor Windows, Mac en Linux werken zichzelf bij."],
-  ["Kunnen mijn vrienden de muziek overnemen?", "Nee. Zet in je Jam de optie Gasten mogen afspelen bedienen uit, dan kunnen ze alleen nummers toevoegen. Overslaan kan alleen als jij de Skip-stemmen aanzet, en dan pas bij genoeg stemmen."],
+  ["Kunnen mijn vrienden de muziek overnemen?", "Nee. Zet in je Jam de optie Gasten mogen afspelen bedienen uit, dan kunnen ze alleen nummers toevoegen. Overslaan kan alleen als jij de Skip-stemmen aanzet, en dan pas bij genoeg stemmen: een vast aantal, of automatisch meer dan de helft van je gasten."],
   ["Werkt het op Linux of de Steam Deck?", "Ja. Download de AppImage: één bestand voor Fedora, Bazzite, SteamOS en de meeste andere Linux, zonder installatie of sudo. Op de Steam Deck zet je het in Steam en start je het ook in Game Mode."],
   ["Werkt het op mijn tv?", "Op tv's en mediaspelers met Android TV of Google TV, Android 8 of nieuwer. Samsung (Tizen) en LG (webOS) worden niet ondersteund; sluit daar een pc, Mac of Raspberry Pi aan met HDMI."],
   ["Werkt het ook zonder Spotify, met Sonos bijvoorbeeld?", "Via Home Assistant werkt SpotiParty met elke media player: Sonos, Cast, Music Assistant, Plex en meer."],
