@@ -39,17 +39,17 @@ Let op: dit is de shell van de **host** zelf, niet van een container of VM.
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/CodeAura/SpotiParty/main/server/proxmox.sh)"
 ```
 
-Het script stelt eerst een paar vragen. Druk op Enter om de voorgestelde keuze te nemen:
+Het script opent eerst een paar vensters, zoals je dat kent van andere Proxmox-scripts:
 
-* **IP-adres:** `dhcp` (je router kiest er een) of een vast adres, zoals `192.168.1.50`. Bij een vast adres stelt het de gateway van je Proxmox-host voor, en het controleert of het adres nog vrij is;
-* **containernummer**, **naam** en **poort**.
+* **Standaard**: DHCP, het eerstvolgende containernummer, 1 core, 512 MB en 4 GB. Eén keer bevestigen en het begint.
+* **Eigen instellingen**: kies het containernummer, de naam, **DHCP of een vast IP-adres** (met de gateway van je Proxmox-host als voorstel, en een controle of het adres nog vrij is), cores, geheugen, schijf, poort, netwerkbrug en of hij elke nacht vanzelf bijwerkt.
 
-Je ziet daarna een overzicht; met **J** gaat het door. Dan:
+Na een overzicht met **Ja** zie je elke stap voorbijkomen met een groen vinkje:
 
-1. zoekt het de nieuwste Debian-template (13 of 12) en downloadt die als je hem nog niet hebt;
-2. maakt het de container en start hem;
-3. installeert het Git, Python en **sudo** erin, haalt de nieuwste SpotiParty-release op en draait `server/install.sh`;
-4. toont het aan het eind het adres van het dashboard (dat staat ook bij de container in Proxmox, onder **Summary**).
+1. de nieuwste Debian-template (13 of 12) zoeken en zo nodig downloaden;
+2. de container maken en starten, en wachten tot hij online is;
+3. Git, Python en **sudo** erin installeren, de nieuwste SpotiParty-release ophalen en `server/install.sh` draaien;
+4. aan het eind het adres van het dashboard tonen (dat staat ook bij de container in Proxmox, onder **Summary**).
 
 Dat duurt een paar minuten, vooral het downloaden van de template.
 
