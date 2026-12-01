@@ -59,44 +59,19 @@ function setNow(track) {
   if (now.key === shownKey) return;
   const first = !shownKey;
   shownKey = now.key;
-  if (!first) swapAnim(!!Motion && coverFlight());
+  if (!first) swapAnim();
   $("title").textContent = now.title;
   $("artist").textContent = now.artist;
   loadLyrics(now);
   setTimeout(() => Spotify.pollQueue(), 1500);   // a new song moved the queue
 }
 
-/** A new song: the cover swings in and the title rises (the CSS animation restarts each time). When the cover flies
- *  in from Hierna, the CSS leaves the cover alone. */
-function swapAnim(flew) {
+/** A new song: the cover swings in and the title rises (the CSS animation restarts each time). */
+function swapAnim() {
   const s = $("song");
   s.classList.remove("swap");
-  s.classList.toggle("flying", flew);
   void s.offsetWidth;
   s.classList.add("swap");
-}
-
-/** The song that starts was the first in Hierna: its round cover there flies up into the big cover, growing and
- *  turning square on the way. False when Hierna doesn't show it (then the usual swing-in plays). */
-function coverFlight() {
-  const want = now.title + "\n" + (now.artist || "");
-  const row = [...document.querySelectorAll("#next [data-flip-id]")].find(r => r.dataset.flipId === want);
-  const thumb = row && (row.tagName === "IMG" ? row : row.querySelector("img.cov"));
-  const cov = $("cover");
-  if (!thumb || !now.art || !cov.style.backgroundImage) return false;
-  const a = thumb.getBoundingClientRect(), b = cov.getBoundingClientRect();
-  if (!a.width || !b.width) return false;
-  const fly = document.createElement("div");
-  fly.style.cssText = `position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;z-index:2;` +
-    `pointer-events:none;background:${cov.style.backgroundImage} center/cover no-repeat;box-shadow:0 2cqh 6cqh #000a`;
-  document.body.append(fly);
-  thumb.style.visibility = "hidden";
-  Motion.set(cov, { opacity: 0 });
-  Motion.timeline({ onComplete: () => { fly.remove(); Motion.set(cov, { clearProps: "opacity" }); } })
-    .fromTo(fly, { x: a.left - b.left, y: a.top - b.top, scale: a.width / b.width, transformOrigin: "0 0", borderRadius: "50%", rotation: -120 },
-      { x: 0, y: 0, scale: 1, borderRadius: "6%", rotation: 0, duration: 1.1, ease: "power3.inOut" })
-    .to(fly, { scale: 1.04, duration: .18, ease: "power1.out", yoyo: true, repeat: 1, transformOrigin: "50% 50%" });
-  return true;
 }
 
 /** The cover, and the same cover blurred over the whole screen. The new backdrop fades in over the old one; the glass
@@ -162,10 +137,7 @@ function renderNext(list, note) {
     const pill = document.createElement("div");
     pill.className = "pill glass";
     pill.innerHTML = Icon.svg("skip-forward") + '<span class="lbl">Hierna</span>';
-    if (!note && list[0].art) {
-      const c = thumb(list[0], "");
-      if (c.tagName === "IMG") { c.dataset.flipId = list[0].title + "\n" + (list[0].artist || ""); pill.append(c); }
-    }
+    if (!note && list[0].art) { const c = thumb(list[0], ""); if (c.tagName === "IMG") pill.append(c); }
     if (note) { const t = document.createElement("span"); t.className = "txt"; t.textContent = note; pill.append(t); }
     else line(list[0], pill);
     el.append(pill);
