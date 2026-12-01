@@ -117,11 +117,6 @@ class Hub:
         self.setup_remote = setup_remote
         self.data_dir = pathlib.Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
-        if os.name == "posix":   # hub.json holds the PIN and the Spotify login: not for other users on this computer
-            try:
-                os.chmod(self.data_dir, 0o700)
-            except OSError:
-                pass
         self.web_dir = pathlib.Path(web_dir)
         self.static_dir = pathlib.Path(static_dir)
         self.port = port
@@ -445,11 +440,7 @@ class Hub:
 
     def _save(self):
         tmp = self.file.with_suffix(".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # readable by this user only
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(json.dumps(self.cfg, indent=2))
-        if os.name == "posix":
-            os.chmod(tmp, 0o600)   # an older .tmp kept its mode
+        tmp.write_text(json.dumps(self.cfg, indent=2), "utf-8")
         os.replace(tmp, self.file)
 
     @staticmethod
