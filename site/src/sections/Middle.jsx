@@ -6,7 +6,7 @@ import ScrollReveal from "../components/reactbits/ScrollReveal/ScrollReveal.jsx"
 import ShinyText from "../components/reactbits/ShinyText/ShinyText.jsx";
 import Pic from "../components/Pic.jsx";
 import { MicVocal, QrCode, Sunset, ListMusic, PartyPopper, Lock, Music, MessageSquareText, Coffee, Wifi, Users, Server,
-  UserRoundCog, Compass, KeyRound } from "lucide-react";
+  UserRoundCog, Compass, KeyRound, Images, Pause } from "lucide-react";
 
 const SPOTS = [
   { box: [3.9, 8.4, 25.9, 58.3], title: "Wat er speelt",
@@ -89,7 +89,7 @@ const FEATURES = [
   [QrCode, "Jam-QR voor iedereen", "Vrienden scannen de code en zetten hun nummers in de wachtrij. Overslaan of het volume veranderen kunnen ze niet."],
   [Sunset, "Sfeer uit de hoes", "De hoes kleurt het hele scherm. Meldingen, de pauze en Hierna liggen er als glas overheen, in dezelfde kleuren."],
   [ListMusic, "Hierna in de wachtrij", "Iedereen ziet welke nummers eraan komen: één, drie of vijf, zoals jij wilt."],
-  [PartyPopper, "Feestspellen", "Gasten kiezen het volgende nummer, spelen muziekbingo en Raad het nummer op hun telefoon. Aan het eind: de winnaar van de avond."],
+  [PartyPopper, "Feestspellen", "Gasten kiezen het volgende nummer, spelen muziekbingo en Raad het nummer op hun telefoon, en sturen foto's naar het scherm. Aan het eind: de winnaar van de avond."],
   [Lock, "Privé", "Geen account bij ons en geen tracking. Alles draait in je eigen netwerk, op je eigen Hub."],
 ];
 
@@ -137,10 +137,12 @@ const HUB = [
   [Wifi, "Gasten-wifi", "Een QR-code naast de Jam-code: één scan en je gasten zitten op je gastennetwerk."],
   [Users, "Eén Jam-link", "Eén keer plakken, en elk scherm in huis toont dezelfde QR-code. Werkt de link niet meer, dan haalt de Hub hem weg."],
   [UserRoundCog, "Meerdere Spotify-accounts", "Koppel tot vijf accounts, van jou en je huisgenoten, en kies met één tik wie de muziek levert."],
-  [MessageSquareText, "Berichten van gasten", "Gasten sturen een berichtje vanaf hun telefoon; jij keurt het goed en het staat even boven de songtekst."],
+  [MessageSquareText, "Berichten van gasten", "Gasten sturen een berichtje vanaf hun telefoon. Jij keurt het goed, of je zet het meteen op het scherm: elk bericht 10 seconden."],
+  [Images, "Foto's en een fotoalbum", "Een foto bij het bericht staat groot op het scherm en komt in het fotoalbum van de avond. Jij kunt foto's weer verwijderen."],
+  [Pause, "Pauze en songteksten", "Pauzeer je de muziek, dan tonen de schermen een groot pauzeteken. Songteksten zet je met één vinkje uit."],
   [Compass, "Uitleg bij de eerste keer", "Een korte rondleiding laat zien waar alles staat, en Aan de slag vertelt wat er nog moet gebeuren. Overslaan kan altijd."],
   [KeyRound, "Je eigen PIN", "De eerste keer kies je zelf de PIN van je Hub, en vul je hem nog een keer in. Alleen wie hem kent, bedient de schermen."],
-  [Server, "Ook op een server", <>De Hub draait ook op Linux (systemd of Docker) en op Proxmox, met één commando. Elke browser of tv opent het scherm op <code>/scherm/</code>.</>],
+  [Server, "Ook op een server", <>De Hub draait ook op een Linux-server (systemd of Docker) en op Proxmox, met één commando. Elke browser of tv opent het scherm op <code>/scherm/</code>.</>],
 ];
 
 export function Hub() {

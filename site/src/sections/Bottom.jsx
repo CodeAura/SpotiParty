@@ -7,15 +7,18 @@ import CountUp from "../components/reactbits/CountUp/CountUp.jsx";
 import SplitText from "../components/reactbits/SplitText/SplitText.jsx";
 import Magnet from "../components/reactbits/Magnet/Magnet.jsx";
 import Pic from "../components/Pic.jsx";
-import { Tv, Laptop, Apple, Cpu, Server, House, MicVocal, Plus, Download, Vote, Crown } from "lucide-react";
+import { Tv, Laptop, Apple, Cpu, Server, House, MicVocal, Plus, Download, Vote, Crown, Gamepad2 } from "lucide-react";
 import { useLatestRelease } from "../lib/latestRelease.js";
 
 const PANELS = [
   { img: "games", tag: [Vote, "Stem het volgende nummer"], title: "De gasten kiezen wat er komt", phone: true,
-    text: "Drie nummers uit je afspeellijst en 60 seconden om te stemmen. De winnaar gaat vanzelf in de wachtrij. Op de telefoon ook een eigen kaart voor muziekbingo." },
+    alt: "Het feestscherm met een stemkaart: drie nummers waar gasten op stemmen, met het aantal stemmen per nummer en een bingokaart",
+    text: "Drie nummers uit je afspeellijst en 20 seconden om te stemmen. De winnaar gaat vanzelf in de wachtrij. Op de telefoon ook een eigen kaart voor muziekbingo." },
   { img: "quiz", tag: [MicVocal, "Raad het nummer"], title: "Wie raadt hem het snelst?",
-    text: "Bij elk nieuw nummer blijven titel en hoes 15 seconden geheim. Gasten raden op hun telefoon: hoe sneller, hoe meer punten." },
+    alt: "Raad het nummer op het feestscherm: een grote aftelklok terwijl titel en hoes nog verborgen zijn",
+    text: "Bij elk nieuw nummer blijven titel en hoes 15 seconden geheim, en Hierna en de Jam verdwijnen zolang de quiz loopt. Gasten raden op hun telefoon: hoe sneller, hoe meer punten." },
   { img: "winner", tag: [Crown, "Stand van de avond"], title: "En de winnaar is…",
+    alt: "De winnaar van de avond groot op het feestscherm, met de top 5 van gasten en hun punten",
     text: "Quiz, bingo en stemmen tellen samen op. Aan het eind van het feest staat de winnaar groot op elk scherm." },
 ];
 
@@ -54,7 +57,7 @@ export function Party() {
           {PANELS.map((p) => (
             <article key={p.img} className="panel">
               <div className="panel-media">
-                <Pic name={p.img} width="1600" height="900" alt={p.title} />
+                <Pic name={p.img} width="1600" height="900" alt={p.alt} />
                 {p.phone && <Pic name="guest" eager className="phone" width="780" height="2200" alt="De gastenpagina op een telefoon: je naam en punten, stemmen op het volgende nummer en je bingokaart" />}
               </div>
               <div className="panel-text">
@@ -74,6 +77,7 @@ const PLATFORMS = [
   [Tv, "Android TV & Google TV", "Hetzelfde scherm als op de pc, rechtstreeks van je Hub: elke update van de Hub staat meteen op de tv."],
   [Laptop, "Windows", "Installeren, dubbelklikken, klaar. Werkt zichzelf bij."],
   [Apple, "macOS", <>Voor Macs met Apple silicon en Intel, werkt zichzelf bij. <a href="https://github.com/CodeAura/SpotiParty/releases/latest">Download de .dmg</a>.</>],
+  [Gamepad2, "Linux & Steam Deck", <>Eén AppImage voor Fedora, Bazzite en SteamOS, zonder installatie. Werkt zichzelf bij, ook in Game Mode. <a href="https://spotiparty.gitbook.io/spotiparty/pc/linux">Zo werkt het</a>.</>],
   [Cpu, "Raspberry Pi", "Een vast feestscherm aan je tv of beamer, en als je wilt ook de Hub."],
   [Server, "Linux-server & Proxmox", <>De Hub zonder scherm, op je NAS of thuisserver: met systemd, Docker, of op Proxmox met <a href="https://spotiparty.gitbook.io/spotiparty/hub/proxmox">één commando</a>.</>],
   [House, "Home Assistant", "Als kaart via HACS, ook op je wandtablet. Werkt met Sonos, Cast en Music Assistant."],
@@ -120,7 +124,7 @@ export function Platforms() {
 }
 
 const STEPS = [
-  ["Installeer de Hub", "De Windows- of Mac-app, een Raspberry Pi, een Linux-server of Proxmox. Open het dashboard en kies je eigen PIN; een korte rondleiding doet de rest.", 5],
+  ["Installeer de Hub", "De app voor Windows, Mac of Linux, een Raspberry Pi, een Linux-server of Proxmox. Open het dashboard en kies je eigen PIN; een korte rondleiding doet de rest.", 5],
   ["Koppel je Spotify", "Eén keer, in het dashboard. Alle schermen tonen daarna wat je account speelt.", 3],
   ["Start een Jam", "Plak de link in het dashboard. De QR-code staat op elk scherm en je vrienden scannen hem.", 1],
 ];
@@ -161,8 +165,8 @@ export function Steps() {
 // Opens the visitor's own Home Assistant (via my.home-assistant.io) and adds SpotiParty to HACS as a dashboard card.
 const HACS = "https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=SpotiParty&category=plugin";
 
-const FREE = ["Windows- en Mac-app, werkt zichzelf bij", "Hub met dashboard op je telefoon", "Songteksten, Jam-QR en Hierna",
-  "Meldingen, pauze, gasten-wifi en berichten van gasten", "Android TV, Raspberry Pi, Home Assistant, Linux-server en Proxmox",
+const FREE = ["App voor Windows, Mac en Linux, werkt zichzelf bij", "Hub met dashboard op je telefoon", "Songteksten, Jam-QR en Hierna",
+  "Meldingen, pauze, gasten-wifi, berichten en foto's van gasten", "Android TV, Raspberry Pi, Home Assistant, Linux-server en Proxmox",
   "Feestspellen: Raad het nummer, Muziekbingo, stemmen en de winnaar van de avond",
   "Open source, op GitHub"];
 
@@ -194,6 +198,7 @@ export function Pricing() {
             <div className="downloads">
               <a className="btn btn-primary" href={rel.exe}><Download size={18} strokeWidth={2.25} aria-hidden="true" />Windows</a>
               <a className="btn btn-ghost" href={rel.dmg}><Download size={18} strokeWidth={2.25} aria-hidden="true" />Mac</a>
+              <a className="btn btn-ghost" href={rel.appimage}><Download size={18} strokeWidth={2.25} aria-hidden="true" />Linux</a>
               <a className="btn btn-ha hacs" href={HACS} target="_blank" rel="noopener noreferrer">
                 <House size={18} strokeWidth={2.25} aria-hidden="true" />Home Assistant via HACS</a>
             </div>
@@ -212,12 +217,13 @@ const FAQ = [
   ["Heb ik Spotify Premium nodig?", "Om een Jam te starten wel: zo werkt Spotify. Wat er speelt en de songteksten tonen werkt met elk Spotify-account."],
   ["Wat is de Hub?", "Een klein programma op je pc, Mac, Raspberry Pi, Linux-server of Proxmox. Daar koppel je één keer Spotify en je Jam-link, en vanuit het dashboard op je telefoon bestuur je alle schermen."],
   ["Hoe krijgt mijn tv updates?", "Vanzelf. De tv-app toont het scherm rechtstreeks van je Hub. Werkt de Hub zichzelf bij, dan heeft de tv de nieuwe versie zodra je SpotiParty opent."],
-  ["Is SpotiParty echt gratis?", "Ja. SpotiParty is open source: de apps, de Hub en de broncode staan gratis op GitHub, met updates. De Windows- en Mac-app werken zichzelf bij."],
+  ["Is SpotiParty echt gratis?", "Ja. SpotiParty is open source: de apps, de Hub en de broncode staan gratis op GitHub, met updates. De apps voor Windows, Mac en Linux werken zichzelf bij."],
   ["Kunnen mijn vrienden de muziek overnemen?", "Nee. Zet in je Jam de optie Gasten mogen afspelen bedienen uit, dan kunnen ze alleen nummers toevoegen. Overslaan kan alleen als jij de Skip-stemmen aanzet, en dan pas bij genoeg stemmen."],
+  ["Werkt het op Linux of de Steam Deck?", "Ja. Download de AppImage: één bestand voor Fedora, Bazzite, SteamOS en de meeste andere Linux, zonder installatie of sudo. Op de Steam Deck zet je het in Steam en start je het ook in Game Mode."],
   ["Werkt het op mijn tv?", "Op tv's en mediaspelers met Android TV of Google TV, Android 8 of nieuwer. Samsung (Tizen) en LG (webOS) worden niet ondersteund; sluit daar een pc, Mac of Raspberry Pi aan met HDMI."],
   ["Werkt het ook zonder Spotify, met Sonos bijvoorbeeld?", "Via Home Assistant werkt SpotiParty met elke media player: Sonos, Cast, Music Assistant, Plex en meer."],
   ["Ik heb een Proxmox-server. Kan de Hub daarop?", "Ja. Plak één commando in de shell van je Proxmox-host: dat maakt een kleine Debian-container met de Hub erin, die zichzelf elke nacht bijwerkt. Zie de handleiding, onder Hub op Proxmox."],
-  ["Wat doen jullie met mijn gegevens?", "Niets. We hebben geen server die meekijkt. Je Spotify-login en instellingen blijven op je eigen Hub, in je eigen netwerk."],
+  ["Wat doen jullie met mijn gegevens?", <>Niets. We hebben geen server die meekijkt. Je Spotify-login, instellingen en de foto's van je gasten blijven op je eigen Hub, in je eigen netwerk. Zie ook de <a href="/privacy.html">privacyverklaring</a>.</>],
 ];
 
 function FaqItem({ q, a }) {
@@ -292,6 +298,9 @@ export function Footer() {
           <a href="https://spotiparty.gitbook.io/spotiparty/">Handleiding</a>
           <a href="https://github.com/CodeAura/SpotiParty/releases/latest">Downloads</a>
           <a href="https://github.com/CodeAura/SpotiParty">GitHub</a>
+          <a href="https://github.com/CodeAura/SpotiParty/issues">Contact</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="https://github.com/CodeAura/SpotiParty/blob/main/LICENSE">Licentie</a>
         </nav>
         <p className="legal">SpotiParty heeft niets te maken met Spotify AB en is niet door Spotify goedgekeurd. Spotify en Jam
           zijn handelsmerken van Spotify AB. Songteksten komen van lrclib.net.</p>

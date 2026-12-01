@@ -1,4 +1,4 @@
-// The newest SpotiParty release on GitHub: its version and the Windows and Mac downloads.
+// The newest SpotiParty release on GitHub: its version and the Windows, Mac and Linux downloads.
 // The links work without the API too: the Mac file has a fixed name, and Windows falls back to the release page.
 import { useEffect, useState } from "react";
 
@@ -8,6 +8,7 @@ const FALLBACK = {
   exe: `https://github.com/${REPO}/releases/latest`,
   dmg: `https://github.com/${REPO}/releases/latest/download/SpotiParty-macos-apple-silicon.dmg`,
   intel: `https://github.com/${REPO}/releases/latest/download/SpotiParty-macos-intel.dmg`,
+  appimage: `https://github.com/${REPO}/releases/latest/download/SpotiParty-linux-x86_64.AppImage`,
   page: `https://github.com/${REPO}/releases/latest`,
 };
 
@@ -28,6 +29,7 @@ export function useLatestRelease() {
           exe: find(/^SpotiParty-Setup-[\d.]+\.exe$/) || FALLBACK.exe,
           dmg: find(/^SpotiParty-macos-apple-silicon\.dmg$/) || FALLBACK.dmg,
           intel: find(/^SpotiParty-macos-intel\.dmg$/) || FALLBACK.intel,
+          appimage: find(/^SpotiParty-linux-x86_64\.AppImage$/) || FALLBACK.appimage,
           page: j.html_url || FALLBACK.page,
         };
         setRel(cached);
