@@ -34,6 +34,13 @@
   #me .can span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px;
     border-radius: 99px; background: #ffffff0f; border: 1px solid var(--line); }
   #me .can .ic { width: 14px; height: 14px; }
+  /* Vanavond aan: everything the host switched on, as chips that take you there (no icons). */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { display: inline-flex; align-items: baseline; gap: 6px; width: auto; padding: 7px 12px; border-radius: 99px;
+    background: #ffffff0f; border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: #fff; }
+  .chip small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .chip.live { background: var(--accent); border-color: var(--accent); color: #000; }
+  .chip.live small { color: #000b; }
   .who { display: flex; align-items: center; gap: 12px; }
   .who .av { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #111d13; font-weight: 800;
     font-size: 20px; display: grid; place-items: center; flex: none; }
@@ -173,7 +180,6 @@ function splashIntro(gs, el, logo, hold, done) {
     <div id="me-hello">
       <p class="hello">Welkom op het feest!</p>
       <p id="me-intro">Hier doe je mee met de muziek op het scherm.</p>
-      <div class="can" id="me-can"></div>
     </div>
     <div class="who" id="me-who" hidden>
       <div class="av" id="me-av"></div>
@@ -185,6 +191,11 @@ function splashIntro(gs, el, logo, hold, done) {
       <input id="name" maxlength="24" autocomplete="nickname" placeholder="Bijv. Lisa">
       <button class="go" id="me-go">Doe mee</button>
     </div>
+  </section>
+
+  <section id="tonight" hidden>
+    <div class="eyebrow">Vanavond aan</div>
+    <div class="chips" id="tiles"></div>
   </section>
 
   <section id="now">
@@ -416,17 +427,34 @@ function renderMe(s) {
   $("me-form").hidden = !welcome;
   $("me-go").textContent = name ? "Opslaan" : "Doe mee";
   if (name) { $("me-name").textContent = name; $("me-av").textContent = name.trim().charAt(0).toUpperCase(); }
-  const can = [];
-  if (s.jam) can.push(["users", "Nummers toevoegen"]);
-  if (s.vote_on) can.push(["skip-forward", "Overslaan"]);
-  if (s.quiz_on) can.push(["mic-vocal", "Raad het nummer"]);
-  if (s.next) can.push(["vote", "Stemmen"]);
-  if (s.bingo) can.push(["grid-3x3", "Muziekbingo"]);
-  if (s.msg_on) can.push(["message-square-text", "Berichten"]);
-  const html = can.map(([i, t]) => `<span>${Icon.svg(i)}${t}</span>`).join("");
-  if ($("me-can").innerHTML !== html) $("me-can").innerHTML = html;
-  $("me-intro").textContent = can.length ? "Dit kun je vanavond doen:" : "Hier doe je mee met de muziek op het scherm.";
+  const tiles = renderTonight(s);
+  $("me-intro").textContent = tiles ? "Hieronder zie je wat er vanavond aanstaat." : "Hier doe je mee met de muziek op het scherm.";
 }
+/** Vanavond aan: a chip for everything the host switched on, with what it does right now; lit when it needs you. */
+let tileKeys = "";
+function renderTonight(s) {
+  const r = s.round, n = s.next, t = [];
+  if (s.quiz_on) t.push(["quiz", "mic-vocal", "Raad het nummer", r && r.open && !r.done ? `Ronde loopt · nog ${r.left} s` : r && r.done ? "Goed geraden!" : "Wacht op het volgende nummer", !!(r && r.open && !r.done)]);
+  if (n) t.push(["next", "vote", "Stem het volgende nummer", n.queued !== null && n.queued !== undefined ? "Gekozen: komt hierna" : n.mine !== null && n.mine !== undefined ? `Gestemd · nog ${n.left} s` : `Stem nu · nog ${n.left} s`, !n.closed && (n.mine === null || n.mine === undefined) && (n.queued === null || n.queued === undefined)]);
+  if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
+  if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo!" : "Je kaart staat klaar", false]);
+  if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
+  if (s.jam) t.push(["jam", "users", "Spotify Jam", "Zet je eigen nummers in de wachtrij", false]);
+  $("tonight").hidden = !t.length;
+  const html = t.map(([go, , title, sub, live]) => `<button class="chip${live ? " live" : ""}" data-go="${go}">${esc(title)}<small>${esc(sub)}</small></button>`).join("");
+  if ($("tiles").innerHTML !== html) {
+    const keys = t.map(x => x[0]).join();
+    $("tiles").innerHTML = html;
+    // A new game switched on: the tiles pop in (not on every countdown second).
+    if (keys !== tileKeys && motion) gsap.from("#tiles .chip", { scale: .85, opacity: 0, duration: .45, ease: "back.out(1.8)", stagger: .05 });
+    tileKeys = keys;
+  }
+  return t.length;
+}
+$("tiles").onclick = e => {
+  const b = e.target.closest("[data-go]");
+  if (b) $(b.dataset.go).scrollIntoView({ behavior: "smooth", block: "start" });
+};
 function saveName() {
   const n = $("name").value.trim();
   if (!n) { $("name").focus(); return; }
