@@ -57,6 +57,14 @@ http://127.0.0.1:8770/spotify/callback
 
 Het Hub-dashboard toont dit adres ook, bij **🎵 Muziek bedienen**. Draait je Hub op een andere poort, dan staat daar het juiste adres.
 
+Draait je Hub op een server (Linux, Proxmox, Docker), of wil je inloggen vanaf je telefoon? Zet dan **ook** dit adres erbij:
+
+```
+https://spotiparty.netlify.app/callback.html
+```
+
+Na het inloggen stuurt die pagina je browser vanzelf terug naar je Hub.
+
 {% hint style="danger" %}
 Gebruik `127.0.0.1` en **niet** `localhost`. Spotify weigert `localhost` als Redirect URI. Gewone `http://`-adressen worden alleen geaccepteerd voor zo'n _loopback_-adres; al het andere moet `https://` zijn. ([Spotify: Redirect URIs](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri))
 {% endhint %}

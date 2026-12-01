@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.11.6](../../releases/tag/v3.11.6)** (nieuwste) | **Bijwerken in Docker:** een kleine updater-container naast de Hub; werk bij vanuit het dashboard, of elke nacht vanzelf. |
+| **[3.11.7](../../releases/tag/v3.11.7)** (nieuwste) | **Spotify koppelen zonder plakken:** op een server of vanaf je telefoon stuurt een pagina van de SpotiParty-site je na het inloggen vanzelf terug naar je Hub. |
+| [3.11.6](../../releases/tag/v3.11.6) | **Bijwerken in Docker:** een kleine updater-container naast de Hub; werk bij vanuit het dashboard, of elke nacht vanzelf. |
 | [3.11.5](../../releases/tag/v3.11.5) | **Bijwerken vanuit het dashboard:** op een Linux-server en in Proxmox zie je onder Hub je versie en de nieuwste, en werk je met één knop bij. |
 | [3.11.4](../../releases/tag/v3.11.4) | **Instellingen zoals voor 3.9.1:** de Hub bewaart zijn instellingen en de Spotify-login weer zoals in 3.9.0, zonder de afgeschermde bestandsrechten. |
 | [3.11.3](../../releases/tag/v3.11.3) | **Songteksten lopen weer mee:** heeft lrclib een versie zonder tijden bovenaan, dan zoekt SpotiParty verder naar een versie mét tijden. |
@@ -271,11 +272,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.11.6)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.11.7)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.11.6.exe`](../../releases/download/v3.11.6/SpotiParty-Setup-3.11.6.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.11.7.exe`](../../releases/download/v3.11.7/SpotiParty-Setup-3.11.7.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

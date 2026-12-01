@@ -53,6 +53,8 @@ class FakeSpotify:
         self.active_key = "mike"
         self.refresh()
 
+    RELAY = "https://spotiparty.netlify.app/callback.html"
+
     def linked(self):
         return True
 
@@ -90,7 +92,7 @@ class FakeSpotify:
     def unlink(self):
         pass
 
-    def login_url(self, client):
+    def login_url(self, client, hub=""):
         return ""
 
     def finish(self, pasted):

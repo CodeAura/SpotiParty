@@ -22,6 +22,7 @@ import json
 import os
 import pathlib
 import platform
+import re
 import secrets
 import socket
 import sys
@@ -584,6 +585,7 @@ class Hub:
             brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
             sp = self.spotify
             spotify = {"linked": sp.linked(), "client": self.cfg.get("sp_client", ""), "redirect": sp.redirect,
+                       "relay": sp.RELAY,
                        "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
             return {"now": self.now_ms(), "name": self.cfg["name"], "spotify": spotify,
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
@@ -606,7 +608,11 @@ class Hub:
                 client = str(b.get("client", "")).strip()
                 if not (len(client) == 32 and all(c in "0123456789abcdefABCDEF" for c in client)):
                     return 400, {"error": "Dat lijkt geen Client ID (32 tekens, cijfers en a-f)."}
-                return 200, {"url": self.spotify.login_url(client)}
+                # Opened from another device (a phone, a Hub on a server): back to this address via the website.
+                hub = str(b.get("hub", "")).rstrip("/")
+                local = urllib.parse.urlsplit(hub).hostname in ("127.0.0.1", "localhost", "::1")
+                ok = re.fullmatch(r"http://[A-Za-z0-9.-]+:\d{2,5}", hub) and not local
+                return 200, {"url": self.spotify.login_url(client, hub if ok else "")}
             if action == "spotify-code":
                 self.spotify.finish(str(b.get("url", "")))
                 self.spotify.refresh()

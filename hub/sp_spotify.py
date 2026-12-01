@@ -122,20 +122,30 @@ class Spotify:
     def redirect(self):
         return f"http://127.0.0.1:{self.port}/spotify/callback"
 
+    # From a phone or another computer (a Hub on a server): Spotify only allows https there, so it sends the browser
+    # to this page on SpotiParty's website, which sends it straight on to the Hub's address carried in "state".
+    RELAY = "https://spotiparty.netlify.app/callback.html"
+
     def linked(self):
         a = self.active()
         return bool(a and a.get("refresh") and self.cfg.get("sp_client"))
 
     # ---------- login ----------
-    def login_url(self, client: str) -> str:
+    def login_url(self, client: str, hub: str = "") -> str:
+        """hub: the dashboard's own address (http://192.168.1.20:8770) when it is not opened on this computer: then
+        the login goes through RELAY and comes back to that address by itself, no copying and pasting."""
         verifier = secrets.token_urlsafe(48)[:64]
         state = secrets.token_urlsafe(12)
+        redirect = self.redirect
+        if hub:
+            state += "." + base64.urlsafe_b64encode(hub.encode()).rstrip(b"=").decode()
+            redirect = self.RELAY
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         with self.lock:
             self.pending = {k: v for k, v in self.pending.items() if v[1] > time.time()}
-            self.pending[state] = (verifier, time.time() + 900, client)
+            self.pending[state] = (verifier, time.time() + 900, client, redirect)
         return ACCOUNTS + "authorize?" + urllib.parse.urlencode({
-            "response_type": "code", "client_id": client, "scope": SCOPES, "redirect_uri": self.redirect,
+            "response_type": "code", "client_id": client, "scope": SCOPES, "redirect_uri": redirect,
             "code_challenge_method": "S256", "code_challenge": challenge, "state": state})
 
     def finish(self, pasted: str) -> None:
@@ -151,8 +161,8 @@ class Spotify:
             raise SpotifyError("Er staat geen code in dit adres.")
         if not entry:
             raise SpotifyError("Dit adres hoort bij een oudere login. Klik nog eens op Inloggen bij Spotify.")
-        verifier, _, client = entry
-        tok = self._token({"grant_type": "authorization_code", "code": q["code"], "redirect_uri": self.redirect,
+        verifier, _, client, redirect = entry
+        tok = self._token({"grant_type": "authorization_code", "code": q["code"], "redirect_uri": redirect,
                            "client_id": client, "code_verifier": verifier})
         # Who just logged in: the same person again only gets new tokens; someone new is added to the list.
         new = {"key": secrets.token_hex(4), "user": "", "name": "", "image": "", "refresh": "", "access": "",
