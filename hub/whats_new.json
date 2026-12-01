@@ -1,11 +1,11 @@
 {
-  "version": "3.11.2",
-  "title": "Nieuw in SpotiParty 3.11.2",
+  "version": "3.11.3",
+  "title": "Nieuw in SpotiParty 3.11.3",
   "items": [
     [
       "mic-vocal",
-      "Levendigere songteksten",
-      "De regel die gezongen wordt kleurt van links naar rechts mee, precies zo lang als de regel duurt."
+      "Songteksten lopen mee",
+      "De regel die gezongen wordt kleurt mee. En stond de tekst bij sommige nummers stil, dan zoekt SpotiParty nu een versie die meeloopt."
     ],
     [
       "play",

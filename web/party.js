@@ -198,7 +198,7 @@ async function loadLyrics(t) {
   lyr = { key, times: [], lines: [], synced: false, shown: -2 };
   showLines(-1, "");
   if (store.get("lyrics", "on") !== "on") return;
-  const cacheKey = "lyr.v2." + key.toLowerCase();   // v2: picked by length; v1 entries could be another version
+  const cacheKey = "lyr.v3." + key.toLowerCase();   // v3: a timed version first; v2 could keep one without timing
   // Only lyrics that were found are kept. "Not found" is remembered for 10 minutes in this page only: on a TV the
   // song can arrive first with half its details, and a miss kept for good would never show these lyrics again.
   // (An empty entry stored by an older version counts as not stored.)
@@ -222,14 +222,17 @@ async function fetchLyrics(artist, title, album, seconds) {
   const q = new URLSearchParams({ artist_name: artist, track_name: title });
   if (album) q.set("album_name", album);
   if (seconds > 0) q.set("duration", seconds);
-  let r = await fetch(api + "get?" + q);
-  if (r.ok) { const p = pick(await r.json()); if (p) return p; }
-  else if (r.status !== 404) throw new Error("lrclib " + r.status);
+  let r = await fetch(api + "get?" + q), plain = "";
+  if (r.ok) {
+    // lrclib's best match can be a version without timing while another version has it: then keep looking.
+    const p = pick(await r.json());
+    if (p[0] === "S") return p;
+    plain = p;
+  } else if (r.status !== 404) throw new Error("lrclib " + r.status);
   // Spotify lists every artist ("Mqx, Tevvez"); lrclib usually knows the first.
   const first = artist.split(/,| & | feat\.? | ft\.? /)[0].trim();
   r = await fetch(api + "search?" + new URLSearchParams({ track_name: title, artist_name: first }));
-  if (!r.ok) throw new Error("lrclib " + r.status);
-  let plain = "";
+  if (!r.ok) { if (plain) return plain; throw new Error("lrclib " + r.status); }
   // Versions of one song differ by seconds in timing: the one closest in length goes first.
   const gap = i => seconds > 0 && i.duration > 0 ? Math.abs(i.duration - seconds) : 0;
   for (const item of (await r.json()).sort((x, y) => gap(x) - gap(y))) {
