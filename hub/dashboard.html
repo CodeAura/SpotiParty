@@ -70,6 +70,11 @@
   button.bad { background: #5a2a2a; }
   button:disabled { opacity: .45; cursor: default; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  /* Adding a photo: the 4:3 frame to drag the photo in, and the zoom. */
+  .crop { max-width: 420px; margin-top: 10px; }
+  .crop canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; touch-action: none; cursor: grab; background: #000; }
+  .crop .zoom { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; }
+  .crop .zoom input { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .chips button { padding: 8px 12px; }
   .chips button.on { outline: 2px solid var(--accent); }
   .msg { font-size: 13px; min-height: 1.2em; margin-top: 6px; color: var(--accent); }
@@ -393,6 +398,15 @@
         <option value="on">Altijd</option>
       </select>
       <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Staat de slideshow aan, dan kunnen gasten op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
+      <div class="row"><button id="ph-pick"><i data-icon="images"></i> Foto toevoegen aan het album</button>
+        <input type="file" id="ph-file" accept="image/*" hidden></div>
+      <div class="crop" id="ph-crop" hidden>
+        <canvas id="ph-canvas" aria-label="De foto: sleep om te verschuiven"></canvas>
+        <label class="zoom">Sleep de foto · zoom <input type="range" id="ph-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label>
+        <label for="ph-text">Berichtje bij de foto (mag leeg)</label>
+        <input id="ph-text" maxlength="80" placeholder="Bijv. Proost op de jarige!">
+        <div class="row"><button class="go" id="ph-add">In het fotoalbum</button><button id="ph-cancel">Annuleren</button></div>
+      </div>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
     </div>
@@ -1041,6 +1055,62 @@ $("ms-list").onclick = async e => {
   if (!b) return;
   try { await api("message", { id: b.dataset.id, ok: b.dataset.ok === "1" }); msg("ms-msg", b.dataset.ok === "1" ? "Komt zo op het scherm." : ""); refresh(); }
   catch (err) { msg("ms-msg", err.message, true); }
+};
+// The host adds a photo to the album: from a file, cut to 4:3 like the guests' photos (drag it, zoom), at most
+// 1200 px wide. The same frame as on the guest page.
+let phShot = null, phCrop = null, phDrag = null;   // the photo (made smaller); zoom and the frame's top-left
+const phSize = () => { const cw = Math.min(phShot.width, phShot.height * 4 / 3) / phCrop.z; return [cw, cw * 3 / 4]; };
+function phDraw() {
+  const [cw, ch] = phSize();
+  phCrop.x = Math.min(Math.max(phCrop.x, 0), phShot.width - cw);
+  phCrop.y = Math.min(Math.max(phCrop.y, 0), phShot.height - ch);
+  const c = $("ph-canvas");
+  c.width = Math.round(Math.min(1200, cw)); c.height = Math.round(c.width * 3 / 4);
+  c.getContext("2d").drawImage(phShot, phCrop.x, phCrop.y, cw, ch, 0, 0, c.width, c.height);
+}
+function phClose() { phShot = null; $("ph-crop").hidden = true; $("ph-file").value = ""; $("ph-text").value = ""; }
+$("ph-pick").onclick = () => $("ph-file").click();
+$("ph-file").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
+    const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    phShot = c;
+    const cw = Math.min(c.width, c.height * 4 / 3);
+    phCrop = { z: 1, x: (c.width - cw) / 2, y: (c.height - cw * 3 / 4) * .3 };   // standing: the upper part
+    $("ph-zoom").value = 1; $("ph-crop").hidden = false; phDraw(); msg("ms-msg", "");
+  } catch { phClose(); msg("ms-msg", "Die foto kan deze browser niet openen. Probeer een andere.", true); }
+};
+$("ph-zoom").oninput = e => {   // zoom around the middle of what you see
+  const [cw, ch] = phSize(), mx = phCrop.x + cw / 2, my = phCrop.y + ch / 2;
+  phCrop.z = +e.target.value;
+  const [nw, nh] = phSize();
+  phCrop.x = mx - nw / 2; phCrop.y = my - nh / 2;
+  phDraw();
+};
+$("ph-canvas").onpointerdown = e => { phDrag = { x: e.clientX, y: e.clientY }; e.target.setPointerCapture(e.pointerId); };
+$("ph-canvas").onpointermove = e => {
+  if (!phDrag) return;
+  const k = phSize()[0] / e.target.clientWidth;   // screen pixels to photo pixels
+  phCrop.x -= (e.clientX - phDrag.x) * k; phCrop.y -= (e.clientY - phDrag.y) * k;
+  phDrag = { x: e.clientX, y: e.clientY };
+  phDraw();
+};
+$("ph-canvas").onpointerup = $("ph-canvas").onpointercancel = () => { phDrag = null; };
+$("ph-cancel").onclick = phClose;
+$("ph-add").onclick = async () => {
+  const btn = $("ph-add");
+  btn.disabled = true;
+  try {
+    const d = await api("photo-add", { photo: $("ph-canvas").toDataURL("image/jpeg", 0.85), text: $("ph-text").value });
+    phClose(); refresh();
+    msg("ms-msg", "De foto staat in het fotoalbum en " + (d.wait ? `komt na ${d.wait} ${d.wait === 1 ? "bericht" : "berichten"} op de schermen.` : "staat nu op de schermen."));
+  } catch (err) { msg("ms-msg", err.message, true); }
+  btn.disabled = false;
 };
 $("up-now").onclick = async () => {
   const p = state.spotify && state.spotify.player;

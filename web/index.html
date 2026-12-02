@@ -225,9 +225,10 @@
   #shout.withphoto .ic { display: none; }
   #shout.withphoto .say { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
     flex: 1 1 100%; margin: 0 .3em; }
-  /* The name: a dark label in the photo, at the bottom in the middle, in the cover's colour (--ph: the photo's height). */
-  #shout.withphoto b { position: absolute; left: 50%; top: calc(1.4cqh + var(--ph) - .5em); transform: translate(-50%, -100%);
-    max-width: calc(100% - 4cqh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* The name: a dark label in the photo, at the bottom in the middle, in the cover's colour (--ph: the photo's height).
+     No transform (GSAP scales it): 1.6em + the border is the label's height. */
+  #shout.withphoto b { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; line-height: 1.3;
+    top: calc(1.4cqh + var(--ph) - 1.6em - 2px - 1.2cqh); max-width: calc(100% - 4cqh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     padding: .15em .75em; border-radius: 99px; font-size: .9em; font-weight: 800; color: var(--accent);   /* the cover's colour */
     background: rgb(10 10 16 / .6); -webkit-backdrop-filter: blur(1.2cqh); backdrop-filter: blur(1.2cqh);
     border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -378,6 +379,7 @@
     #shout span { white-space: normal; flex: 0 1 auto; }
     #stage { --ph: 19cqh; }
     #shout.withphoto { position: relative; top: auto; bottom: auto; right: auto; height: auto; margin: 0 0 1.5cqh; font-size: clamp(14px, 2.4cqh, 28px); }
+    #shout.withphoto b { font-size: .72em; }   /* the photo is narrower here: the whole name still fits */
     body:has(#shout.withphoto:not([hidden])) #lyrics { padding-right: 0; }
     /* For the 10 seconds a photo is up, "Hierna" and part of the cover make room for it. */
     body:has(#shout.withphoto:not([hidden])) #next { display: none; }

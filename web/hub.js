@@ -131,6 +131,18 @@ const Hub = (() => {
       $("stage").style.setProperty("--qrh", (qr ? qr.offsetHeight : 0) + "px");
       sh.hidden = false;
       sh.style.animation = "none"; void sh.offsetWidth; sh.style.animation = "";
+      // The host's name pops into the photo and keeps glowing softly while the message stands.
+      const b = sh.querySelector("b");
+      if (Motion) {
+        Motion.killTweensOf(b); Motion.set(b, { clearProps: "all" });
+        if (m.host) {
+          Motion.timeline({ delay: .45 })
+            .fromTo(b, { scale: 0, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .8, ease: "back.out(2.4)" })
+            .fromTo(b, { boxShadow: "0 0 0px 0px rgba(0,0,0,0)" },   // GSAP tweens plain numbers: the cover colour as rgb, the size in px
+              { boxShadow: `0 0 ${b.offsetHeight * .9}px ${b.offsetHeight * .08}px ${getComputedStyle(b).color}`,
+                duration: 1.1, ease: "sine.inOut", repeat: 7, yoyo: true });
+        }
+      }
     }
     if (m) {
       const q = $("shout").querySelector("em"), n = +m.queue || 0, was = q.hidden ? null : +q.dataset.n;

@@ -1,7 +1,12 @@
 {
-  "version": "3.11.19",
-  "title": "Nieuw in SpotiParty 3.11.19",
+  "version": "3.11.20",
+  "title": "Nieuw in SpotiParty 3.11.20",
   "items": [
+    [
+      "crown",
+      "Foto's van de host",
+      "Voeg in het dashboard zelf foto's toe aan het fotoalbum, met een berichtje erbij. Ze komen ook op de schermen, met de naam van je Hub erbij."
+    ],
     [
       "images",
       "Mooiere foto's bij berichten",
@@ -21,11 +26,6 @@
       "music",
       "Spotify blijft gekoppeld",
       "De Hub ontkoppelde soms zelf je Spotify-account terwijl de muziek doorspeelde. Dat gebeurt niet meer."
-    ],
-    [
-      "monitor",
-      "Het nummer blijft op de schermen",
-      "Is Spotify even druk of onbereikbaar, dan blijven het nummer en Hierna staan en zie je in het dashboard waarom."
     ]
   ]
 }

@@ -425,7 +425,7 @@ class Party:
         m = self._message_now(time.time())
         if m:
             out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
-                          "queue": len(self.shown)}   # how many still wait for the screen after this one
+                          "host": m.get("voter") == "host", "queue": len(self.shown)}   # how many still wait for the screen after this one
         # "Stem het volgende nummer": the screens show the three songs and the votes; voting is on the guest page.
         n = self.next
         if self.next_on and n:

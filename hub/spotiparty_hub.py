@@ -731,6 +731,21 @@ class Hub:
             if action == "photo-delete":
                 self.delete_photo(str(b.get("id", "")))
                 return 200, {"album": self.album}
+            if action == "photo-add":
+                # The host's own photo (from the dashboard, already cut to 4:3 there): straight into the album, and
+                # onto the screens as an approved message, after the ones already waiting.
+                if len(self.album) >= self.ALBUM_MAX:
+                    return 400, {"error": "Het fotoalbum is vol. Verwijder eerst een paar foto's."}
+                pid = self.save_photo(str(b.get("photo", "")))
+                if not pid:
+                    return 400, {"error": "Die foto lukte niet. Probeer een andere."}
+                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                name = f"{self.cfg.get('name') or 'SpotiParty'} (Host)"   # the hub's name, e.g. "Woonkamer-pc (Host)"
+                self.album.insert(0, {"id": pid, "voter": "", "name": name, "text": text, "at": int(time.time())})
+                self._save_album()
+                wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
+                self.party.shown.append({"id": secrets.token_hex(4), "voter": "host", "name": name, "text": text, "photo": pid})
+                return 200, {"ok": True, "photos": len(self.album), "wait": wait}
             if action == "next":
                 why = self.party.set_next(bool(b.get("on")))
                 if why:
@@ -1090,7 +1105,8 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
         if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
             return self._send(401, {"error": "PIN klopt niet."})
-        body = self._body(64 * 1024)
+        cap = 5 * 1024 * 1024 if url.path == "/api/admin/photo-add" else 64 * 1024   # a photo from the dashboard
+        body = self._body(cap)
         if body is None:
             return self._send(400, {"error": "json"})
         try:
