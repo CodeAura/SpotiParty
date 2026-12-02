@@ -251,7 +251,7 @@ function splashIntro(gs, el, logo, hold, done) {
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
     <div class="photo" id="msg-photo" hidden><img alt=""><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button></div>
-    <label class="btn pick" id="msg-pick"><input type="file" id="msg-file" accept="image/*" hidden><i data-icon="camera"></i> Foto toevoegen</label>
+    <label class="btn pick" id="msg-pick"><input type="file" id="msg-file" accept="image/*" capture="environment" hidden><i data-icon="camera"></i> Foto maken</label>
     <button class="go" id="msg-btn">Versturen</button>
     <div class="msg" id="msg-msg"></div>
     <a class="album-link" id="album-link" href="/album" hidden><i data-icon="images"></i> Bekijk je foto's</a>
@@ -536,6 +536,13 @@ $("msg-photo-x").onclick = () => setPhoto("");
 $("msg-file").onchange = async e => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
+  // capture opens the camera on a phone; a browser that offers the gallery anyway still gets no old photo:
+  // a photo just taken was saved a moment ago.
+  if (Date.now() - f.lastModified > 120000) {
+    setPhoto("");
+    msg("msg-msg", "Alleen een foto die je nu maakt. Tik op Foto maken en maak een nieuwe foto.", true);
+    return;
+  }
   msg("msg-msg", "Foto klaarzetten...");
   try {
     const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });

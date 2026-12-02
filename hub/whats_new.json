@@ -1,7 +1,12 @@
 {
-  "version": "3.11.17",
-  "title": "Nieuw in SpotiParty 3.11.17",
+  "version": "3.11.18",
+  "title": "Nieuw in SpotiParty 3.11.18",
   "items": [
+    [
+      "camera",
+      "Alleen nieuwe foto's",
+      "Bij een bericht opent Foto maken de camera. Een oude foto uit de fotorol kan niet meer mee."
+    ],
     [
       "mic-vocal",
       "Songtekst in de maat",
@@ -21,11 +26,6 @@
       "images",
       "Foto's downloaden op de gastenpagina",
       "Staat de slideshow aan, dan kunnen gasten op de gastenpagina alle foto's bekijken en downloaden. De QR-code in de slideshow is weg."
-    ],
-    [
-      "tv",
-      "Sneller op de tv",
-      "De Android TV-app heeft de animaties nu zelf aan boord: het scherm staat sneller klaar."
     ]
   ]
 }
