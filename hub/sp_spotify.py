@@ -478,8 +478,9 @@ class Spotify:
                        "art": images[0]["url"] if images else "", "duration": int(item.get("duration_ms") or 0),
                        # where the song was at the middle of the request, in ms since the epoch (the hub's clock)
                        "progress": int(p.get("progress_ms") or 0), "progress_at": int((t0 + t1) / 2 * 1000),
-                       "next": prev.get("next", "") if same and not with_queue else "",
-                       "upnext": prev.get("upnext", []) if same and not with_queue else []}
+                       # the same song keeps its queue until a fresh one comes in (also when that request fails)
+                       "next": prev.get("next", "") if same else "",
+                       "upnext": prev.get("upnext", []) if same else []}
         if with_queue or not same:
             try:
                 st, q = self._call("GET", "/me/player/queue")
@@ -494,7 +495,6 @@ class Spotify:
                     up.append({"title": item.get("name", ""), "artist": who,
                                "art": imgs[-1]["url"] if imgs else ""})   # the smallest cover: a round thumb
                 self.player["upnext"] = up
-                if up:
-                    self.player["next"] = up[0]["title"] + (" · " + up[0]["artist"] if up[0]["artist"] else "")
+                self.player["next"] = (up[0]["title"] + (" · " + up[0]["artist"] if up[0]["artist"] else "")) if up else ""
             except SpotifyError:
                 pass
