@@ -1,7 +1,17 @@
 {
-  "version": "3.11.15",
-  "title": "Nieuw in SpotiParty 3.11.15",
+  "version": "3.11.16",
+  "title": "Nieuw in SpotiParty 3.11.16",
   "items": [
+    [
+      "music",
+      "Spotify blijft gekoppeld",
+      "De Hub ontkoppelde soms zelf je Spotify-account terwijl de muziek doorspeelde. Dat gebeurt niet meer."
+    ],
+    [
+      "monitor",
+      "Het nummer blijft op de schermen",
+      "Is Spotify even druk of onbereikbaar, dan blijven het nummer en Hierna staan en zie je in het dashboard waarom."
+    ],
     [
       "images",
       "Foto's downloaden op de gastenpagina",
@@ -16,16 +26,6 @@
       "monitor",
       "Schermen starten altijd",
       "Bleef een scherm soms hangen op Koppel je Spotify aan de Hub? Dat is opgelost."
-    ],
-    [
-      "message-square-text",
-      "Berichten op een staand scherm",
-      "De foto staat bovenaan, de tekst eronder, en alles past in de box."
-    ],
-    [
-      "music",
-      "Spotify koppelen werkt weer",
-      "Ook op een server: inloggen, het adres uit de adresbalk kopiëren en plakken bij Muziek bedienen."
     ]
   ]
 }

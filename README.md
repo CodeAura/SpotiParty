@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.11.15](../../releases/tag/v3.11.15)** (nieuwste) | **Foto's downloaden via de gastenpagina:** geen QR-code meer in de slideshow; zolang die aanstaat, staat op de gastenpagina een knop om alle foto's te bekijken en te downloaden. |
+| **[3.11.16](../../releases/tag/v3.11.16)** (nieuwste) | **Spotify blijft gekoppeld:** de Hub ontkoppelde soms zelf je account, en bij een drukte- of storingsmelding van Spotify dacht hij dat er niets speelde. Nu blijft het nummer op de schermen staan, wacht de Hub als Spotify daarom vraagt en zie je de melding in het dashboard. |
+| [3.11.15](../../releases/tag/v3.11.15) | **Foto's downloaden via de gastenpagina:** geen QR-code meer in de slideshow; zolang die aanstaat, staat op de gastenpagina een knop om alle foto's te bekijken en te downloaden. |
 | [3.11.14](../../releases/tag/v3.11.14) | **Sneller op de tv:** de Android TV-app levert de animaties (GSAP) zelf mee, en alle schermen bewaren die bestanden een dag in plaats van ze elke keer op te halen. |
 | [3.11.13](../../releases/tag/v3.11.13) | **Schermen starten altijd:** de Hub weigerde soms een bestand als een scherm opstartte, waardoor het bleef hangen. Ook: berichten passen op een staand scherm, en de songtekst kleurt niet meer mee. |
 | [3.11.12](../../releases/tag/v3.11.12) | **Spotify koppelen opgeruimd:** het vinkje om via de SpotiParty-site terug te komen is weg; inloggen gaat weer alleen met het 127.0.0.1-adres. |
@@ -280,11 +281,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.11.15)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.11.16)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.11.15.exe`](../../releases/download/v3.11.15/SpotiParty-Setup-3.11.15.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.11.16.exe`](../../releases/download/v3.11.16/SpotiParty-Setup-3.11.16.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder
