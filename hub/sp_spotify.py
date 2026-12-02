@@ -54,7 +54,11 @@ class Spotify:
         self.pending = {}         # state -> verifier, for logins in progress
         self.player = None        # last known: {title, artist, playing, device, volume, at}
         self.player_err = ""
-        self._profiled = set()    # accounts whose name was asked this session (once, also when it failed)
+        self.wait_until = 0.0     # Spotify said 429 (too many requests): no calls before this time
+        # One token refresh at a time: Spotify replaces the refresh token, so a second refresh at the same moment
+        # with the old one gets invalid_grant, and that unlinked the account.
+        self._tok_lock = threading.Lock()
+        self._profiled = set()   # accounts whose name was asked this session (once, also when it failed)
         self._migrate()
 
     def _migrate(self):
@@ -212,7 +216,10 @@ class Spotify:
                 body = json.load(e)
             except ValueError:
                 body = {}
-            if form.get("grant_type") == "refresh_token" and e.code == 400 and acct is not None:
+            if e.code == 429 or e.code >= 500:
+                raise SpotifyError(f"Spotify is even niet bereikbaar (fout {e.code}). De Hub probeert het zo opnieuw.")
+            # Only a refresh token Spotify no longer knows means the link is gone; other errors keep the account.
+            if form.get("grant_type") == "refresh_token" and body.get("error") == "invalid_grant" and acct is not None:
                 name = acct.get("name") or "Dit account"
                 self.remove(acct["key"])
                 raise SpotifyError(f"De Spotify-koppeling van {name} is verlopen. Log opnieuw in.")
@@ -234,14 +241,20 @@ class Spotify:
     def _access(self, acct, force=False) -> str:
         if not acct or not (acct.get("refresh") or acct.get("access")) or not self.cfg.get("sp_client"):
             raise SpotifyError("Koppel eerst je Spotify-account.")
-        if force or not acct.get("access") or time.time() >= acct.get("expires", 0):
-            self._keep(self._token({"grant_type": "refresh_token", "refresh_token": acct["refresh"],
-                                    "client_id": self.cfg["sp_client"]}, acct), acct, save=acct in self._accounts())
+        old = acct.get("access")
+        if force or not old or time.time() >= acct.get("expires", 0):
+            with self._tok_lock:
+                # Another thread may have refreshed while this one waited: then use its token.
+                if acct.get("access") == old or not acct.get("access"):
+                    self._keep(self._token({"grant_type": "refresh_token", "refresh_token": acct["refresh"],
+                                            "client_id": self.cfg["sp_client"]}, acct), acct, save=acct in self._accounts())
         return acct["access"]
 
     def _call(self, method: str, path: str, acct=None, body=None):
         """(status, json or None) for an account (the active one by default). Retries once with a fresh token."""
         acct = acct or self.active()
+        if time.time() < self.wait_until:
+            raise SpotifyError("Spotify vraagt de Hub even te wachten (te veel verzoeken).")
         for force in (False, True):
             data = json.dumps(body).encode() if body is not None else (b"" if method in ("PUT", "POST") else None)
             headers = {"Authorization": "Bearer " + self._access(acct, force)}
@@ -258,6 +271,15 @@ class Spotify:
             except urllib.error.HTTPError as e:
                 if e.code == 401 and not force:
                     continue
+                if e.code == 429:
+                    try:
+                        wait = int(e.headers.get("Retry-After") or 5)
+                    except ValueError:
+                        wait = 5
+                    self.wait_until = time.time() + max(1, min(wait, 600))
+                    raise SpotifyError("Spotify vraagt de Hub even te wachten (te veel verzoeken).")
+                if e.code >= 500:
+                    raise SpotifyError(f"Spotify heeft even een storing (fout {e.code}).")
                 raw = e.read()
                 try:
                     return e.code, json.loads(raw) if raw else None
@@ -392,6 +414,16 @@ class Spotify:
                 raise SpotifyError("Er speelt nu geen Spotify op dit account, dus er is geen wachtrij.")
             raise self._error(st, body, "De wachtrij")
 
+    def _hold(self):
+        """No fresh answer from Spotify: the last song stays (its position runs on) so the screens keep it,
+        until it would have ended."""
+        p = self.player
+        if not p or not p.get("title"):
+            return
+        left = p.get("duration", 0) - p.get("progress", 0) - (time.time() * 1000 - p.get("progress_at", 0))
+        if not p.get("playing") or left > 0:
+            self.player = dict(p, at=time.time())
+
     def refresh(self, with_queue=False):
         """What the active account plays now: for the dashboard, and for every screen (they show its song)."""
         if not self.linked():
@@ -406,12 +438,18 @@ class Spotify:
         self._refresh(with_queue)
 
     def _refresh(self, with_queue=False):
+        # An error is not "nothing plays": keep the last song and say why.
         try:
             t0 = time.time()
             st, p = self._call("GET", "/me/player?additional_types=episode")
             t1 = time.time()
         except SpotifyError as e:
             self.player_err = str(e)
+            self._hold()
+            return
+        if st not in (200, 204):
+            self.player_err = f"Spotify gaf fout {st} bij het ophalen van wat er speelt."
+            self._hold()
             return
         self.player_err = ""
         if st == 204 or not p or not p.get("item"):
@@ -445,6 +483,8 @@ class Spotify:
         if with_queue or not same:
             try:
                 st, q = self._call("GET", "/me/player/queue")
+                if st != 200:
+                    return   # no answer: Hierna stays empty until the next try, it is not wiped for good
                 n = (q or {}).get("queue") or []
                 # The next five on the account (a Jam's queue included), for the screens' "Komende nummers".
                 up = []
