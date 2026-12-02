@@ -405,7 +405,7 @@
         <label class="zoom">Sleep de foto · zoom <input type="range" id="ph-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label>
         <label for="ph-text">Berichtje bij de foto (mag leeg)</label>
         <input id="ph-text" maxlength="80" placeholder="Bijv. Proost op de jarige!">
-        <div class="row"><button class="go" id="ph-add">In het fotoalbum</button><button id="ph-cancel">Annuleren</button></div>
+        <div class="row"><button class="go" id="ph-add">In het fotoalbum</button><button id="ph-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button><button id="ph-cancel">Annuleren</button></div>
       </div>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
@@ -1102,6 +1102,14 @@ $("ph-canvas").onpointermove = e => {
 };
 $("ph-canvas").onpointerup = $("ph-canvas").onpointercancel = () => { phDrag = null; };
 $("ph-cancel").onclick = phClose;
+$("ph-flip").onclick = () => {   // a selfie comes out the other way round: turn it back, the frame stays on the same part
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = phShot.width; c.height = phShot.height;
+  g.scale(-1, 1); g.drawImage(phShot, -phShot.width, 0);
+  phShot = c;
+  phCrop.x = phShot.width - phSize()[0] - phCrop.x;
+  phDraw();
+};
 $("ph-add").onclick = async () => {
   const btn = $("ph-add");
   btn.disabled = true;

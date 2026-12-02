@@ -1,7 +1,12 @@
 {
-  "version": "3.11.20",
-  "title": "Nieuw in SpotiParty 3.11.20",
+  "version": "3.11.21",
+  "title": "Nieuw in SpotiParty 3.11.21",
   "items": [
+    [
+      "camera",
+      "Foto's spiegelen",
+      "Komt een selfie andersom uit? Tik op Spiegelen voordat je hem verstuurt. Dat kan op de gastenpagina en in het dashboard."
+    ],
     [
       "crown",
       "Foto's van de host",
@@ -21,11 +26,6 @@
       "mic-vocal",
       "Songtekst in de maat",
       "De regels komen niet meer te vroeg en springen niet meer heen en weer. Loopt je speaker achter, stel dan Songtekst later tonen in bij Feest."
-    ],
-    [
-      "music",
-      "Spotify blijft gekoppeld",
-      "De Hub ontkoppelde soms zelf je Spotify-account terwijl de muziek doorspeelde. Dat gebeurt niet meer."
     ]
   ]
 }

@@ -67,6 +67,10 @@
   .photo .zoom input { flex: 1; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .photo button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
     background: #000b; color: #fff; font-size: 22px; line-height: 1; }
+  /* A selfie comes out the other way round than the phone showed it: the guest turns it back. */
+  .photo #msg-flip { right: auto; left: 8px; width: auto; padding: 0 12px; border-radius: 99px; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px; }
+  .photo #msg-flip svg { width: 16px; height: 16px; }
   /* The message queue: where your message is, and the others as dots (yours lit). */
   .queue { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #ffffff0d; }
   .queue[hidden] { display: none; }
@@ -253,6 +257,7 @@ function splashIntro(gs, el, logo, hold, done) {
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
     <div class="photo" id="msg-photo" hidden><canvas id="msg-crop" aria-label="Je foto: sleep om te verschuiven"></canvas><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button>
+      <button type="button" id="msg-flip"><i data-icon="flip-horizontal-2"></i> Spiegelen</button>
       <label class="zoom">Sleep de foto · zoom <input type="range" id="msg-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label></div>
     <label class="btn pick" id="msg-pick"><input type="file" id="msg-file" accept="image/*" capture="environment" hidden><i data-icon="camera"></i> Foto maken</label>
     <button class="go" id="msg-btn">Versturen</button>
@@ -540,6 +545,13 @@ function setPhoto(img) {
   $("msg-zoom").value = 1;
   drawCrop(true);
 }
+/** A copy of the canvas, mirrored left to right. */
+function mirrored(src) {
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = src.width; c.height = src.height;
+  g.scale(-1, 1); g.drawImage(src, -src.width, 0);
+  return c;
+}
 /** The frame's size in the photo's pixels. */
 const cropSize = () => { const cw = Math.min(shot.width, shot.height * 4 / 3) / crop.z; return [cw, cw * 3 / 4]; };
 function drawCrop(done) {
@@ -552,6 +564,11 @@ function drawCrop(done) {
   if (done) photo = c.toDataURL("image/jpeg", 0.8);   // only when the guest lets go: making the JPEG takes a moment
 }
 $("msg-photo-x").onclick = () => setPhoto(null);
+$("msg-flip").onclick = () => {   // the photo the other way round; the frame stays on the same part
+  shot = mirrored(shot);
+  crop.x = shot.width - cropSize()[0] - crop.x;
+  drawCrop(true);
+};
 $("msg-zoom").oninput = e => {   // zoom around the middle of what the guest sees
   const [cw, ch] = cropSize(), mx = crop.x + cw / 2, my = crop.y + ch / 2;
   crop.z = +e.target.value;
