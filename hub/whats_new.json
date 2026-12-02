@@ -1,7 +1,12 @@
 {
-  "version": "3.11.18",
-  "title": "Nieuw in SpotiParty 3.11.18",
+  "version": "3.11.19",
+  "title": "Nieuw in SpotiParty 3.11.19",
   "items": [
+    [
+      "images",
+      "Mooiere foto's bij berichten",
+      "Gasten kiezen zelf welk stuk van hun foto op het scherm komt. Op een breed scherm staat de foto los rechts boven de QR-code, met de naam erin en de tekst eronder."
+    ],
     [
       "camera",
       "Alleen nieuwe foto's",
@@ -21,11 +26,6 @@
       "monitor",
       "Het nummer blijft op de schermen",
       "Is Spotify even druk of onbereikbaar, dan blijven het nummer en Hierna staan en zie je in het dashboard waarom."
-    ],
-    [
-      "images",
-      "Foto's downloaden op de gastenpagina",
-      "Staat de slideshow aan, dan kunnen gasten op de gastenpagina alle foto's bekijken en downloaden. De QR-code in de slideshow is weg."
     ]
   ]
 }

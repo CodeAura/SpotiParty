@@ -118,13 +118,17 @@ const Hub = (() => {
     if (!m) { sh.hidden = true; shoutId = ""; }
     else if (m.id !== shoutId) {
       shoutId = m.id;
-      sh.querySelector("b").textContent = m.name + (m.text ? ":" : "");
+      sh.querySelector("b").textContent = m.name + (m.text && !m.photo ? ":" : "");   // with a photo the name stands above the words
       sh.querySelector("span").textContent = m.text;
       // A photo with it: the pill grows into a card with the photo (from the Hub, like everything else here).
       const img = sh.querySelector("img");
       sh.classList.toggle("withphoto", !!m.photo);
       img.hidden = !m.photo;
       img.src = m.photo && /^[0-9a-f]{16}$/.test(m.photo) ? `${base()}/foto/${m.photo}.jpg` : "";
+      // The photo card stands centred just above the QR code (the last card in the corner): its size for the CSS.
+      const qr = [...document.querySelectorAll("#corner .qrcard:not([hidden])")].pop();
+      $("stage").style.setProperty("--qrw", (qr ? qr.offsetWidth : 0) + "px");
+      $("stage").style.setProperty("--qrh", (qr ? qr.offsetHeight : 0) + "px");
       sh.hidden = false;
       sh.style.animation = "none"; void sh.offsetWidth; sh.style.animation = "";
     }

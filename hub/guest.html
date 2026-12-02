@@ -62,7 +62,9 @@
   .msg.err { color: var(--err); }
   .pick { background: #ffffff14; color: #fff; text-align: center; margin-bottom: 10px; cursor: pointer; }
   .photo { position: relative; margin-bottom: 10px; }
-  .photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
+  .photo canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; touch-action: none; cursor: grab; }
+  .photo .zoom { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .photo .zoom input { flex: 1; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .photo button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
     background: #000b; color: #fff; font-size: 22px; line-height: 1; }
   /* The message queue: where your message is, and the others as dots (yours lit). */
@@ -250,7 +252,8 @@ function splashIntro(gs, el, logo, hold, done) {
     </div>
     <textarea id="msg-text" rows="2" maxlength="80" placeholder="Bijv. Gefeliciteerd Sanne!"></textarea>
     <div class="count" id="msg-count">0/80</div>
-    <div class="photo" id="msg-photo" hidden><img alt=""><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button></div>
+    <div class="photo" id="msg-photo" hidden><canvas id="msg-crop" aria-label="Je foto: sleep om te verschuiven"></canvas><button type="button" id="msg-photo-x" aria-label="Foto weghalen">×</button>
+      <label class="zoom">Sleep de foto · zoom <input type="range" id="msg-zoom" min="1" max="3" step="0.01" value="1" aria-label="Inzoomen"></label></div>
     <label class="btn pick" id="msg-pick"><input type="file" id="msg-file" accept="image/*" capture="environment" hidden><i data-icon="camera"></i> Foto maken</label>
     <button class="go" id="msg-btn">Versturen</button>
     <div class="msg" id="msg-msg"></div>
@@ -366,7 +369,7 @@ function render() {
   $("photos").hidden = !s.album_all;
   if (s.album_all && $("photos-all").getAttribute("href") !== s.album_all) $("photos-all").setAttribute("href", s.album_all);
   $("msg-pick").hidden = !photos;
-  if (!photos && photo) setPhoto("");
+  if (!photos && shot) setPhoto(null);
   if (s.msg_on) renderQueue(s.msg_queue);
 
   $("quiz").hidden = !s.quiz_on;
@@ -524,36 +527,70 @@ $("bingo-btn").onclick = async () => {
   catch (err) { msg("bingo-msg", err.message, true); }
 };
 $("msg-text").addEventListener("input", () => { $("msg-count").textContent = `${$("msg-text").value.length}/80`; });
-// A photo with the message: made smaller on the phone first (at most 1280 px, a JPEG of about 200 KB).
-let photo = "";
-function setPhoto(url) {
-  photo = url;
-  $("msg-photo").hidden = !url;
-  $("msg-photo").querySelector("img").src = url || "";
-  if (!url) $("msg-file").value = "";
+// A photo with the message: always 4:3, so every photo looks the same on the screens. The guest drags it and zooms
+// to choose the frame; that frame goes, at most 1200 px wide (a JPEG of about 200 KB).
+let photo = "", shot = null, crop = null;   // shot: the photo taken (made smaller); crop: zoom and the frame's top-left
+function setPhoto(img) {
+  shot = img || null;
+  $("msg-photo").hidden = !shot;
+  if (!shot) { photo = ""; $("msg-file").value = ""; return; }
+  const cw = Math.min(shot.width, shot.height * 4 / 3);
+  // At first standing photos show their upper part (where the faces usually are), lying ones their middle.
+  crop = { z: 1, x: (shot.width - cw) / 2, y: (shot.height - cw * 3 / 4) * .3 };
+  $("msg-zoom").value = 1;
+  drawCrop(true);
 }
-$("msg-photo-x").onclick = () => setPhoto("");
+/** The frame's size in the photo's pixels. */
+const cropSize = () => { const cw = Math.min(shot.width, shot.height * 4 / 3) / crop.z; return [cw, cw * 3 / 4]; };
+function drawCrop(done) {
+  const [cw, ch] = cropSize();
+  crop.x = Math.min(Math.max(crop.x, 0), shot.width - cw);
+  crop.y = Math.min(Math.max(crop.y, 0), shot.height - ch);
+  const c = $("msg-crop");
+  c.width = Math.round(Math.min(1200, cw)); c.height = Math.round(c.width * 3 / 4);
+  c.getContext("2d").drawImage(shot, crop.x, crop.y, cw, ch, 0, 0, c.width, c.height);
+  if (done) photo = c.toDataURL("image/jpeg", 0.8);   // only when the guest lets go: making the JPEG takes a moment
+}
+$("msg-photo-x").onclick = () => setPhoto(null);
+$("msg-zoom").oninput = e => {   // zoom around the middle of what the guest sees
+  const [cw, ch] = cropSize(), mx = crop.x + cw / 2, my = crop.y + ch / 2;
+  crop.z = +e.target.value;
+  const [nw, nh] = cropSize();
+  crop.x = mx - nw / 2; crop.y = my - nh / 2;
+  drawCrop(false);
+};
+$("msg-zoom").onchange = () => drawCrop(true);
+let drag = null;
+$("msg-crop").onpointerdown = e => { drag = { x: e.clientX, y: e.clientY }; e.target.setPointerCapture(e.pointerId); };
+$("msg-crop").onpointermove = e => {
+  if (!drag) return;
+  const k = cropSize()[0] / e.target.clientWidth;   // screen pixels to photo pixels
+  crop.x -= (e.clientX - drag.x) * k; crop.y -= (e.clientY - drag.y) * k;
+  drag = { x: e.clientX, y: e.clientY };
+  drawCrop(false);
+};
+$("msg-crop").onpointerup = $("msg-crop").onpointercancel = () => { if (drag) { drag = null; drawCrop(true); } };
 $("msg-file").onchange = async e => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   // capture opens the camera on a phone; a browser that offers the gallery anyway still gets no old photo:
   // a photo just taken was saved a moment ago.
   if (Date.now() - f.lastModified > 120000) {
-    setPhoto("");
+    setPhoto(null);
     msg("msg-msg", "Alleen een foto die je nu maakt. Tik op Foto maken en maak een nieuwe foto.", true);
     return;
   }
   msg("msg-msg", "Foto klaarzetten...");
   try {
     const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
-    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement("canvas");
+    // Smaller first (at most 2400 px), so dragging stays smooth on a phone; zoomed in 3x that still gives 800 px.
+    const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(img.src);
-    setPhoto(c.toDataURL("image/jpeg", 0.8));
+    setPhoto(c);
     msg("msg-msg", "");
-  } catch { setPhoto(""); msg("msg-msg", "Die foto kan deze telefoon niet openen. Probeer een andere.", true); }
+  } catch { setPhoto(null); msg("msg-msg", "Die foto kan deze telefoon niet openen. Probeer een andere.", true); }
 };
 $("msg-btn").onclick = async () => {
   const name = needName("msg-msg");
@@ -565,7 +602,7 @@ $("msg-btn").onclick = async () => {
     const d = await post("message", { name, text: $("msg-text").value, photo });
     msg("msg-msg", d.msg, !d.ok);
     if (d.ok) {
-      $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(""); refresh();
+      $("msg-text").value = ""; $("msg-count").textContent = "0/80"; setPhoto(null); refresh();
       if (motion) gsap.fromTo(btn, { scale: .92 }, { scale: 1, duration: .7, ease: "elastic.out(1, .35)" });
     }
   } catch (err) { msg("msg-msg", err.message, true); }

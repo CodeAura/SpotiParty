@@ -209,17 +209,35 @@
     text-shadow: none; animation: rise-in .6s cubic-bezier(.2, .9, .25, 1); }
   #shout[hidden] { display: none; }
   #shout .ic { color: var(--accent); }
+  #shout .say { display: contents; }
   #shout b { flex: none; }
   #shout span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fffe; }
-  /* With a photo: a card, the photo big on the left and the words next to it. */
-  #shout.withphoto { border-radius: 3cqh; padding: 1.4cqh 2.4cqh 1.4cqh 1.4cqh; font-size: clamp(14px, 3.4cqh, 38px); }
-  #shout img { height: 30cqh; max-width: 40cqw; object-fit: cover; border-radius: 2cqh; flex: none; }
+  /* With a photo: a card, the photo (always 4:3, the guest page cuts it so) on top and the words underneath. It
+     stands on its own right of the lyrics, centred above the QR code, in the middle of the room up there (hub.js measures that card: --qrw, --qrh). */
+  #stage { --ph: 34cqh; --shw: calc(var(--ph) * 4 / 3 + 2.8cqh); }
+  #shout.withphoto { position: absolute; width: var(--shw); height: fit-content; margin: auto 0;   /* auto: in the middle */
+    right: calc(3.5cqw + max(0px, (var(--qrw, 0px) - var(--shw)) / 2)); top: 4cqh; bottom: calc(4cqh + var(--qrh, 0px) + 2.5cqh);
+    flex-wrap: wrap; align-items: flex-start; row-gap: .55em;
+    border-radius: 3cqh; padding: 1.4cqh 1.4cqh 1.8cqh; font-size: clamp(14px, 3cqh, 34px); }
+  /* ... and the lyrics make room: they end 3cqw left of it. */
+  body:has(#shout.withphoto:not([hidden])) #lyrics { padding-right: calc(1.5cqw + max(var(--shw), (var(--qrw, 0px) + var(--shw)) / 2)); }
+  /* Under the photo the name and the words are one paragraph over the full width. */
+  #shout.withphoto .ic { display: none; }
+  #shout.withphoto .say { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    flex: 1 1 100%; margin: 0 .3em; }
+  /* The name: a dark label in the photo, at the bottom in the middle, in the cover's colour (--ph: the photo's height). */
+  #shout.withphoto b { position: absolute; left: 50%; top: calc(1.4cqh + var(--ph) - .5em); transform: translate(-50%, -100%);
+    max-width: calc(100% - 4cqh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: .15em .75em; border-radius: 99px; font-size: .9em; font-weight: 800; color: var(--accent);   /* the cover's colour */
+    background: rgb(10 10 16 / .6); -webkit-backdrop-filter: blur(1.2cqh); backdrop-filter: blur(1.2cqh);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  #shout.withphoto span { white-space: normal; overflow: visible; }
+  #shout img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2cqh; }
   #shout img[hidden] { display: none; }
   /* How many messages still wait for the screen after this one. */
   #shout em { flex: none; font-style: normal; font-size: .7em; font-weight: 700; padding: .25em .7em; border-radius: 99px;
     background: rgb(255 255 255 / .14); color: #fffd; white-space: nowrap; }
   #shout em[hidden] { display: none; }
-  #shout.withphoto span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   /* Lyrics switched off in the dashboard (the guests' messages still show). */
   body.nolyrics #lyrics p { display: none; }
   /* The music is paused: a big pause sign over the screen. */
@@ -338,7 +356,7 @@
     /* Room at the bottom for the QR code; a smaller cover; Hierna only the next song. */
     #stage { flex-direction: column; justify-content: center; gap: 2.5cqh; text-align: center; padding: 3cqh 5cqw 20cqh; }
     #song { width: min(90cqw, 70cqh); }
-    #cover { width: min(24cqh, 60cqw); margin: 0 auto; }
+    #cover, #song.voting #cover { width: min(24cqh, 60cqw); margin: 0 auto; }
     #bar, #next { width: min(100%, 44cqh); margin-left: auto; margin-right: auto; }
     #title { margin-top: 1.6cqh; }
     #bar { margin-top: 1.4cqh; }
@@ -358,9 +376,13 @@
        words and "nog 3 in de wachtrij" underneath. */
     #shout { flex-wrap: wrap; justify-content: center; max-width: 92cqw; border-radius: 3cqh; row-gap: .5em; }
     #shout span { white-space: normal; flex: 0 1 auto; }
-    #shout.withphoto { padding: 1.4cqh; font-size: clamp(14px, 2.8cqh, 32px); }
-    #shout.withphoto img { flex: 0 0 100%; width: 100%; max-width: none; height: 15cqh; }
-    #shout.withphoto span { -webkit-line-clamp: 2; }
+    #stage { --ph: 19cqh; }
+    #shout.withphoto { position: relative; top: auto; bottom: auto; right: auto; height: auto; margin: 0 0 1.5cqh; font-size: clamp(14px, 2.4cqh, 28px); }
+    body:has(#shout.withphoto:not([hidden])) #lyrics { padding-right: 0; }
+    /* For the 10 seconds a photo is up, "Hierna" and part of the cover make room for it. */
+    body:has(#shout.withphoto:not([hidden])) #next { display: none; }
+    body:has(#shout.withphoto:not([hidden])) #cover { width: min(16cqh, 60cqw); }
+    body:has(#shout.withphoto:not([hidden])) #lyrics:not(.note) .l1 { font-size: clamp(16px, 4.4cqh, 48px); }
     /* A message takes room: then only the line being sung, so nothing slides under the QR code. */
     body:has(#shout:not([hidden])) #lyrics .l2 { display: none; }
   }
@@ -433,7 +455,7 @@
     </aside>
   </section>
   <section id="lyrics">
-    <div id="shout" class="glass" hidden><img alt="" hidden><i data-icon="message-square-text"></i><b></b><span></span><em hidden></em></div>
+    <div id="shout" class="glass" hidden><img alt="" hidden><i data-icon="message-square-text"></i><div class="say"><b></b> <span></span></div><em hidden></em></div>
     <p class="l0"></p><p class="l1"></p><p class="l2"></p><p class="l3"></p>
   </section>
 </main>
