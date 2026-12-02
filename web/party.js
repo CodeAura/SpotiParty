@@ -6,7 +6,7 @@
 const $ = id => document.getElementById(id);
 // The Home Assistant card (one file, page inlined) hands its options over as SP_PARAMS instead of a URL.
 const params = new URLSearchParams(window.SP_PARAMS || location.search);
-const TICK_MS = 150;
+const TICK_MS = 100;
 // GSAP (the slideshow, counters, Hierna): only when it loaded and the screen doesn't ask for less motion; the CSS
 // animations stay as the fallback.
 const Motion = window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches ? window.gsap : null;
@@ -51,6 +51,14 @@ function setOwn(track) {
 }
 
 function setNow(track) {
+  // The same song, still playing, less than a second from where this screen counted: move a quarter of the way.
+  // Each report has some noise; following every one made the lyrics jump. A seek (a second or more) is followed at once.
+  const drift = now && track && track.key === now.key && track.playing && now.playing
+    ? track.positionMs + Date.now() - track.sampledAt - position() : Infinity;
+  if (Math.abs(drift) < 1000) {
+    track.positionMs = position() + drift / 4;
+    track.sampledAt = Date.now();
+  }
   now = track;
   document.body.classList.toggle("idle", !now);
   if (!now) { shownKey = ""; return; }
@@ -320,9 +328,12 @@ setInterval(() => {
   const p = position();
   if (now.durationMs > 0) $("bar").firstElementChild.style.width = (p / now.durationMs) * 100 + "%";
   if (!lyr.synced || lyr.key !== now.key) return;
-  const ahead = p + 250 - lyricDelay;
+  // No head start: the speaker already plays later than Spotify reports, a head start made every line early.
+  const ahead = p - lyricDelay;
   let index = -1;
   for (let i = 0; i < lyr.times.length && lyr.times[i] <= ahead; i++) index = i;
+  // Back by less than a second is a correction, not a seek: the line stays instead of flicking back and forth.
+  if (index < lyr.shown && lyr.times[lyr.shown] - ahead < 1000) return;
   if (index !== lyr.shown) { lyr.shown = index; showLines(index); }
 }, TICK_MS);
 

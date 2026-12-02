@@ -57,11 +57,11 @@ const Hub = (() => {
       song: now ? `${now.title} – ${now.artist}` : "", ctl: Media.can() ? "1" : "0",
       playing: now && now.playing ? "1" : "0", res });
     try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
       const r = await fetch(`${b}/api/screen?${q}`, { cache: "no-store", signal: ctl.signal });
       clearTimeout(t);
-      const d = await r.json();
-      offset = d.now - Date.now();
+      const got = Date.now(), d = await r.json();
+      offset = d.now - (sent + got) / 2;   // the Hub's clock read halfway the round trip, not when the answer came in
       fails = 0;
       status = `Verbonden met ${d.hub} als “${d.name}”.`;
       hubDown(null);

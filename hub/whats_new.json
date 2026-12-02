@@ -1,7 +1,12 @@
 {
-  "version": "3.11.16",
-  "title": "Nieuw in SpotiParty 3.11.16",
+  "version": "3.11.17",
+  "title": "Nieuw in SpotiParty 3.11.17",
   "items": [
+    [
+      "mic-vocal",
+      "Songtekst in de maat",
+      "De regels komen niet meer te vroeg en springen niet meer heen en weer. Loopt je speaker achter, stel dan Songtekst later tonen in bij Feest."
+    ],
     [
       "music",
       "Spotify blijft gekoppeld",
@@ -21,11 +26,6 @@
       "tv",
       "Sneller op de tv",
       "De Android TV-app heeft de animaties nu zelf aan boord: het scherm staat sneller klaar."
-    ],
-    [
-      "monitor",
-      "Schermen starten altijd",
-      "Bleef een scherm soms hangen op Koppel je Spotify aan de Hub? Dat is opgelost."
     ]
   ]
 }
