@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.12.0](../../releases/tag/v3.12.0)** (nieuwste) | **Kerst en oud & nieuw:** sneeuw, lampjes en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf in het dashboard. |
+| **[3.12.1](../../releases/tag/v3.12.1)** (nieuwste) | **Bingo onder Hierna:** op het scherm staat de muziekbingo nu als balkje onder Hierna, met hoeveel nummers er gespeeld zijn en hoeveel gasten meedoen. |
+| [3.12.0](../../releases/tag/v3.12.0) | **Kerst en oud & nieuw:** sneeuw, lampjes en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf in het dashboard. |
 | [3.11.21](../../releases/tag/v3.11.21) | **Foto's spiegelen:** een selfie komt soms andersom uit dan je telefoon hem liet zien. Met de knop Spiegelen draai je de foto om voordat hij verstuurd wordt, op de gastenpagina en in het dashboard. |
 | [3.11.20](../../releases/tag/v3.11.20) | **Foto's van de host:** in het Hub-dashboard voeg je zelf foto's toe aan het fotoalbum, met uitsnede in 4:3 en een berichtje erbij. Ze komen ook als bericht op de schermen, met de naam van de Hub en "(Host)", die er met een animatie in springt. |
 | [3.11.19](../../releases/tag/v3.11.19) | **Foto's bij berichten:** gasten kiezen zelf de uitsnede (slepen en zoomen); elke foto is 4:3. Op een breed scherm staat de foto los rechts boven de QR-code, met de naam in de foto in de kleur van de hoes en de tekst eronder. |
@@ -287,11 +288,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.12.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.12.1)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.12.0.exe`](../../releases/download/v3.12.0/SpotiParty-Setup-3.12.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.12.1.exe`](../../releases/download/v3.12.1/SpotiParty-Setup-3.12.1.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

@@ -111,7 +111,7 @@ const Hub = (() => {
 
   /** Skip votes and the quiz, as the Hub reports them. */
   let party = null, quizKey = "";
-  /** A guest's message in the pill above the lyrics; the vote card above the QR code; bingo next to it. */
+  /** A guest's message in the pill above the lyrics; the vote card under the song; bingo in a pill under Hierna. */
   let shoutId = "";
   function applyGames(p) {
     const m = p && p.msg, sh = $("shout");
@@ -174,7 +174,7 @@ const Hub = (() => {
     const b = p && p.bingo, bc = $("bingo");
     bc.hidden = !b;
     if (b) bc.querySelector(".stat").textContent =
-      `${b.played} ${b.played === 1 ? "nummer" : "nummers"} gespeeld · ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
+      `${b.played} ${b.played === 1 ? "nummer" : "nummers"} · ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
       (b.winners ? ` · ${b.winners}× bingo` : "");
   }
 

@@ -1,7 +1,12 @@
 {
-  "version": "3.12.0",
-  "title": "Nieuw in SpotiParty 3.12.0",
+  "version": "3.12.1",
+  "title": "Nieuw in SpotiParty 3.12.1",
   "items": [
+    [
+      "grid-3x3",
+      "Bingo onder Hierna",
+      "Op het scherm staat de muziekbingo nu als balkje onder Hierna: hoeveel nummers er gespeeld zijn en hoeveel gasten meedoen."
+    ],
     [
       "sparkles",
       "Kerst en oud & nieuw",
@@ -21,11 +26,6 @@
       "images",
       "Mooiere foto's bij berichten",
       "Gasten kiezen zelf welk stuk van hun foto op het scherm komt. Op een breed scherm staat de foto los rechts boven de QR-code, met de naam erin en de tekst eronder."
-    ],
-    [
-      "camera",
-      "Alleen nieuwe foto's",
-      "Bij een bericht opent Foto maken de camera. Een oude foto uit de fotorol kan niet meer mee."
     ]
   ]
 }
