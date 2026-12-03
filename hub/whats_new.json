@@ -1,7 +1,12 @@
 {
-  "version": "3.18.8",
-  "title": "Nieuw in SpotiParty 3.18.8",
+  "version": "3.18.9",
+  "title": "Nieuw in SpotiParty 3.18.9",
   "items": [
+    [
+      "lightbulb",
+      "Alleen losse lampen",
+      "Groepen, Hue-kamers en zones staan niet meer bij de lampen. Klik na het bijwerken één keer op Lampen ophalen."
+    ],
     [
       "list-music",
       "Hierna past op de tv",
@@ -21,11 +26,6 @@
       "download",
       "Update-venster opgelost",
       "Het venster verschijnt alleen nog als er echt een nieuwere versie is, en je kunt het altijd sluiten."
-    ],
-    [
-      "sparkles",
-      "Vollere lampkleuren",
-      "Je lampen krijgen een diepere versie van de kleur van de hoes, in dezelfde kleurtoon. Geen flets pasteltintje meer."
     ]
   ]
 }

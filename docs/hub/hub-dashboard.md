@@ -118,7 +118,7 @@ Zo stel je het in:
 
 1. Open Home Assistant, klik linksonder op je naam en ga naar **Beveiliging**. Maak onderaan een **Langlevende toegangstoken** aan en kopieer hem.
 2. Vul in de kaart **Lampen** het adres van Home Assistant in (zoals in je browser, bijvoorbeeld `http://homeassistant.local:8123`) en plak de token.
-3. Klik op **Lampen ophalen** en vink in de lijst aan welke lampen meedoen. Alleen lampen die kleur kunnen geven (RGB of RGBW, zoals Hue) staan erin. Kies de helderheid.
+3. Klik op **Lampen ophalen** en vink in de lijst aan welke lampen meedoen. Alleen losse lampen die kleur kunnen geven (RGB of RGBW, zoals Hue) staan erin; groepen, kamers en zones niet. Kies de helderheid.
 4. Klik op **Aan**. Na het feest klik je op **Uit**: de lampen staan dan weer precies zoals ervoor.
 
 De Hub bewaart de token op de Hub zelf en laat hem nergens anders zien. Lampen die geen kleur kunnen, doen mee met de helderheid.

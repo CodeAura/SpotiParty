@@ -34,6 +34,13 @@ def grey(color):
     return colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)))[2] < 0.1
 
 
+def is_group(attrs):
+    """A group of lights, not a lamp: a Home Assistant light group lists its members in entity_id; Hue rooms and
+    zones say is_hue_group, deCONZ groups is_deconz_group."""
+    return isinstance(attrs.get("entity_id"), list) or any(
+        k.startswith("is_") and k.endswith("_group") and v is True for k, v in attrs.items())
+
+
 def lamp_rgb(color):
     """The cover's colour (rrggbb, light enough for text on the screens) as the lamp's: darker, same hue and saturation,
     so the light is a deep version of the cover's colour instead of a pale one."""
@@ -100,12 +107,13 @@ class Lights:
 
     def fetch(self):
         """Every colour light (RGB/RGBW) in Home Assistant: [{id, name}], by name. White-only lights can't follow
-        the cover, so they aren't offered, and lights picked before that aren't colour lights drop out."""
+        the cover and groups (rooms, zones) would double the lamps in them, so neither is offered, and ones picked
+        before drop out."""
         states = self._call("GET", "/api/states")
         found = sorted(({"id": s["entity_id"], "name": s["attributes"].get("friendly_name") or s["entity_id"],
                          "modes": sorted(s["attributes"].get("supported_color_modes") or [])}
                         for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("light.")
-                        and isinstance(s.get("attributes"), dict)
+                        and isinstance(s.get("attributes"), dict) and not is_group(s["attributes"])
                         and COLOR_MODES & set(s["attributes"].get("supported_color_modes") or [])),
                        key=lambda x: x["name"].lower())
         self.c["found"] = found[:200]
