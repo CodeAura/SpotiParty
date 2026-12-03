@@ -12,8 +12,8 @@ export default function App() {
       <main>
         <Hero />
         <Explain />
-        <Room />
         <Features />
+        <Room />
         <Hub />
         <Party />
         <Platforms />
