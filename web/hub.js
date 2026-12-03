@@ -55,7 +55,7 @@ const Hub = (() => {
     }
     const q = new URLSearchParams({ id: screenId(), name: name(), kind: kind(), v: VERSION,
       song: now ? `${now.title} – ${now.artist}` : "", ctl: Media.can() ? "1" : "0",
-      playing: now && now.playing ? "1" : "0", res });
+      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "" });
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
       const r = await fetch(`${b}/api/screen?${q}`, { cache: "no-store", signal: ctl.signal });

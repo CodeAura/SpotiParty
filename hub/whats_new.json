@@ -1,7 +1,12 @@
 {
-  "version": "3.17.0",
-  "title": "Nieuw in SpotiParty 3.17.0",
+  "version": "3.18.0",
+  "title": "Nieuw in SpotiParty 3.18.0",
   "items": [
+    [
+      "lightbulb",
+      "Lampen via Home Assistant",
+      "Je lampen krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht. Met Uit staan ze weer zoals ervoor."
+    ],
     [
       "download",
       "Update als venster",
@@ -21,11 +26,6 @@
       "timer",
       "Aftellen naar middernacht",
       "Op oudejaarsavond telt elk scherm om 23:59 groot af. Om 00:00: Gelukkig nieuwjaar! met extra vuurwerk. Werkt met de decoratie oud & nieuw."
-    ],
-    [
-      "music",
-      "Golven zonder songtekst",
-      "Heeft een nummer geen songtekst, dan bewegen er golven in de kleur van de hoes over het scherm."
     ]
   ]
 }

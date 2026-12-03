@@ -29,6 +29,11 @@ Wil je SpotiParty op een PC draaien (met de [app](../pc/)) maar de muziek van ee
 Een langlevend token geeft volledige toegang tot je Home Assistant. Gebruik dit alleen op een computer die je vertrouwt, en trek het token in (in hetzelfde menu) als je het niet meer gebruikt.
 {% endhint %}
 
+## Je lampen laten meedoen
+
+Draait er ook een SpotiParty Hub? Dan kan die je lampen in Home Assistant de kleur van de albumhoes geven, ze dimmen bij een
+pauze en laten knipperen bij bingo, de winnaar en middernacht. Zie [Lampen via Home Assistant](../hub/hub-dashboard.md#lampen-via-home-assistant).
+
 ## Problemen oplossen
 
 | Wat je ziet | Oplossing |

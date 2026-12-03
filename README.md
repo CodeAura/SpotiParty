@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.17.0](../../releases/tag/v3.17.0)** (nieuwste) | **Update beschikbaar als venster:** staat er voor een Hub op een server een nieuwe versie klaar, dan verschijnt er een venster over het dashboard met **Bijwerken** of **Later**. Zelf kijken kan onder **Hub → Controleren op updates**. |
+| **[3.18.0](../../releases/tag/v3.18.0)** (nieuwste) | **Lampen via Home Assistant:** je lampen krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht. Met **Uit** staan ze weer zoals ervoor. |
+| **[3.17.0](../../releases/tag/v3.17.0)** | **Update beschikbaar als venster:** staat er voor een Hub op een server een nieuwe versie klaar, dan verschijnt er een venster over het dashboard met **Bijwerken** of **Later**. Zelf kijken kan onder **Hub → Controleren op updates**. |
 | [3.16.0](../../releases/tag/v3.16.0) | **Een logischer dashboard:** Feest is opgesplitst in **Spellen**, **Berichten & foto's**, **Scherm & songtekst** en **Skip-stemmen**, elk met een eigen link in de kop. **Updates** staat helemaal bovenaan. De rondleiding is bijgewerkt. |
 | [3.15.0](../../releases/tag/v3.15.0) | **Decoratie als eigen onderdeel:** in het Hub-dashboard staat de decoratie nu apart, met **Voorbeeld** om hem in het dashboard te bekijken. Het dashboard opent met dezelfde intro als de schermen, en de rondleiding legt de decoratie uit. |
 | [3.14.0](../../releases/tag/v3.14.0) | **Aftellen naar middernacht:** op oudejaarsavond telt elk scherm om 23:59 groot af naar het nieuwe jaar, gelijk op alle schermen. Om 00:00 staat er "Gelukkig nieuwjaar!" met het jaartal en extra vuurwerk. |
@@ -293,11 +294,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.17.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.18.0)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.17.0.exe`](../../releases/download/v3.17.0/SpotiParty-Setup-3.17.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.18.0.exe`](../../releases/download/v3.18.0/SpotiParty-Setup-3.18.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

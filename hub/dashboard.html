@@ -24,10 +24,10 @@
   .side { display: contents; }   /* on a PC: one column of its own (see below) */
   @media (min-width: 760px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas: "music jam" "notice break" "party party" "msgs screen" "msgs skip" "decor wifi" "hub hub"; }
+      grid-template-areas: "music jam" "notice break" "party party" "msgs screen" "msgs skip" "decor wifi" "lights hub"; }
     #s-music { grid-area: music; } #s-jam { grid-area: jam; } #s-notice { grid-area: notice; }
     #s-party { grid-area: party; } #s-break { grid-area: break; } #s-decor { grid-area: decor; }
-    #s-msgs { grid-area: msgs; } #s-screen { grid-area: screen; } #s-skip { grid-area: skip; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; }
+    #s-msgs { grid-area: msgs; } #s-screen { grid-area: screen; } #s-skip { grid-area: skip; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; } #s-lights { grid-area: lights; }
     /* Spellen is two columns wide; its parts flow over two columns inside it. */
     .party-body { columns: 2; column-gap: 32px; }
     .party-body > div { break-inside: avoid; }
@@ -260,7 +260,7 @@
   <h1><i data-icon="sliders-horizontal"></i>SpotiParty Hub <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <nav aria-label="Naar een onderdeel">
     <a href="#s-screens">Schermen</a><a href="#s-music">Muziek</a><a href="#s-jam">Jam</a><a href="#s-notice">Melding</a>
-    <a href="#s-party">Spellen</a><a href="#s-msgs">Berichten</a><a href="#s-screen">Songtekst</a><a href="#s-skip">Skippen</a><a href="#s-decor">Decoratie</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
+    <a href="#s-party">Spellen</a><a href="#s-msgs">Berichten</a><a href="#s-screen">Songtekst</a><a href="#s-skip">Skippen</a><a href="#s-decor">Decoratie</a><a href="#s-lights">Lampen</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
   </nav>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
@@ -494,6 +494,20 @@
       (28 december tot en met 2 januari, met om 23:59 het aftellen naar middernacht).</p>
     <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Voorbeeld</button></div>
     <div class="msg" id="d-msg"></div>
+  </section>
+  <section id="s-lights">
+    <h2><i data-icon="lightbulb"></i>Lampen <small id="l-live"></small></h2>
+    <p>Met Home Assistant krijgen je lampen de kleur van de albumhoes. Ze dimmen bij pauze en knipperen bij bingo, de winnaar en middernacht.</p>
+    <label for="l-url">Adres van Home Assistant</label>
+    <input id="l-url" placeholder="http://homeassistant.local:8123" autocomplete="off">
+    <label for="l-token">Token (in je profiel, onder Beveiliging: Langlevende toegangstoken)</label>
+    <input id="l-token" type="password" autocomplete="new-password">
+    <div class="row"><button id="l-fetch">Lampen ophalen</button></div>
+    <div id="l-list"></div>
+    <label for="l-bright">Helderheid <b id="l-bright-v"></b></label>
+    <input id="l-bright" type="range" min="5" max="100" step="5" value="80" style="padding:0;border:0;background:none;accent-color:var(--accent)">
+    <div class="row"><button class="go" id="l-on">Aan</button><button id="l-off">Uit</button></div>
+    <div class="msg" id="l-msg"></div>
   </section>
   <section id="s-break">
     <h2><i data-icon="coffee"></i>Korte pauze</h2>
@@ -890,6 +904,7 @@ function render() {
   const s = state;
   renderKpis(s);
   renderUpdate(s.update);
+  renderLights(s.lights);
   reveal();
   $("hubname").textContent = "· " + s.name;
   $("urls").innerHTML = s.urls.map(u => `<code>${esc(u)}</code>`).join(" ");
@@ -937,9 +952,58 @@ function render() {
     $("w-ssid").value = w.ssid; $("w-pass").value = w.password; $("w-sec").value = w.security;
     $("w-hidden").checked = w.hidden; $("w-show").checked = w.show;
     $("h-name").value = s.name;
+    $("l-url").value = s.lights.url;
+    $("l-bright").value = s.lights.bright;
     paintWifi();
   }
 }
+
+// The party lights (Home Assistant): the list of lights, what is on, the last error.
+let lightsPicked = null;   // the ticked lights, kept while the dashboard refreshes
+function renderLights(l) {
+  if (!l) return;
+  lightsPicked = lightsPicked || l.ids;
+  $("l-token").placeholder = l.token ? "Opgeslagen (vul in om te vervangen)" : "";
+  $("l-bright-v").textContent = $("l-bright").value + "%";
+  $("l-live").textContent = l.on ? "· aan" : "";
+  $("l-live").style.color = l.color ? "#" + l.color : "";
+  const html = l.found.length ? `<label>Welke lampen doen mee?</label><div class="targets">${l.found.map(f =>
+    `<label class="check" style="margin:0 12px 0 0"><input type="checkbox" value="${esc(f.id)}" ${lightsPicked.includes(f.id) ? "checked" : ""}> ${esc(f.name)}</label>`).join("")}</div>` : "";
+  if ($("l-list").dataset.html !== html) { $("l-list").innerHTML = html; $("l-list").dataset.html = html; }
+  if (l.error && l.on) msg("l-msg", l.error, true);
+}
+$("l-list").addEventListener("change", () => {
+  lightsPicked = [...$("l-list").querySelectorAll("input:checked")].map(x => x.value);
+  $("l-list").dataset.html = "";
+});
+$("l-bright").addEventListener("input", () => { $("l-bright-v").textContent = $("l-bright").value + "%"; });
+function lightsBody() {
+  return { url: $("l-url").value, token: $("l-token").value, ids: lightsPicked || [], bright: +$("l-bright").value };
+}
+$("l-fetch").onclick = async () => {
+  try {
+    msg("l-msg", "Even zoeken…");
+    const r = await api("lights-fetch", lightsBody());
+    $("l-token").value = "";
+    renderLights(r.lights);
+    msg("l-msg", r.lights.found.length ? `${r.lights.found.length} lampen gevonden. Vink aan welke meedoen.` : "Geen lampen gevonden in Home Assistant.", !r.lights.found.length);
+  } catch (e) { msg("l-msg", e.message, true); }
+};
+$("l-on").onclick = async () => {
+  try {
+    const r = await api("lights", { ...lightsBody(), on: true });
+    $("l-token").value = "";
+    renderLights(r.lights);
+    msg("l-msg", "De lampen doen mee. Ze krijgen de kleur van het nummer dat speelt.");
+  } catch (e) { msg("l-msg", e.message, true); }
+};
+$("l-off").onclick = async () => {
+  try {
+    const r = await api("lights", { ...lightsBody(), on: false });
+    renderLights(r.lights);
+    msg("l-msg", "Uit. De lampen staan weer zoals ze voor het feest stonden.");
+  } catch (e) { msg("l-msg", e.message, true); }
+};
 
 // "id:ok" or "id:err:message", as the screen reported its last media command.
 function resText(res) {
@@ -1439,6 +1503,9 @@ const Tour = (() => {
     { el: "s-decor", title: "Decoratie", icon: "sparkles",
       text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
         <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
+    { el: "s-lights", title: "Lampen", icon: "lightbulb",
+      text: `<p>Heb je Home Assistant? Dan doen je lampen mee: ze krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht.</p>
+        <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
     { el: "s-wifi", title: "Gasten-wifi", icon: "wifi",

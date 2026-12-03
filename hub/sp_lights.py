@@ -1,0 +1,144 @@
+"""SpotiParty Hub: the party lights, through Home Assistant.
+
+The host gives the Hub the address of Home Assistant and a long-lived token, and picks lights. "Aan" first snapshots
+those lights in a scene (scene.create), so "Uit" puts every light back exactly as it was (scene.turn_on). While the
+lights are on they follow the colour of the album cover (the screens report it), dim while the music is paused or
+during a break, and flash on a bingo, the winner of the evening and midnight on New Year's Eve.
+
+Every call to Home Assistant runs in the background or outside the Hub's lock: a slow Home Assistant never slows the
+screens. The token stays in hub.json and never goes back to the dashboard.
+"""
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+
+SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" puts them back
+DIM = 0.25                  # paused or a break: a quarter of the brightness
+MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
+
+
+class LightsError(Exception):
+    pass
+
+
+class Lights:
+    def __init__(self, cfg, save):
+        self.save = save
+        self.c = cfg.setdefault("lights", {})
+        for k, v in (("url", ""), ("token", ""), ("ids", []), ("found", []), ("bright", 80), ("on", False)):
+            self.c.setdefault(k, v)
+        self.color = ""          # rrggbb: the cover's colour, as the screens report it
+        self.sent = None         # (colour, brightness) last sent to Home Assistant
+        self.sent_at = 0.0
+        self.flashed = ""        # the moment last flashed: each moment once
+        self.err = ""
+        self.busy = False
+
+    def admin(self):
+        c = self.c
+        return {"url": c["url"], "token": bool(c["token"]), "ids": c["ids"], "found": c["found"],
+                "bright": c["bright"], "on": c["on"], "color": self.color, "error": self.err}
+
+    def configure(self, b):
+        """The dashboard's fields. An empty token keeps the one saved: the dashboard never sees it."""
+        c = self.c
+        if "url" in b:
+            url = str(b["url"]).strip().rstrip("/")
+            if url and not re.fullmatch(r"https?://[A-Za-z0-9.\-\[\]:]+(:\d{1,5})?", url):
+                raise LightsError("Vul het adres in zoals in je browser, bijvoorbeeld http://homeassistant.local:8123")
+            c["url"] = url
+        if str(b.get("token", "")).strip():
+            c["token"] = str(b["token"]).strip()
+        if "ids" in b:
+            c["ids"] = [str(x) for x in b["ids"] if str(x).startswith("light.")][:30]
+        if "bright" in b:
+            c["bright"] = max(5, min(100, int(b["bright"])))
+        self.sent = None   # a new brightness or other lights: send again
+        self.save()
+
+    def _call(self, method, path, body=None):
+        c = self.c
+        if not c["url"] or not c["token"]:
+            raise LightsError("Vul eerst het adres van Home Assistant en een token in.")
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(c["url"] + path, data=data, method=method,
+                                     headers={"Authorization": "Bearer " + c["token"],
+                                              "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                raise LightsError("Home Assistant weigert de token. Maak een nieuwe aan in je profiel, onder Beveiliging.")
+            raise LightsError(f"Home Assistant gaf fout {e.code}.")
+        except (OSError, ValueError):
+            raise LightsError("Home Assistant is niet bereikbaar op dat adres.")
+
+    def fetch(self):
+        """Every light in Home Assistant: [{id, name}], by name."""
+        states = self._call("GET", "/api/states")
+        found = sorted(({"id": s["entity_id"], "name": (s.get("attributes") or {}).get("friendly_name") or s["entity_id"]}
+                        for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("light.")),
+                       key=lambda x: x["name"].lower())
+        self.c["found"] = found[:200]
+        self.save()
+        return found
+
+    def switch(self, on):
+        """Aan: snapshot the lights, then the party colour. Uit: back to the snapshot."""
+        c = self.c
+        if on:
+            if not c["ids"]:
+                raise LightsError("Kies eerst welke lampen meedoen.")
+            self._call("POST", "/api/services/scene/create", {"scene_id": SCENE, "snapshot_entities": c["ids"]})
+            c["on"], self.sent = True, None
+            self.err = ""
+            self._turn_on(self.color, c["bright"], 1)
+        else:
+            was = c["on"]
+            c["on"] = False
+            if was:
+                self._call("POST", "/api/services/scene/turn_on", {"entity_id": "scene." + SCENE, "transition": 2})
+        self.save()
+
+    def _turn_on(self, color, bright, transition, flash=False):
+        data = {"entity_id": self.c["ids"], "brightness_pct": round(bright), "transition": transition}
+        if color:
+            data["rgb_color"] = [int(color[i:i + 2], 16) for i in (0, 2, 4)]
+        if flash:
+            data = {"entity_id": self.c["ids"], "flash": "long"}
+        self._call("POST", "/api/services/light/turn_on", data)
+        self.sent, self.sent_at = (color, round(bright)), time.time()
+
+    def _bg(self, *args, **kw):
+        self.busy = True
+
+        def run():
+            try:
+                self._turn_on(*args, **kw)
+                self.err = ""
+            except LightsError as e:
+                self.err = str(e)
+            finally:
+                self.busy = False
+        threading.Thread(target=run, daemon=True, name="hub-lights").start()
+
+    def tick(self, color, dim, moment):
+        """On every screen poll (under the Hub's lock: no network here). color: rrggbb or ""; dim: paused or a
+        break; moment: a key for a bingo, the winner or midnight, "" otherwise."""
+        if re.fullmatch(r"[0-9a-f]{6}", color or ""):
+            self.color = color
+        c = self.c
+        if not c["on"] or not c["ids"] or self.busy:
+            return
+        if moment and moment != self.flashed:
+            self.flashed = moment
+            self.sent = None   # after the flash, the colour again
+            self._bg("", 100, 0, flash=True)
+            return
+        want = (self.color, round(c["bright"] * (DIM if dim else 1)))
+        if want != self.sent and time.time() - self.sent_at >= MIN_GAP_S:
+            self._bg(want[0], want[1], 3)

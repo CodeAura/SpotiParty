@@ -40,7 +40,7 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 Bovenaan staan de **Schermen**, en **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna **Muziek bedienen**, **Spotify Jam**
 en **Melding op het scherm** naast elkaar, daaronder **Spellen** (twee kolommen breed) en **Berichten & foto's** met
-**Scherm & songtekst**. Rechts staan **Skip-stemmen**, **Decoratie**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een
+**Scherm & songtekst**. Rechts staan **Skip-stemmen**, **Decoratie**, **Lampen**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een
 tablet zijn het twee kolommen, op een telefoon één.
 
 ## De eerste keer: uitleg en "Aan de slag"
@@ -49,7 +49,7 @@ tablet zijn het twee kolommen, op een telefoon één.
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** bovenaan staat wat er nog moet gebeuren voor een werkend feest: Spotify koppelen, een scherm verbinden, de Jam-link en iets voor je gasten aanzetten. Met de knop bij een stap ga je meteen naar de goede plek. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
-* **Snel naar een onderdeel:** met de links in de kop (Schermen, Muziek, Jam, Melding, Spellen, Berichten, Songtekst, Skippen, Decoratie, Pauze, Wifi, Hub).
+* **Snel naar een onderdeel:** met de links in de kop (Schermen, Muziek, Jam, Melding, Spellen, Berichten, Songtekst, Skippen, Decoratie, Lampen, Pauze, Wifi, Hub).
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 
@@ -99,10 +99,29 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
 * **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
+* **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
 * **⚙️ Hub**: de naam van de Hub en een eigen PIN.
+
+## Lampen via Home Assistant
+
+Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampen meenemen in het feest:
+
+* ze krijgen **de kleur van de albumhoes** van het nummer dat speelt, en gaan rustig over bij elk nieuw nummer;
+* ze **dimmen** als de muziek gepauzeerd is of tijdens een **Korte pauze**;
+* ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond.
+
+Zo stel je het in:
+
+1. Open Home Assistant, klik linksonder op je naam en ga naar **Beveiliging**. Maak onderaan een **Langlevende toegangstoken** aan en kopieer hem.
+2. Vul in de kaart **Lampen** het adres van Home Assistant in (zoals in je browser, bijvoorbeeld `http://homeassistant.local:8123`) en plak de token.
+3. Klik op **Lampen ophalen** en vink aan welke lampen meedoen. Kies de helderheid.
+4. Klik op **Aan**. Na het feest klik je op **Uit**: de lampen staan dan weer precies zoals ervoor.
+
+De Hub bewaart de token op de Hub zelf en laat hem nergens anders zien. Lampen die geen kleur kunnen, doen mee met de helderheid.
+De kleur komt van de schermen: er moet dus minstens één scherm aan staan.
 
 ## Veiligheid
 

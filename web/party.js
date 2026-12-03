@@ -193,7 +193,10 @@ function accentFrom(url) {
         h *= 60;
       }
       const s = Math.max(max === 0 ? 0 : (max - min) / max, 0.55) * 100;
-      document.documentElement.style.setProperty("--accent", `hsl(${(h + 360) % 360} ${s}% 58%)`);
+      const hsl = `hsl(${(h + 360) % 360} ${s}% 58%)`;
+      document.documentElement.style.setProperty("--accent", hsl);
+      g.fillStyle = hsl;   // the canvas turns it into #rrggbb: the Hub's party lights take this colour
+      window.SP_COLOR = String(g.fillStyle).slice(1);
     } catch { /* tainted canvas: keep the default colour */ }
   };
   img.src = url;

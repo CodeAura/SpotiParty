@@ -27,7 +27,7 @@ echo "→ PyInstaller"
 # One folder (not one file): inside an AppImage it starts at once instead of unpacking itself every time.
 "$WORK/venv/bin/pyinstaller" --noconfirm --clean --windowed --name SpotiParty \
   --add-data "$ROOT/web:web" --add-data "$ROOT/hub:hub" --add-data "$ROOT/brand/app:brand/app" --paths "$ROOT/hub" \
-  --hidden-import sp_party \
+  --hidden-import sp_party --hidden-import sp_lights \
   --distpath "$WORK/dist" --workpath "$WORK/work" --specpath "$WORK/spec" \
   "$ROOT/desktop/spotiparty_app.py" > "$WORK/pyinstaller.log" 2>&1 \
   || { tail -30 "$WORK/pyinstaller.log"; exit 1; }

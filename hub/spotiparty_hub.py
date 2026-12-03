@@ -35,6 +35,7 @@ import urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sp_spotify  # noqa: E402
 import sp_party  # noqa: E402
+import sp_lights  # noqa: E402
 
 PORT = 8770
 DISCOVERY_PORT = 8771
@@ -160,6 +161,8 @@ class Hub:
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
+        # The party lights, through Home Assistant (optional).
+        self.lights = sp_lights.Lights(self.cfg, self._save_locked)
         self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
         # The photo album: photos guests send with a message, kept in <data>/fotos until the host deletes them.
         self.photo_dir = self.data_dir / "fotos"
@@ -580,10 +583,28 @@ class Hub:
                                   "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo)})
+            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]))
             for k in ("notice", "brk"):
                 if out[k]:
                     out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
             return 200, out
+
+    def _dim(self):
+        """The lights dim while the music is paused or during a break."""
+        m = self.music()
+        return not (m and m.get("playing")) or bool(self.brk and not self.brk.get("resumed"))
+
+    def _moment(self, ny):
+        """A moment for the lights to flash: a bingo, the winner of the evening, midnight. "" otherwise."""
+        t, p = time.time(), self.party
+        show = p.bingo and p.bingo.get("show")
+        if show and t < show["until"]:
+            return f"bingo{show['until']}"
+        if t < p.winner_until:
+            return f"winner{p.winner_until}"
+        if ny and 0 <= self.now_ms() - ny["at"] < 15000:
+            return f"ny{ny['year']}"
+        return ""
 
     # ---------- updates on a Linux server or in Proxmox ----------
     # server/install.sh installs the updater (root) and a systemd path unit that starts it when the Hub drops a file
@@ -646,7 +667,7 @@ class Hub:
                        "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
             return {"now": self.now_ms(), "name": self.cfg["name"], "spotify": spotify,
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
-                    "party": self.party.admin(), "decor_now": self.decor(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
                     "photos": len(self.album), "update": self.update_state(),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
@@ -705,6 +726,18 @@ class Hub:
                 return 200, {}
         except sp_spotify.SpotifyError as e:
             return 400, {"error": str(e)}
+        # The party lights: Home Assistant is called outside the lock.
+        if action in ("lights", "lights-fetch"):
+            try:
+                with self.lock:
+                    self.lights.configure(b)
+                if action == "lights-fetch":
+                    self.lights.fetch()
+                elif "on" in b:
+                    self.lights.switch(bool(b["on"]))
+                return 200, {"lights": self.lights.admin()}
+            except (sp_lights.LightsError, ValueError) as e:
+                return 400, {"error": str(e) if isinstance(e, sp_lights.LightsError) else "Ongeldige waarde."}
         targets = [str(x) for x in b.get("targets", []) if isinstance(x, str)][:200]
         with self.lock:
             if action == "pin":
