@@ -22,6 +22,7 @@ Netlify builds it with the settings in `../netlify.toml` (base `site`, command `
 | `src/lib/useSmoothScroll.js` | Lenis on GSAP's ticker, kept in sync with ScrollTrigger; smooth `#anchor` links |
 | `src/sections/Top.jsx` | Concept banner, navigation, hero (Aurora, SplitText, BlurText) and the TV that straightens out |
 | `src/sections/Middle.jsx` | "Wat je ziet" (pinned, four hotspots), features (SpotlightCard), the Hub (ScrollReveal) |
+| `src/sections/Room.jsx` | "Zo werkt het": a 3D living room (three.js, loaded when the section comes near) with SpotiParty on the TV, a lamp that follows the cover, a sofa |
 | `src/sections/Bottom.jsx` | Party games (pinned horizontal panels), platforms (TiltedCard), steps (CountUp), prices, FAQ, final call, footer |
 | `src/components/reactbits/` | React Bits components, unchanged from `https://reactbits.dev/r/<Name>-JS-CSS.json` |
 | `public/assets/` | Images (WebP with a JPG fallback): screenshots of the real screen, dashboard and guest page |

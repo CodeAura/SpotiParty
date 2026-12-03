@@ -19,7 +19,8 @@
     "motion": "^12.43.0",
     "ogl": "^1.0.11",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.181.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
