@@ -1,7 +1,12 @@
 {
-  "version": "3.18.9",
-  "title": "Nieuw in SpotiParty 3.18.9",
+  "version": "3.18.10",
+  "title": "Nieuw in SpotiParty 3.18.10",
   "items": [
+    [
+      "lightbulb",
+      "Scrollbalk bij de lampen",
+      "Heb je veel lampen, dan scroll je door de lijst met een duidelijke scrollbalk."
+    ],
     [
       "lightbulb",
       "Alleen losse lampen",
@@ -21,11 +26,6 @@
       "sparkles",
       "De echte kleur van de hoes",
       "Schermen en lampen nemen de belangrijkste kleur van de hoes, niet meer het gemiddelde. Bij een zwarte, witte of grijze hoes worden het scherm en de lampen zacht wit."
-    ],
-    [
-      "download",
-      "Update-venster opgelost",
-      "Het venster verschijnt alleen nog als er echt een nieuwere versie is, en je kunt het altijd sluiten."
     ]
   ]
 }

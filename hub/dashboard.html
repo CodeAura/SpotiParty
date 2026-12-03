@@ -142,7 +142,10 @@
     border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
   .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
   .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 7px 10px; font-size: 14px; }
-  .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px; }
+  .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px;
+    scrollbar-width: thin; scrollbar-color: #ffffff55 transparent; }
+  .pick .list::-webkit-scrollbar { width: 8px; }
+  .pick .list::-webkit-scrollbar-thumb { background: #ffffff55; border-radius: 8px; }
   .pick .list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px; border-radius: 8px; color: #fff;
     font-size: 14px; cursor: pointer; }
   .pick .list label:hover { background: #ffffff0d; }
