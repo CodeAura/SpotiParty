@@ -6,6 +6,13 @@ import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger, reducedMotion } from "./motion.js";
 
 let lenis = null;
+const listeners = new Set();
+
+/** Follow Lenis' smoothed scroll (its velocity and progress), e.g. for the 3D room. Returns a function to stop. */
+export function onSmoothScroll(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 export function scrollToTarget(target) {
   const el = typeof target === "string" ? document.querySelector(target) : target;
@@ -34,7 +41,7 @@ export function useSmoothScroll() {
     let tick = null;
     if (!reducedMotion()) {
       lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95 });
-      lenis.on("scroll", ScrollTrigger.update);
+      lenis.on("scroll", (l) => { ScrollTrigger.update(); listeners.forEach((fn) => fn(l)); });
       tick = (time) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);

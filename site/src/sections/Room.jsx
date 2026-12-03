@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import Pic from "../components/Pic.jsx";
 import { gsap, useGSAP, reducedMotion as reduced } from "../lib/motion.js";
+import { onSmoothScroll } from "../lib/useSmoothScroll.js";
 
 const STEPS = [
   { img: "screen", title: "Het nummer speelt", text: "Groot op je tv, met de songtekst in de maat. De lamp neemt de kleur van de hoes over." },
@@ -232,9 +233,15 @@ function build(THREE, canvas, box, api) {
     },
   };
 
-  // Scrolling in, the camera comes down from the doorway to behind the sofa.
+  // Scrolling in, the camera comes down from the doorway to behind the sofa. Lenis already smooths the scroll, so
+  // the camera follows it one to one (scrub: true) instead of lagging behind a second time.
   const dolly = still ? null : gsap.to(cur, { dolly: 1, ease: "none",
-    scrollTrigger: { trigger: box, start: "top bottom", end: "center 55%", scrub: 1 } });
+    scrollTrigger: { trigger: box, start: "top bottom", end: "center 55%", scrub: true } });
+
+  // Lenis' scroll speed moves the camera too: it lifts and tilts a little while you scroll, and settles when you stop.
+  const swing = { v: 0 };
+  const sv = gsap.quickTo(swing, "v", { duration: 0.8, ease: "power3" });
+  const offScroll = onSmoothScroll((l) => sv(gsap.utils.clamp(-1, 1, l.velocity / 45)));
 
   // The camera sways a little with the mouse, eased by quickTo.
   const mouse = { x: 0, y: 0 };
@@ -277,7 +284,9 @@ function build(THREE, canvas, box, api) {
     if (tall) { far.set(-0.3, 3.9, 6.6); near.set(-0.3 + sway, 2.8, 4.3); }
     else { far.set(-3.6, 3.5, 6.4); near.set(-2.3 + sway, 2.2 - mouse.y * 0.15, 3.4); }
     camera.position.lerpVectors(far, near, gsap.parseEase("power2.out")(cur.dolly));
+    camera.position.y -= swing.v * 0.35;
     camera.lookAt(look);
+    camera.rotateZ(swing.v * 0.035);
     renderer.render(scene, camera);
   };
   gsap.ticker.add(frame);
@@ -285,7 +294,8 @@ function build(THREE, canvas, box, api) {
   return () => {
     gsap.ticker.remove(frame);
     dolly?.scrollTrigger?.kill();
-    gsap.killTweensOf([cur, cur.color, mouse]);
+    offScroll();
+    gsap.killTweensOf([cur, cur.color, mouse, swing]);
     ro.disconnect();
     window.removeEventListener("pointermove", onMove);
     renderer.dispose();
