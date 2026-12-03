@@ -113,7 +113,7 @@ gevallen vanzelf.
 | --- | --- |
 | In de container kijken | `pct enter <ctid>` |
 | Logboek van de Hub | `pct exec <ctid> -- journalctl -u spotiparty-hub -f` |
-| Nu bijwerken | In het dashboard: **Hub → Updates → Bijwerken naar …**, of `pct exec <ctid> -- /usr/local/sbin/spotiparty-update --now` |
+| Nu bijwerken | In het dashboard: het venster **Update beschikbaar → Bijwerken naar …** (zelf kijken: **Hub → Controleren op updates**), of `pct exec <ctid> -- /usr/local/sbin/spotiparty-update --now` |
 | PIN vergeten | `pct exec <ctid> -- cat /var/lib/spotiparty/hub.json` (bij `"pin"`) |
 | Herstarten | `pct reboot <ctid>` |
 | Verwijderen | `pct stop <ctid> && pct destroy <ctid>` |

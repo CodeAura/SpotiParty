@@ -215,6 +215,15 @@
   .jam-alert .ic { flex: none; margin-top: 2px; }
   .jam-alert[hidden] { display: none; }   /* display: flex above would otherwise win over the hidden attribute */
   /* Wat is er nieuw: once after an update, in this browser */
+  /* Updates: only when a newer version is ready, as an overlay like "Wat is er nieuw". */
+  #up { position: fixed; inset: 0; z-index: 22; display: none; place-items: center; padding: 16px; background: #000000b8; }
+  #up.open { display: grid; }
+  #up .card { width: min(440px, 100%); background: #162418; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  #up h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 19px; }
+  #up h3 .ic { color: var(--accent); } #up h3 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; }
+  #up .foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  #up .foot span { color: var(--muted); font-size: 12px; flex: 1 0 100%; }
+  #up #up-later { margin-left: auto; }
   #news { position: fixed; inset: 0; z-index: 21; display: none; place-items: center; padding: 16px; background: #000000b8; }
   #news.open { display: grid; }
   #news .card { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #162418;
@@ -265,13 +274,6 @@
     <div class="kpi"><div class="n" id="k-photos">0</div><div class="l"><i data-icon="images"></i>Foto's in het album</div></div>
   </div>
 
-  <section class="wide" id="up" hidden>
-      <h2><i data-icon="download"></i>Updates <small id="up-ver"></small></h2>
-      <p id="up-text"></p>
-      <div class="row"><button class="go" id="up-now">Nu bijwerken</button></div>
-      <div class="msg" id="up-msg"></div>
-      <p style="font-size:13px">Elke nacht rond 04:30 kijkt de server zelf naar een nieuwe versie (niet als er muziek speelt).</p>
-    </section>
   <section class="wide" id="s-screens">
     <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
     <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
@@ -544,6 +546,8 @@
     <div class="row"><button id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
     <div class="msg" id="h-msg"></div>
     <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
+    <div class="row" id="up-line" hidden><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
+    <div class="msg" id="up-check-msg"></div>
   </section>
   </div>
   </div>
@@ -607,6 +611,18 @@
     <div class="foot">
       <label><input type="checkbox" id="news-show" checked> Laat dit zien na een update</label>
       <button class="go" id="news-ok">Top!</button>
+    </div>
+  </div>
+</div>
+
+<div id="up" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="up-title">
+  <div class="card">
+    <h3 id="up-title"><i data-icon="download"></i>Update beschikbaar <small id="up-ver"></small></h3>
+    <p id="up-text"></p>
+    <div class="msg" id="up-msg"></div>
+    <div class="foot">
+      <span>Elke nacht rond 04:30 kijkt de server zelf (niet als er muziek speelt).</span>
+      <button id="up-later">Later</button><button class="go" id="up-now">Nu bijwerken</button>
     </div>
   </div>
 </div>
@@ -836,26 +852,38 @@ if (motion && window.Lenis) {
 
 /** Updates on a Linux server or in Proxmox: the version, the newest one, and "Nu bijwerken" (the server's updater
  *  does the work; the Hub restarts and this page reloads itself with the new version). */
-let upFrom = "";
+let upFrom = "", upLatest = "";
 function renderUpdate(u) {
-  $("up").hidden = !(u && u.server);
-  if ($("up").hidden) return;
+  const server = !!(u && u.server);
+  $("up-line").hidden = !server;
+  if (!server) { $("up").classList.remove("open"); return; }
+  $("up-cur").textContent = "Versie " + (u.version || "?");
   const newer = u.latest && u.latest !== u.version;
-  $("up-ver").textContent = "versie " + (u.version || "?");
-  $("up-text").textContent = !u.latest ? "Kijken of er een nieuwe versie is..."
-    : newer ? `Versie ${u.latest} staat klaar.` : "Je hebt de nieuwste versie.";
+  upLatest = u.latest || "";
   const st = u.status || {}, recent = Date.now() / 1000 - st.at < 300;
   // "installing" lasts until the new version answers: then it is done (the updater can't say so, the Hub restarts).
   const done = st.state === "installing" && !newer;
   const busy = u.asked || (["checking", "installing"].includes(st.state) && recent && !done);
+  $("up-ver").textContent = newer ? `${u.version} → ${u.latest}` : "versie " + u.version;
+  $("up-text").textContent = newer ? `Versie ${u.latest} staat klaar. De Hub start even opnieuw tijdens het bijwerken (ongeveer een halve minuut).`
+    : `Je hebt nu versie ${u.version}.`;
   $("up-now").disabled = busy;
-  $("up-now").textContent = busy ? "Bezig met bijwerken..." : newer ? `Bijwerken naar ${u.latest}` : "Nu controleren";
+  $("up-now").textContent = busy ? "Bezig met bijwerken..." : `Bijwerken naar ${u.latest || "de nieuwste versie"}`;
+  $("up-later").hidden = busy || !!upFrom;
+  $("up-check").disabled = busy;
   if (upFrom && u.version && u.version !== upFrom) {
     msg("up-msg", `Bijgewerkt naar ${u.version}. De pagina laadt opnieuw...`);
     upFrom = "";
     setTimeout(() => location.reload(), 2500);
-  } else if (done && recent) msg("up-msg", `Bijgewerkt naar ${u.version}.`);
-  else if (st.msg && (busy || Date.now() / 1000 - st.at < 600)) msg("up-msg", st.msg, st.state === "error");
+  } else if (st.msg && (busy || Date.now() / 1000 - st.at < 600)) msg(newer || busy ? "up-msg" : "up-check-msg", st.msg, st.state === "error");
+  // The overlay: only with a newer version (or while it installs), not over the tour, "Wat is er nieuw" or the login,
+  // and not again this visit after "Later".
+  let later = "";
+  try { later = sessionStorage.getItem("hub.up-later") || ""; } catch {}
+  const want = busy || !!upFrom || (newer && later !== u.latest);
+  const other = ["news", "tour", "login"].some(id => $(id) && $(id).classList.contains("open")) || !!document.getElementById("splash");
+  if (!want) $("up").classList.remove("open");
+  else if (!other || $("up").classList.contains("open")) $("up").classList.add("open");
 }
 
 function render() {
@@ -1212,9 +1240,21 @@ $("ph-add").onclick = async () => {
   } catch (err) { msg("ms-msg", err.message, true); }
   btn.disabled = false;
 };
+$("up-later").onclick = () => {
+  try { sessionStorage.setItem("hub.up-later", upLatest); } catch {}
+  $("up").classList.remove("open");
+};
+$("up-check").onclick = async () => {
+  try {
+    const r = await api("update", {});
+    state.update = r.update;
+    renderUpdate(r.update);
+    msg("up-check-msg", "De server kijkt of er een nieuwe versie is. Is die er, dan verschijnt hij vanzelf.");
+  } catch (e) { msg("up-check-msg", e.message, true); }
+};
 $("up-now").onclick = async () => {
   const p = state.spotify && state.spotify.player;
-  if (p && p.playing && !confirm("Er speelt muziek. De Hub start even opnieuw tijdens het bijwerken (ongeveer een halve minuut). Nu bijwerken?")) return;
+  if (p && p.playing && !confirm("Er speelt muziek. De Hub start even opnieuw tijdens het bijwerken. Nu bijwerken?")) return;
   try {
     upFrom = state.update.version;
     const r = await api("update", {});
@@ -1372,8 +1412,6 @@ const Tour = (() => {
     { title: "Welkom bij je SpotiParty Hub", icon: "sparkles",
       text: `<p>Vanaf hier bedien je alle schermen, de muziek en de feestspellen. In een minuut laten we zien waar alles staat.</p>
         <p style="margin-top:8px">Je kunt deze uitleg altijd terugzien met <b>Uitleg</b> rechtsboven.</p>` },
-    { el: "up", title: "Updates", icon: "download",
-      text: `<p>Is er een nieuwe versie, dan zie je dat hier bovenaan. Met <b>Bijwerken</b> installeert de Hub hem zelf; elke nacht kijkt hij ook vanzelf.</p>` },
     { el: "s-screens", title: "Schermen", icon: "monitor",
       text: `<p>Alle schermen die met deze Hub verbonden zijn: je tv, pc, Raspberry Pi of Home Assistant.</p>
         <ul><li><b>Aanwijzen</b> laat het scherm even oplichten, zodat je ziet welke het is.</li>

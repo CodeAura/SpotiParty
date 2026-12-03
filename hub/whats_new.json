@@ -1,7 +1,12 @@
 {
-  "version": "3.16.0",
-  "title": "Nieuw in SpotiParty 3.16.0",
+  "version": "3.17.0",
+  "title": "Nieuw in SpotiParty 3.17.0",
   "items": [
+    [
+      "download",
+      "Update als venster",
+      "Staat er een nieuwe versie klaar, dan verschijnt er een venster met Bijwerken of Later. Zelf kijken kan onder Hub."
+    ],
     [
       "sliders-horizontal",
       "Een logischer dashboard",
@@ -21,11 +26,6 @@
       "music",
       "Golven zonder songtekst",
       "Heeft een nummer geen songtekst, dan bewegen er golven in de kleur van de hoes over het scherm."
-    ],
-    [
-      "party-popper",
-      "Feestdagen het hele jaar",
-      "Nieuwe decoraties voor Koningsdag, carnaval, Halloween en een verjaardag. Vanzelf op de feestdagen, of kies het zelf bij Decoratie."
     ]
   ]
 }

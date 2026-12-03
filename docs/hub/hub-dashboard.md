@@ -38,8 +38,7 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 ## Hoe het dashboard is ingedeeld
 
-Helemaal bovenaan staat **Updates** als er een nieuwe versie is (alleen bij een Hub op een server). Daaronder de
-**Schermen**, en **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna **Muziek bedienen**, **Spotify Jam**
+Bovenaan staan de **Schermen**, en **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna **Muziek bedienen**, **Spotify Jam**
 en **Melding op het scherm** naast elkaar, daaronder **Spellen** (twee kolommen breed) en **Berichten & foto's** met
 **Scherm & songtekst**. Rechts staan **Skip-stemmen**, **Decoratie**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een
 tablet zijn het twee kolommen, op een telefoon één.
@@ -94,7 +93,7 @@ Draaien jij en je huisgenoot of partner allebei muziek? Koppel dan meerdere acco
 De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op een ander account muziek, dan verandert er op de schermen niets tot je in het dashboard op dat account tikt.
 
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
-* **⬇️ Updates** (bovenaan, als er een nieuwe versie is): de versie en **Bijwerken**.
+* **⬇️ Update beschikbaar** (alleen bij een Hub op een server): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
 * **🎉 Spellen**: 🎤 _Raad het nummer_, de afspeellijst voor de spellen, _Stem het volgende nummer_, _Muziekbingo_ en de _Stand van de avond_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
 * **💬 Berichten & foto's**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow.
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.

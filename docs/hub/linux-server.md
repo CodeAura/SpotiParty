@@ -61,7 +61,7 @@ release is, en installeert die dan met hetzelfde script. Je instellingen blijven
 
 * Speelt er op dat moment muziek, dan wacht de update tot de volgende nacht: een feest wordt nooit onderbroken.
 * Alleen echte releases (`v2.9.0` en zo), nooit half-afgemaakt werk.
-* Nu meteen bijwerken: in het dashboard onder **Hub → Updates** zie je je versie en de nieuwste. Druk op **Bijwerken naar …**: de server installeert hem en de Hub start na een halve minuut opnieuw. In de terminal kan het ook: `sudo spotiparty-update` (of `sudo spotiparty-update --now`, ook als er muziek speelt).
+* Nu meteen bijwerken: staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**. Druk op **Bijwerken naar …** (of kijk zelf met **Hub → Controleren op updates**): de server installeert hem en de Hub start na een halve minuut opnieuw. In de terminal kan het ook: `sudo spotiparty-update` (of `sudo spotiparty-update --now`, ook als er muziek speelt).
 * Een server die je installeerde vóór 3.11.5 krijgt de knop na de eerstvolgende update (vannacht, of één keer `sudo spotiparty-update --now`).
 * Wat er gebeurde: `journalctl -u spotiparty-update`. Wanneer de volgende keer is: `systemctl list-timers spotiparty-update`.
 * Liever zelf bijwerken? Start het script met `--no-auto-update`.
@@ -88,7 +88,7 @@ De container gebruikt `network_mode: host`, zodat Android TV de Hub vanzelf vind
 het dashboard het goede adres toont. Dat werkt alleen op Linux. Op Docker Desktop (Mac of Windows) zet je in
 `server/docker-compose.yml` de regel `network_mode` uit en de `ports` aan; de tv vul je dan zelf het adres van de Hub in.
 
-**Bijwerken:** naast de Hub draait een kleine container `spotiparty-updater`. Druk in het dashboard onder **Hub → Updates** op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `spotiparty-data`.
+**Bijwerken:** naast de Hub draait een kleine container `spotiparty-updater`. Staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**: druk op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `spotiparty-data`.
 
 {% hint style="info" %}
 De updater gebruikt de Docker-socket (`/var/run/docker.sock`) om de Hub opnieuw te bouwen. Daarmee kan hij Docker op deze machine besturen. Wil je dat niet, start dan alleen de Hub met `docker compose up -d --build hub` en werk zelf bij met `git pull && docker compose up -d --build hub`.
