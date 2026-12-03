@@ -8,9 +8,10 @@ import { reducedMotion as reduced } from "../lib/motion.js";
 
 const STEPS = [
   { img: "screen", title: "Het nummer speelt", text: "Groot op je tv, met de songtekst in de maat. De lamp neemt de kleur van de hoes over." },
+  { img: "next", title: "Het volgende nummer", text: "Begint er een ander nummer, dan wisselt het scherm naar de nieuwe hoes en schuift Hierna door. De lamp gaat in een paar seconden over naar de nieuwe kleur." },
   { img: "quiz", title: "Raad het nummer", text: "Titel en hoes blijven even geheim. Je gasten raden op hun telefoon, en de lamp kleurt mee." },
   { img: "notice", title: "Een melding", text: "“De pizza's zijn er!” groot op elk scherm, met één tik in het dashboard." },
-  { img: "screen", mode: "pause", title: "Pauze", text: "Pauzeer je de muziek of start je een korte pauze, dan dimmen de lampen mee." },
+  { img: "next", mode: "pause", title: "Pauze", text: "Pauzeer je de muziek of start je een korte pauze, dan dimmen de lampen mee." },
   { img: "winner", mode: "flash", title: "De winnaar van de avond", text: "Quiz, bingo en stemmen tellen op. Bij de winnaar knipperen de lampen." },
 ];
 const STEP_MS = 5500;
