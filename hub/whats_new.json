@@ -1,7 +1,12 @@
 {
-  "version": "3.13.0",
-  "title": "Nieuw in SpotiParty 3.13.0",
+  "version": "3.14.0",
+  "title": "Nieuw in SpotiParty 3.14.0",
   "items": [
+    [
+      "timer",
+      "Aftellen naar middernacht",
+      "Op oudejaarsavond telt elk scherm om 23:59 groot af. Om 00:00: Gelukkig nieuwjaar! met extra vuurwerk. Werkt met de decoratie oud & nieuw."
+    ],
     [
       "music",
       "Golven zonder songtekst",
@@ -21,11 +26,6 @@
       "sparkles",
       "Kerst en oud & nieuw",
       "Sneeuw en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf bij Feest."
-    ],
-    [
-      "camera",
-      "Foto's spiegelen",
-      "Komt een selfie andersom uit? Tik op Spiegelen voordat je hem verstuurt. Dat kan op de gastenpagina en in het dashboard."
     ]
   ]
 }

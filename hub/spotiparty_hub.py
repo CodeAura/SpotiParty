@@ -347,6 +347,19 @@ class Hub:
             return "" if mode == "off" else mode
         return holiday(datetime.date.today())
 
+    def newyear(self):
+        """Around midnight on New Year's Eve (two minutes either side), with the New Year decoration on: the moment by
+        the Hub's own clock and the Hub's time now, so every screen counts down to the same second whatever its own
+        clock says. None the rest of the time."""
+        if self.decor() != "oudnieuw":
+            return None
+        now, year = time.time(), datetime.date.today().year
+        for y in (year + 1, year):
+            at = datetime.datetime(y, 1, 1).timestamp()   # midnight, local time
+            if at - 120 <= now <= at + 120:
+                return {"at": round(at * 1000), "now": round(now * 1000), "year": y}
+        return None
+
     def guest_action(self, action, body):
         b = body if isinstance(body, dict) else {}
         voter = str(b.get("voter", ""))[:40]
@@ -559,6 +572,7 @@ class Hub:
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
                        decor=self.decor(),
+                       newyear=self.newyear(),   # the countdown to midnight on New Year's Eve
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
                        # What the guest page offers, so the screen can say what scanning does.

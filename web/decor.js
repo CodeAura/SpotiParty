@@ -2,12 +2,13 @@
    in the air (snow, fireworks, confetti, bats, balloons) and a hat on the logo. Themes: kerst, oudnieuw, koningsdag,
    carnaval, halloween, verjaardag. The Hub decides which one (dashboard: Feest > Decoratie, or automatically on the
    holidays) and the pages call Decor.set(name); "" removes it again.
-   ?kerst, ?halloween etc. in the address forces one, for a preview. */
+   ?kerst, ?halloween etc. in the address forces one, for a preview; ?aftellen previews the New Year countdown. */
 const Decor = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NAMES = "kerst|oudnieuw|koningsdag|carnaval|halloween|verjaardag";
-  const forced = (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
-  let now = "", raf = 0;
+  const preview = /[?&]aftellen\b/.test(location.search);   // ?aftellen: the New Year countdown, starting in 12 s
+  const forced = preview ? "oudnieuw" : (location.search.match(new RegExp(`[?&](${NAMES})\\b`)) || [])[1] || null;
+  let now = "", raf = 0, rush = 0;   // rush: until when the fireworks go off one after the other (midnight)
 
   document.head.insertAdjacentHTML("beforeend", `<style>
     #decor-lights { position: fixed; inset: 0 0 auto 0; width: 100%; height: 9vmin; z-index: 9000; pointer-events: none; }
@@ -23,7 +24,25 @@ const Decor = (() => {
     .decor-hat.party { width: 34%; left: 58%; top: -34%; }
     .decor-hat.crown { width: 44%; left: 44%; top: -24%; transform: rotate(14deg); }
     .decor-hat.witch { width: 56%; left: 44%; top: -40%; transform: rotate(16deg); }
-    @media (prefers-reduced-motion: reduce) { #decor-lights .b, #decor-lights .f { animation: none; } }
+    #decor-ny { position: fixed; inset: 0; z-index: 8998; display: grid; place-content: center; text-align: center;
+      color: #fff; background: radial-gradient(ellipse at center, rgb(0 0 0 / .35), rgb(0 0 0 / .7));
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: decor-fade .8s both; pointer-events: none;
+      font-variant-numeric: tabular-nums; text-shadow: 0 .4vmin 3vmin #000a; }
+    #decor-ny.out { animation: decor-fade .8s reverse both; }
+    #decor-ny small { font-size: 4.2vmin; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffd166; }
+    #decor-ny b { display: block; font-size: 42vmin; line-height: 1; font-weight: 800; }
+    #decor-ny b.tick { animation: decor-tick .9s cubic-bezier(.2, .9, .25, 1) both; }
+    #decor-ny b.last { color: #ffd166; }
+    #decor-ny.happy b { font-size: 12vmin; line-height: 1.1; background: linear-gradient(90deg, #ffd166, #fff, #cdb4db, #ffd166);
+      background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: decor-pop 1.1s cubic-bezier(.2, 1.4, .3, 1) both, decor-shine 4s linear infinite; text-shadow: none; }
+    #decor-ny.happy span { display: block; font-size: 22vmin; font-weight: 800; line-height: 1; margin-top: 2vmin;
+      animation: decor-pop 1.1s .25s cubic-bezier(.2, 1.4, .3, 1) both; }
+    @keyframes decor-fade { from { opacity: 0; } }
+    @keyframes decor-tick { from { opacity: .3; transform: scale(1.35); } }
+    @keyframes decor-pop { from { opacity: 0; transform: scale(.4) rotate(-4deg); } }
+    @keyframes decor-shine { to { background-position: 300% 0; } }
+    @media (prefers-reduced-motion: reduce) { #decor-lights .b, #decor-lights .f, #decor-ny * { animation: none !important; } }
   </style>`);
 
   const partyHat = (cone, bands, ball) => `<svg class="decor-hat party" viewBox="0 0 60 90"><path d="M30 6 L54 82 H6 Z" fill="${cone}"/>`
@@ -115,9 +134,10 @@ const Decor = (() => {
     addEventListener("resize", size);
     const burst = () => {
       const x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35);
-      const hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = 50 + Math.floor(Math.random() * 30);
+      const big = performance.now() < rush ? 1.7 : 1;   // midnight: bigger, fuller bursts
+      const hue = [45, 330, 200, 280, 0][Math.floor(Math.random() * 5)], n = Math.round((50 + Math.random() * 30) * big);
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.28, v = (2 + Math.random() * 3) * U;
+        const a = (i / n) * 6.28, v = (2 + Math.random() * 3) * U * big;
         sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
       }
     };
@@ -188,7 +208,11 @@ const Decor = (() => {
         }
         items = items.filter((b) => b.x > -80 * U && b.x < W + 80 * U);
       } else {
-        if (!calm && t > next) { burst(); next = t + 900 + Math.random() * 1600; }
+        if (!calm && t > next) {
+          burst();
+          if (t < rush && Math.random() < .5) burst();   // midnight: two at once now and then
+          next = t + (t < rush ? 150 + Math.random() * 350 : 900 + Math.random() * 1600);
+        }
         g.globalCompositeOperation = "lighter";
         for (const s of sparks) {
           s.x += s.vx; s.y += s.vy; s.vy += .03; s.vx *= .985; s.vy *= .985; s.life -= .009;
@@ -241,6 +265,47 @@ const Decor = (() => {
     unsky = sky(th);
   }
 
+  // The countdown to midnight on New Year's Eve: the last minute in big numbers on the screens, then "Gelukkig
+  // nieuwjaar!" with the year and a minute of fireworks. The Hub sends the moment by its own clock (and its time now),
+  // so every screen shows the same second whatever its own clock says.
+  let ny = null, nyTimer = 0, nyEl = null, nyShown = "";
+  function newyear(info) {
+    if (preview && info !== true) return;   // the preview ignores the Hub
+    if (info === true) info = { at: Date.now() + 12000, now: Date.now(), year: new Date().getFullYear() + 1 };
+    if (!info) { ny = null; nyTick(); return; }
+    ny = { at: info.at, off: info.now - Date.now(), year: info.year };
+    if (!nyTimer) nyTimer = setInterval(nyTick, 200);
+    nyTick();
+  }
+  function nyTick() {
+    const left = ny ? ny.at - (Date.now() + ny.off) : -Infinity;
+    if (left > 60000 || left < -60000) {   // not yet, or over
+      if (nyEl && !nyEl.classList.contains("out")) {
+        const el = nyEl; el.classList.add("out"); setTimeout(() => el.remove(), 800);
+        nyEl = null; nyShown = "";
+      }
+      if (left < -60000) { clearInterval(nyTimer); nyTimer = 0; ny = null; }
+      return;
+    }
+    if (!nyEl) {
+      nyEl = document.createElement("div");
+      nyEl.id = "decor-ny";
+      document.body.append(nyEl);
+    }
+    const secs = Math.ceil(left / 1000), show = left > 0 ? String(secs) : "happy";
+    if (show === nyShown) return;
+    nyShown = show;
+    if (left > 0) {
+      nyEl.className = "";
+      nyEl.innerHTML = `<small>Nog even tot ${ny.year}</small><b class="tick${secs <= 10 ? " last" : ""}">${secs}</b>`;
+    } else {
+      nyEl.className = "happy";
+      nyEl.innerHTML = `<b>Gelukkig nieuwjaar!</b><span>${ny.year}</span>`;
+      rush = performance.now() + 25000;   // fireworks, one after the other
+    }
+  }
+
   if (forced) set(forced);
-  return { set };
+  if (preview) newyear(true);
+  return { set, newyear };
 })();

@@ -41,6 +41,12 @@ Bij **Decoratie op de schermen en de gastenpagina** kies je:
 
 Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Staat een apparaat op "minder beweging", dan staat alles stil.
 
+### Aftellen naar middernacht
+
+Staat de decoratie op **oud & nieuw** (vanzelf met **Automatisch**, of zelf gekozen), dan telt om **23:59** op 31 december elk scherm groot af naar het nieuwe jaar. Om **00:00** staat er **Gelukkig nieuwjaar!** met het jaartal, met een minuut lang extra vuurwerk. Alle schermen tellen gelijk af: ze volgen de klok van de Hub, niet hun eigen klok. Kies je **Geen** decoratie, dan is er ook geen aftellen.
+
+Wil je het vooraf zien? Open een scherm met `?aftellen` achter het adres (bijvoorbeeld `http://<hub>:8770/scherm/?aftellen`): dan telt het meteen 12 seconden af.
+
 ## 👎 Stemmen om over te slaan
 
 Zet **Gasten mogen stemmen om over te slaan** aan en kies hoeveel stemmen er nodig zijn (standaard 3). Gasten scannen de QR-code op het scherm en tikken op **Skip**. Zijn er genoeg stemmen, dan slaat de Hub het nummer over. Op het scherm zie je hoeveel stemmen er al zijn. Bij elk nieuw nummer begint de telling opnieuw. Vink je **Stemmen nodig automatisch** aan, dan is het meer dan de helft van de gasten die de gastenpagina open hebben: bij 5 gasten 3 stemmen, bij 10 gasten 6.
