@@ -6,7 +6,8 @@ import ScrollReveal from "../components/reactbits/ScrollReveal/ScrollReveal.jsx"
 import ShinyText from "../components/reactbits/ShinyText/ShinyText.jsx";
 import Pic from "../components/Pic.jsx";
 import { MicVocal, QrCode, Sunset, ListMusic, PartyPopper, Lock, Music, MessageSquareText, Coffee, Wifi, Users, Server,
-  UserRoundCog, Compass, KeyRound, Images, Pause, Lightbulb, AudioWaveform, CalendarHeart } from "lucide-react";
+  Compass, Images, Lightbulb, AudioWaveform, CalendarHeart,
+  SlidersHorizontal, Gamepad2, ThumbsDown, Gauge, RefreshCw } from "lucide-react";
 
 const SPOTS = [
   { box: [3.9, 5.4, 25.9, 58.3], title: "Wat er speelt",
@@ -133,21 +134,31 @@ export function Features() {
   );
 }
 
+// The Hub's dashboard, in the groups the dashboard itself has.
 const HUB = [
-  [Music, "Muziek bedienen", "Vorige, pauze, volgende en het volume, op welk apparaat je Spotify ook speelt."],
-  [MessageSquareText, "Meldingen", "“De pizza's zijn er!” groot op de schermen die je kiest."],
-  [Lightbulb, "Lampen via Home Assistant", "Kies welke lampen meedoen en hoe fel. Met Uit staan ze weer precies zoals voor het feest."],
-  [CalendarHeart, "Decoratie", "Vanzelf op de feestdagen, of zelf gekozen. Met Voorbeeld zie je in het dashboard hoe het eruitziet."],
-  [Coffee, "Korte pauze", "Een aftelklok op alle schermen. De muziek pauzeert en gaat daarna vanzelf verder."],
-  [Wifi, "Gasten-wifi", "Een QR-code naast de Jam-code: één scan en je gasten zitten op je gastennetwerk."],
-  [Users, "Eén Jam-link", "Eén keer plakken, en elk scherm in huis toont dezelfde QR-code. Werkt de link niet meer, dan haalt de Hub hem weg."],
-  [UserRoundCog, "Meerdere Spotify-accounts", "Koppel tot vijf accounts, van jou en je huisgenoten, en kies met één tik wie de muziek levert."],
-  [MessageSquareText, "Berichten van gasten", "Gasten sturen een berichtje vanaf hun telefoon. Jij keurt het goed, of je zet het meteen op het scherm: elk bericht 10 seconden. Gasten zien hoeveelste ze in de wachtrij staan."],
-  [Images, "Fotoalbum als slideshow", "Foto's van gasten komen in het fotoalbum, en dat zet je als slideshow op de schermen: altijd, of als de muziek stilstaat. Met een QR-code om alle foto's te downloaden. Gasten zien zelf alleen hun eigen foto's."],
-  [Pause, "Pauze en songteksten", "Pauzeer je de muziek, dan tonen de schermen een groot pauzeteken. Songteksten zet je met één vinkje uit."],
-  [Compass, "Uitleg bij de eerste keer", "Een korte rondleiding laat zien waar alles staat, en Aan de slag vertelt wat er nog moet gebeuren. Overslaan kan altijd."],
-  [KeyRound, "Je eigen PIN", "De eerste keer kies je zelf de PIN van je Hub, en vul je hem nog een keer in. Alleen wie hem kent, bedient de schermen."],
-  [Server, "Ook op een server", <>De Hub draait ook op een Linux-server (systemd of Docker) en op Proxmox, met één commando. Elke browser of tv opent het scherm op <code>/scherm/</code>.</>],
+  ["Muziek en schermen", [
+    [Music, "Muziek bedienen", "Vorige, pauze, volgende en het volume, op welk apparaat je Spotify ook speelt. Koppel tot vijf accounts en kies met één tik wie de muziek levert."],
+    [Users, "Eén Jam-link", "Eén keer plakken, en elk scherm in huis toont dezelfde QR-code. Werkt de link niet meer, dan haalt de Hub hem weg."],
+    [MessageSquareText, "Meldingen", "“De pizza's zijn er!” groot op de schermen die je kiest, zo lang als jij wilt."],
+    [SlidersHorizontal, "Scherm & songtekst", "Hoeveel nummers Hierna toont, songteksten aan of uit, en later tonen als ze voorlopen op je speakers."],
+  ]],
+  ["Het feest", [
+    [Gamepad2, "Spellen", "Raad het nummer, Stem het volgende nummer en Muziekbingo, met een tussenstand en de winnaar van de avond."],
+    [Images, "Berichten & foto's", "Gasten sturen een berichtje met foto. Jij keurt het goed, en het fotoalbum zet je als slideshow op de schermen."],
+    [ThumbsDown, "Skip-stemmen", "Gasten stemmen een nummer weg: bij een vast aantal stemmen, of als meer dan de helft van je gasten het wil."],
+    [Coffee, "Korte pauze", "Een aftelklok op alle schermen voor de speech of het eten. De muziek pauzeert en gaat daarna vanzelf verder."],
+  ]],
+  ["Sfeer in huis", [
+    [CalendarHeart, "Decoratie", "Versiering voor kerst, oud & nieuw met aftellen, Koningsdag, carnaval, Halloween en verjaardagen. Vanzelf, of zelf gekozen."],
+    [Lightbulb, "Lampen via Home Assistant", "Je lampen in de kleur van de hoes. Ze dimmen bij een pauze, knipperen bij de winnaar en staan na Uit weer zoals ervoor."],
+    [Wifi, "Gasten-wifi", "Een QR-code op de schermen: één scan en je gasten zitten op je gastennetwerk."],
+  ]],
+  ["Beheer", [
+    [Gauge, "De avond in één oogopslag", "Bovenaan: wat er speelt, hoeveel schermen en gasten er zijn, en berichten en foto's die wachten."],
+    [Compass, "Uitleg en eigen PIN", "Een rondleiding langs alles, Aan de slag tot alles klaarstaat, en een PIN die alleen jij kent."],
+    [RefreshCw, "Updates", "Op een server meldt de Hub zelf dat er een nieuwe versie is: één klik op Bijwerken, en wat er nieuw is zie je meteen."],
+    [Server, "Ook op een server", <>Een Linux-server (systemd of Docker) of Proxmox, met één commando. Elke browser of tv opent het scherm op <code>/scherm/</code>.</>],
+  ]],
 ];
 
 export function Hub() {
@@ -160,12 +171,13 @@ export function Hub() {
       const pic = view.querySelector("picture");
       gsap.fromTo(pic, { y: 0 }, {
         y: () => Math.min(0, view.clientHeight - pic.offsetHeight), ease: "none",
-        scrollTrigger: { trigger: ".browser", start: "top 80%", end: "bottom 20%", scrub: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: ".hub-list", start: "top 60%", end: "bottom 80%", scrub: 1, invalidateOnRefresh: true },
       });
       gsap.from(".browser", { y: 80, rotate: -2, opacity: 0, duration: 1.2, ease: "power3.out",
         scrollTrigger: { trigger: ".hub-grid", start: "top 80%" } });
-      gsap.from(".hub-item", { x: 60, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1,
-        scrollTrigger: { trigger: ".hub-list", start: "top 80%" } });
+      gsap.set(".hub-group > *", { opacity: 0, x: 40 });
+      ScrollTrigger.batch(".hub-group > *", { start: "top 88%",
+        onEnter: (els) => gsap.to(els, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out", stagger: 0.08, overwrite: true }) });
       gsap.from(".notice-shot .frame", { scale: 0.88, opacity: 0, y: 60, duration: 1.1, ease: "power3.out",
         scrollTrigger: { trigger: ".notice-shot", start: "top 85%" } });
     });
@@ -176,21 +188,26 @@ export function Hub() {
       <div className="wrap">
         <div className="center"><span className="eyebrow"><ShinyText text="De SpotiParty Hub" color="#a9bfab" shineColor="#ffffff" speed={3} /></span></div>
         <ScrollReveal baseOpacity={0.12} enableBlur blurStrength={6} baseRotation={2}>
-          Eén dashboard op je telefoon voor alle schermen in huis: de muziek, de Jam, meldingen, een pauze en de gasten-wifi. Bovenaan zie je de avond in cijfers: schermen, gasten, berichten en foto's.
+          Eén dashboard op je telefoon voor het hele feest: de muziek en al je schermen, de spellen, berichten van je gasten, en de sfeer in huis tot je lampen aan toe.
         </ScrollReveal>
         <div className="hub-grid">
           <div className="browser">
             <div className="browser-bar"><i /><i /><i /><span>192.168.1.20:8770</span></div>
             <div className="browser-view">
               <Pic name="dashboard" width="1600" height="2800"
-                alt="Het SpotiParty Hub-dashboard met de schermen, Muziek bedienen, de Spotify Jam en het Feest-blok" />
+                alt="Het SpotiParty Hub-dashboard met wat er speelt, de schermen, Muziek bedienen en de Spotify Jam" />
             </div>
           </div>
           <div className="hub-list">
-            {HUB.map(([Icon, title, text]) => (
-              <div key={title} className="hub-item">
-                <span className="icon" aria-hidden="true"><Icon size={24} strokeWidth={1.75} /></span>
-                <div><b>{title}</b><span>{text}</span></div>
+            {HUB.map(([group, items]) => (
+              <div key={group} className="hub-group">
+                <h3>{group}</h3>
+                {items.map(([Icon, title, text]) => (
+                  <div key={title} className="hub-item">
+                    <span className="icon" aria-hidden="true"><Icon size={22} strokeWidth={1.75} /></span>
+                    <div><b>{title}</b><span>{text}</span></div>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
