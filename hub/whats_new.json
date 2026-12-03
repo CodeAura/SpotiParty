@@ -1,11 +1,11 @@
 {
-  "version": "3.18.2",
-  "title": "Nieuw in SpotiParty 3.18.2",
+  "version": "3.18.3",
+  "title": "Nieuw in SpotiParty 3.18.3",
   "items": [
     [
       "lightbulb",
       "Lampen kiezen",
-      "Kies je lampen uit een dropdown met vinkjes. Dicht zie je welke meedoen, en heb je er veel, dan zoek je op naam."
+      "Kies je lampen uit een dropdown met vinkjes. Alleen lampen met kleur (RGB of RGBW) staan erin; heb je er veel, dan zoek je op naam."
     ],
     [
       "lightbulb",

@@ -19,6 +19,7 @@ import urllib.request
 SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" puts them back
 DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
+COLOR_MODES = {"hs", "xy", "rgb", "rgbw", "rgbww"}   # lights that can take the cover's colour (not only white)
 BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
 ALERT_S = 8                 # an important notice blinks this long
 
@@ -81,12 +82,17 @@ class Lights:
             raise LightsError("Home Assistant is niet bereikbaar op dat adres.")
 
     def fetch(self):
-        """Every light in Home Assistant: [{id, name}], by name."""
+        """Every colour light (RGB/RGBW) in Home Assistant: [{id, name}], by name. White-only lights can't follow
+        the cover, so they aren't offered, and lights picked before that aren't colour lights drop out."""
         states = self._call("GET", "/api/states")
-        found = sorted(({"id": s["entity_id"], "name": (s.get("attributes") or {}).get("friendly_name") or s["entity_id"]}
-                        for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("light.")),
+        found = sorted(({"id": s["entity_id"], "name": s["attributes"].get("friendly_name") or s["entity_id"]}
+                        for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("light.")
+                        and isinstance(s.get("attributes"), dict)
+                        and COLOR_MODES & set(s["attributes"].get("supported_color_modes") or [])),
                        key=lambda x: x["name"].lower())
         self.c["found"] = found[:200]
+        ok = {f["id"] for f in self.c["found"]}
+        self.c["ids"] = [i for i in self.c["ids"] if i in ok]
         self.save()
         return found
 

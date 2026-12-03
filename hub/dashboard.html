@@ -1023,8 +1023,9 @@ $("l-fetch").onclick = async () => {
     msg("l-msg", "Even zoeken…");
     const r = await api("lights-fetch", lightsBody());
     $("l-token").value = "";
+    lightsPicked = r.lights.ids;   // lights without colour dropped out
     renderLights(r.lights);
-    msg("l-msg", r.lights.found.length ? `${r.lights.found.length} lampen gevonden. Vink aan welke meedoen.` : "Geen lampen gevonden in Home Assistant.", !r.lights.found.length);
+    msg("l-msg", r.lights.found.length ? `${r.lights.found.length} lampen met kleur gevonden. Vink aan welke meedoen.` : "Geen lampen met kleur (RGB) gevonden in Home Assistant.", !r.lights.found.length);
   } catch (e) { msg("l-msg", e.message, true); }
 };
 $("l-on").onclick = async () => {
