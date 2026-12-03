@@ -1,7 +1,12 @@
 {
-  "version": "3.14.0",
-  "title": "Nieuw in SpotiParty 3.14.0",
+  "version": "3.15.0",
+  "title": "Nieuw in SpotiParty 3.15.0",
   "items": [
+    [
+      "sparkles",
+      "Decoratie apart",
+      "De decoratie heeft een eigen onderdeel in het dashboard. Met Voorbeeld zie je hier hoe hij eruitziet, zonder dat de schermen veranderen."
+    ],
     [
       "timer",
       "Aftellen naar middernacht",
@@ -15,17 +20,12 @@
     [
       "party-popper",
       "Feestdagen het hele jaar",
-      "Nieuwe decoraties voor Koningsdag, carnaval, Halloween en een verjaardag. Vanzelf op de feestdagen, of kies het zelf bij Feest."
+      "Nieuwe decoraties voor Koningsdag, carnaval, Halloween en een verjaardag. Vanzelf op de feestdagen, of kies het zelf bij Decoratie."
     ],
     [
       "grid-3x3",
       "Bingo onder Hierna",
       "Op het scherm staat de muziekbingo nu als balkje onder Hierna: hoeveel nummers er gespeeld zijn en hoeveel gasten meedoen."
-    ],
-    [
-      "sparkles",
-      "Kerst en oud & nieuw",
-      "Sneeuw en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf bij Feest."
     ]
   ]
 }

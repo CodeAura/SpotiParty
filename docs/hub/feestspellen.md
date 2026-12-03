@@ -23,7 +23,7 @@ Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauze
 
 ## Decoratie: kerst, oud & nieuw en meer
 
-Bij **Decoratie op de schermen en de gastenpagina** kies je:
+In het dashboard, onder **Decoratie** (een eigen onderdeel, ook in de kop), kies je:
 
 - **Automatisch** (standaard): de decoratie van de feestdag, de rest van het jaar niets. De Hub kijkt naar de datum van de computer waar hij op draait:
   - **carnaval**: van zaterdag tot en met dinsdag voor Aswoensdag;
@@ -39,7 +39,7 @@ Bij **Decoratie op de schermen en de gastenpagina** kies je:
 - **Verjaardag**: gekleurde vlaggetjes, ballonnen en een feesthoedje op het logo. Deze kies je altijd zelf.
 - **Geen**: nooit decoratie.
 
-Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Staat een apparaat op "minder beweging", dan staat alles stil.
+Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Met **Voorbeeld** speelt het dashboard de intro van de schermen af met de gekozen decoratie, zodat je ziet hoe het eruitziet zonder dat de schermen veranderen. Staat een apparaat op "minder beweging", dan staat alles stil.
 
 ### Aftellen naar middernacht
 

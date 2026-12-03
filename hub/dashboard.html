@@ -24,9 +24,9 @@
   .side { display: contents; }   /* on a PC: one column of its own (see below) */
   @media (min-width: 760px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas: "music jam" "notice break" "party party" "wifi hub"; }
+      grid-template-areas: "music jam" "notice break" "party party" "decor wifi" "hub hub"; }
     #s-music { grid-area: music; } #s-jam { grid-area: jam; } #s-notice { grid-area: notice; }
-    #s-party { grid-area: party; } #s-break { grid-area: break; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; }
+    #s-party { grid-area: party; } #s-break { grid-area: break; } #s-decor { grid-area: decor; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; }
     /* Feest is two columns wide; its parts flow over two columns inside it. */
     .party-body { columns: 2; column-gap: 32px; }
     .party-body > div { break-inside: avoid; }
@@ -225,6 +225,22 @@
   #news .foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
   #news .foot label { margin: 0 auto 0 0; display: flex; gap: 8px; align-items: center; color: var(--muted); }
   #news .foot input { width: auto; }
+  /* The intro, like on the screens and the guest page: once per visit, and again with Decoratie > Voorbeeld. */
+  #splash { position: fixed; inset: 0; z-index: 8990; display: grid; place-items: center; text-align: center;
+    background: radial-gradient(60% 60% at 50% 42%, #2a4130 0%, #111d13 55%, var(--bg) 100%);
+    transition: opacity .7s ease, visibility 0s .7s; cursor: pointer; }
+  #splash.gone { opacity: 0; visibility: hidden; }
+  #splash.g * { animation: none !important; }   /* GSAP plays the intro */
+  #splash.g .name { overflow: hidden; padding: 0 .05em .08em; }
+  #splash .in { display: grid; justify-items: center; gap: 14px; }
+  #splash .mark { width: 34vmin; max-width: 180px; height: auto; filter: drop-shadow(0 20px 40px rgb(161 204 165 / .3));
+    animation: splash-pop 1s cubic-bezier(.2, 1.3, .4, 1) both; }
+  #splash .name { font-size: clamp(34px, 11vmin, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: #fff;
+    animation: splash-rise .9s .25s cubic-bezier(.2, .9, .25, 1) both; }
+  #splash .by { font-size: 15px; color: #fffa; letter-spacing: .04em; animation: splash-rise .9s .45s cubic-bezier(.2, .9, .25, 1) both; }
+  @keyframes splash-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
+  @keyframes splash-rise { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
   #jam-qr { width: 140px; height: 140px; background: #fff; border-radius: 10px; padding: 6px; display: block; }
 </style>
 </head>
@@ -233,7 +249,7 @@
   <h1><i data-icon="sliders-horizontal"></i>SpotiParty Hub <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <nav aria-label="Naar een onderdeel">
     <a href="#s-screens">Schermen</a><a href="#s-music">Muziek</a><a href="#s-jam">Jam</a><a href="#s-notice">Melding</a>
-    <a href="#s-party">Feest</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
+    <a href="#s-party">Feest</a><a href="#s-decor">Decoratie</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
   </nav>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
@@ -324,13 +340,6 @@
         <select id="p-upnext">
           <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
           <option value="3">3</option>
-        </select>
-        <label for="p-decor">Decoratie op de schermen en de gastenpagina</label>
-        <select id="p-decor">
-          <option value="auto">Automatisch (op de feestdagen)</option><option value="kerst">Kerst</option>
-          <option value="oudnieuw">Oud &amp; nieuw</option><option value="koningsdag">Koningsdag</option>
-          <option value="carnaval">Carnaval</option><option value="halloween">Halloween</option>
-          <option value="verjaardag">Verjaardag</option><option value="off">Geen</option>
         </select>
         <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
         <label for="p-lyric">Songtekst later tonen</label>
@@ -449,6 +458,22 @@
     <div class="msg" id="n-msg"></div>
   </section>
   <div class="side">
+  <section id="s-decor">
+    <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
+    <p>Feestversiering op de schermen en de gastenpagina: een slinger bovenaan, iets in de lucht en een hoedje op het logo.</p>
+    <label for="p-decor">Welke decoratie?</label>
+    <select id="p-decor">
+      <option value="auto">Automatisch (op de feestdagen)</option><option value="kerst">Kerst</option>
+      <option value="oudnieuw">Oud &amp; nieuw</option><option value="koningsdag">Koningsdag</option>
+      <option value="carnaval">Carnaval</option><option value="halloween">Halloween</option>
+      <option value="verjaardag">Verjaardag</option><option value="off">Geen</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Automatisch: carnaval (zaterdag tot en met dinsdag voor Aswoensdag),
+      Koningsdag (en de avond ervoor), Halloween (24 tot en met 31 oktober), kerst (20 tot en met 27 december) en oud &amp; nieuw
+      (28 december tot en met 2 januari, met om 23:59 het aftellen naar middernacht).</p>
+    <div class="row"><button class="go" id="d-save">Opslaan</button><button id="d-preview">Voorbeeld</button></div>
+    <div class="msg" id="d-msg"></div>
+  </section>
   <section id="s-break">
     <h2><i data-icon="coffee"></i>Korte pauze</h2>
     <div id="break-live"></div>
@@ -578,6 +603,52 @@
 <script src="qr.js"></script>
 <script src="/gsap.js"></script>
 <script src="/lenis.js"></script>
+<script src="decor.js"></script>
+<script>
+/** The intro of the screens and the guest page, here too: logo, name and maker. Once per visit (a reload skips it),
+ *  and with Decoratie > Voorbeeld, then with that decoration (slinger, lucht, hoedje) for as long as it stands. */
+const Splash = (() => {
+  const LOGO = `<svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#splash-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg>`;
+  let el = null;
+  function end() {
+    if (!el) return;
+    const gone = el; el = null;
+    gone.classList.add("gone");
+    if (typeof Decor !== "undefined") Decor.set("");
+    setTimeout(() => gone.remove(), 800);
+  }
+  function play(theme) {
+    if (el) { el.remove(); el = null; }
+    el = document.createElement("div");
+    el.id = "splash";
+    el.setAttribute("aria-label", "SpotiParty, door Mike den Hertog");
+    el.innerHTML = `<div class="in">${LOGO}<div class="name">SpotiParty</div><div class="by">door Mike den Hertog</div></div>`;
+    document.body.append(el);
+    el.onclick = end;
+    if (typeof Decor !== "undefined") { Decor.set(""); if (theme) Decor.set(theme); }
+    const hold = theme ? 3.2 : 1.9, me = el;
+    if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.classList.add("g");
+      const logo = el.querySelector(".mark"), name = el.querySelector(".name"), c = { transformOrigin: "50% 50%" };
+      name.replaceChildren(...[...name.textContent].map(ch => {
+        const sp = document.createElement("span"); sp.textContent = ch; sp.style.display = "inline-block"; return sp;
+      }));
+      gsap.timeline({ onComplete: () => { if (el === me) end(); } })
+        .from(logo, { scale: 0, rotation: -30, duration: 1, ease: "back.out(1.6)" })
+        .from(logo.querySelector("path"), { ...c, scale: .3, opacity: 0, duration: .6, ease: "back.out(2.2)" }, .35)
+        .from(logo.querySelector("circle"), { ...c, scale: 0, duration: .9, ease: "elastic.out(1, .35)" }, .7)
+        .from(name.children, { yPercent: 115, rotation: 6, duration: .75, ease: "power4.out", stagger: .04 }, .4)
+        .from(el.querySelector(".by"), { y: 14, opacity: 0, duration: .6, ease: "power3.out" }, .95)
+        .to(logo, { scale: 1.06, duration: .3, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.45)
+        .to(el.firstElementChild, { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, hold);
+    } else setTimeout(() => { if (el === me) end(); }, hold * 1000 + 300);
+  }
+  let seen = false;
+  try { seen = sessionStorage.getItem("hub.intro") === "1"; sessionStorage.setItem("hub.intro", "1"); } catch {}
+  if (!seen) play("");
+  return { play };
+})();
+</script>
 <script>
 Icon.fill(document.body);
 "use strict";
@@ -967,6 +1038,7 @@ function renderParty() {
   $("p-live").textContent = [pa.vote_on ? `skip ${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed}` : "", pa.quiz_on ? "quiz" : "",
     pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : "", pa.msgs && pa.msgs.length ? `${pa.msgs.length} berichten` : ""]
     .filter(Boolean).join(" · ");
+  $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
   $("q-toggle").textContent = pa.quiz_on ? "Quiz stoppen" : "Quiz starten";
   $("q-toggle").className = pa.quiz_on ? "bad" : "go";
 
@@ -1147,9 +1219,24 @@ $("sc-show").onclick = async () => {
   try { await api("winner", {}); msg("sc-msg", "De winnaar staat 30 seconden op alle schermen."); refresh(); }
   catch (e) { msg("sc-msg", e.message, true); }
 };
+const DECOR_NAMES = { kerst: "kerst", oudnieuw: "oud & nieuw", koningsdag: "Koningsdag", carnaval: "carnaval",
+  halloween: "Halloween", verjaardag: "verjaardag" };
+$("d-save").onclick = async () => {
+  try {
+    await api("party", { decor: $("p-decor").value });
+    msg("d-msg", "Opgeslagen. De schermen en de gastenpagina's volgen binnen een paar seconden.");
+    refresh();
+  } catch (e) { msg("d-msg", e.message, true); }
+};
+// Voorbeeld: the intro of the screens, here, with the chosen decoration (Automatisch: what is on now).
+$("d-preview").onclick = () => {
+  const v = $("p-decor").value, theme = v === "auto" ? state.decor_now : v === "off" ? "" : v;
+  if (!theme) { msg("d-msg", v === "off" ? "Kies eerst een decoratie." : "Vandaag is er geen feestdag. Kies een decoratie om die te bekijken.", true); return; }
+  Splash.play(theme);
+};
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, decor: $("p-decor").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
+    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
     msg("p-msg", $("p-vote").checked ? "Opgeslagen. De QR-code op de schermen leidt nu naar de gastenpagina." : "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }
@@ -1283,6 +1370,9 @@ const Tour = (() => {
       text: `<p>De spellen voor je gasten. Ze doen mee op hun telefoon via de QR-code op het scherm.</p>
         <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Stem het volgende nummer</b> en <b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
         <li><b>Berichten</b>: jij keurt ze goed voor ze op het scherm komen.</li><li><b>Stand van de avond</b>: zet aan het eind de winnaar groot in beeld.</li></ul>` },
+    { el: "s-decor", title: "Decoratie", icon: "sparkles",
+      text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
+        <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
     { el: "s-wifi", title: "Gasten-wifi", icon: "wifi",

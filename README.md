@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.14.0](../../releases/tag/v3.14.0)** (nieuwste) | **Aftellen naar middernacht:** op oudejaarsavond telt elk scherm om 23:59 groot af naar het nieuwe jaar, gelijk op alle schermen. Om 00:00 staat er "Gelukkig nieuwjaar!" met het jaartal en extra vuurwerk. |
+| **[3.15.0](../../releases/tag/v3.15.0)** (nieuwste) | **Decoratie als eigen onderdeel:** in het Hub-dashboard staat de decoratie nu apart, met **Voorbeeld** om hem in het dashboard te bekijken. Het dashboard opent met dezelfde intro als de schermen, en de rondleiding legt de decoratie uit. |
+| [3.14.0](../../releases/tag/v3.14.0) | **Aftellen naar middernacht:** op oudejaarsavond telt elk scherm om 23:59 groot af naar het nieuwe jaar, gelijk op alle schermen. Om 00:00 staat er "Gelukkig nieuwjaar!" met het jaartal en extra vuurwerk. |
 | [3.13.0](../../releases/tag/v3.13.0) | **Golven en feestdagen:** zonder songtekst bewegen er golven in de kleur van de hoes. Nieuwe decoraties voor **Koningsdag**, **carnaval**, **Halloween** en een **verjaardag**, vanzelf op de feestdagen of zelf te kiezen. Het lampjessnoer loopt nu over de hele breedte. |
 | [3.12.1](../../releases/tag/v3.12.1) | **Bingo onder Hierna:** op het scherm staat de muziekbingo nu als balkje onder Hierna, met hoeveel nummers er gespeeld zijn en hoeveel gasten meedoen. |
 | [3.12.0](../../releases/tag/v3.12.0) | **Kerst en oud & nieuw:** sneeuw, lampjes en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf in het dashboard. |
@@ -290,11 +291,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.14.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.15.0)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.14.0.exe`](../../releases/download/v3.14.0/SpotiParty-Setup-3.14.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.15.0.exe`](../../releases/download/v3.15.0/SpotiParty-Setup-3.15.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

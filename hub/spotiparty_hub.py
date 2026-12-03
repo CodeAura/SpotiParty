@@ -646,7 +646,7 @@ class Hub:
                        "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
             return {"now": self.now_ms(), "name": self.cfg["name"], "spotify": spotify,
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
-                    "party": self.party.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
+                    "party": self.party.admin(), "decor_now": self.decor(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
                     "photos": len(self.album), "update": self.update_state(),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
