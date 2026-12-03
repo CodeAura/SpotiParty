@@ -16,6 +16,7 @@ and needs the dashboard PIN, which is printed at start and shown in the desktop 
 """
 import argparse
 import base64
+import datetime
 import functools
 import http.server
 import json
@@ -306,7 +307,21 @@ class Hub:
             # While the host shows the album on the screens (photos on), every guest may see and download all of it.
             show = self.cfg.get("album_show", "off") != "off" and self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
+            out["decor"] = self.decor()
             return out
+
+    def decor(self):
+        """The decoration the screens and the guest page show: what the host chose, or "auto": Christmas from
+        20 to 27 December, New Year from 28 December to 2 January (the Hub's own date)."""
+        mode = self.cfg.get("decor", "auto")
+        if mode != "auto":
+            return "" if mode == "off" else mode
+        d = datetime.date.today()
+        if d.month == 12 and 20 <= d.day <= 27:
+            return "kerst"
+        if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
+            return "oudnieuw"
+        return ""
 
     def guest_action(self, action, body):
         b = body if isinstance(body, dict) else {}
@@ -519,6 +534,7 @@ class Hub:
                        spotify=self.spotify.linked(),
                        party=self.party.screen(self.now_ms()),
                        album=self.slideshow(),
+                       decor=self.decor(),
                        # With skip votes or the quiz on, the screens' QR code leads to the guest page (Jam there too).
                        guest=self.guest_url() if self.guest_page_on() else "",
                        # What the guest page offers, so the screen can say what scanning does.
@@ -692,6 +708,8 @@ class Hub:
                     self.cfg["vote_on"] = bool(b["vote_on"])
                 if "vote_needed" in b:
                     self.cfg["vote_needed"] = max(0, min(50, int(b["vote_needed"])))   # 0: automatic
+                if b.get("decor") in ("auto", "kerst", "oudnieuw", "off"):
+                    self.cfg["decor"] = b["decor"]
                 self._save()
                 return 200, self.party.admin()
             if action == "quiz":
@@ -927,11 +945,12 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
               "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
               "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
+              "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",
                     "icons.js": "text/javascript; charset=utf-8", "gsap.min.js": "text/javascript; charset=utf-8",
-                    "Flip.min.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
+                    "Flip.min.js": "text/javascript; charset=utf-8", "decor.js": "text/javascript; charset=utf-8"}   # GSAP: the slideshow, counters and Hierna
 
     def __init__(self, hub, *a, **kw):
         self.hub = hub
@@ -1070,7 +1089,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(200, self.hub.admin_state())
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
-            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js") else self.hub.static_dir) / name
+            path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js") else self.hub.static_dir) / name
             try:
                 return self._send(200, raw=path.read_bytes(), ctype=ctype, cache=name in self.LIBS)
             except OSError:

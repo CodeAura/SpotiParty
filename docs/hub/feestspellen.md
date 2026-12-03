@@ -21,6 +21,17 @@ Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Da
 
 Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.
 
+## Kerst en oud & nieuw
+
+Bij **Decoratie op de schermen en de gastenpagina** kies je:
+
+- **Automatisch** (standaard): van 20 tot en met 27 december kerst, van 28 december tot en met 2 januari oud & nieuw, de rest van het jaar niets. De Hub kijkt naar de datum van de computer waar hij op draait.
+- **Kerst**: sneeuw, een snoer met lampjes en een kerstmuts op het logo.
+- **Oud & nieuw**: vuurwerk, gouden lampjes en een feesthoedje op het logo.
+- **Geen**: nooit decoratie.
+
+Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Staat een apparaat op "minder beweging", dan staan de sneeuw en het vuurwerk stil.
+
 ## 👎 Stemmen om over te slaan
 
 Zet **Gasten mogen stemmen om over te slaan** aan en kies hoeveel stemmen er nodig zijn (standaard 3). Gasten scannen de QR-code op het scherm en tikken op **Skip**. Zijn er genoeg stemmen, dan slaat de Hub het nummer over. Op het scherm zie je hoeveel stemmen er al zijn. Bij elk nieuw nummer begint de telling opnieuw. Vink je **Stemmen nodig automatisch** aan, dan is het meer dan de helft van de gasten die de gastenpagina open hebben: bij 5 gasten 3 stemmen, bij 10 gasten 6.

@@ -325,6 +325,11 @@
           <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
           <option value="3">3</option>
         </select>
+        <label for="p-decor">Decoratie op de schermen en de gastenpagina</label>
+        <select id="p-decor">
+          <option value="auto">Automatisch (kerst en oud &amp; nieuw)</option><option value="kerst">Kerst</option>
+          <option value="oudnieuw">Oud &amp; nieuw</option><option value="off">Geen</option>
+        </select>
         <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
         <label for="p-lyric">Songtekst later tonen</label>
         <select id="p-lyric">
@@ -808,6 +813,7 @@ function render() {
     formsFilled = true;
     const pa = s.party || {};
     $("p-upnext").value = String(pa.upnext ?? 3);
+    $("p-decor").value = pa.decor || "auto";
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
     $("p-lyrics").checked = pa.lyrics_on !== false;
     $("p-vote").checked = !!pa.vote_on;
@@ -1141,7 +1147,7 @@ $("sc-show").onclick = async () => {
 };
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
+    await api("party", { upnext: +$("p-upnext").value, decor: $("p-decor").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
     msg("p-msg", $("p-vote").checked ? "Opgeslagen. De QR-code op de schermen leidt nu naar de gastenpagina." : "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }

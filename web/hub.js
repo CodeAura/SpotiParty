@@ -271,6 +271,7 @@ const Hub = (() => {
 
   function apply(d) {
     applyMusic(d && d.music);
+    if (typeof Decor !== "undefined") Decor.set(d && d.decor || "");   // Christmas, New Year (decor.js)
     // What the empty screen says: Spotify is linked at the Hub only.
     if (source !== "ha") {
       $("idle").textContent = !d ? "Geen SpotiParty Hub gevonden. Start SpotiParty op de pc met de Hub."

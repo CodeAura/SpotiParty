@@ -1,7 +1,12 @@
 {
-  "version": "3.11.21",
-  "title": "Nieuw in SpotiParty 3.11.21",
+  "version": "3.12.0",
+  "title": "Nieuw in SpotiParty 3.12.0",
   "items": [
+    [
+      "sparkles",
+      "Kerst en oud & nieuw",
+      "Sneeuw en een kerstmuts, of vuurwerk en een feesthoedje op de schermen en de gastenpagina. Vanzelf rond de feestdagen, of kies het zelf bij Feest."
+    ],
     [
       "camera",
       "Foto's spiegelen",
@@ -21,11 +26,6 @@
       "camera",
       "Alleen nieuwe foto's",
       "Bij een bericht opent Foto maken de camera. Een oude foto uit de fotorol kan niet meer mee."
-    ],
-    [
-      "mic-vocal",
-      "Songtekst in de maat",
-      "De regels komen niet meer te vroeg en springen niet meer heen en weer. Loopt je speaker achter, stel dan Songtekst later tonen in bij Feest."
     ]
   ]
 }
