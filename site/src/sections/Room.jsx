@@ -4,7 +4,7 @@
 // the winner, as the real Hub does.
 import { useEffect, useRef, useState } from "react";
 import Pic from "../components/Pic.jsx";
-import { reducedMotion as reduced } from "../lib/motion.js";
+import { gsap, useGSAP, reducedMotion as reduced } from "../lib/motion.js";
 
 const STEPS = [
   { img: "screen", title: "Het nummer speelt", text: "Groot op je tv, met de songtekst in de maat. De lamp neemt de kleur van de hoes over." },
@@ -17,7 +17,7 @@ const STEPS = [
 const STEP_MS = 5500;
 
 export function Room() {
-  const box = useRef(null), canvas = useRef(null), scene = useRef(null);
+  const root = useRef(null), box = useRef(null), canvas = useRef(null), scene = useRef(null);
   const [step, setStep] = useState(0);
   const stepNow = useRef(0);
   stepNow.current = step;
@@ -42,6 +42,24 @@ export function Room() {
   }, []);
 
   useEffect(() => { scene.current?.show(STEPS[step]); }, [step]);
+
+  // The heading, the stage and the steps come in as the section scrolls into view.
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".room .sec-head > *", { y: 30, opacity: 0, stagger: 0.1, duration: 0.9, ease: "power3.out",
+        scrollTrigger: { trigger: ".room .sec-head", start: "top 85%" } });
+      gsap.from(".room-stage", { y: 60, scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out",
+        scrollTrigger: { trigger: ".room-stage", start: "top 90%" } });
+      gsap.from(".room-steps button", { y: 20, opacity: 0, stagger: 0.06, duration: 0.6, ease: "back.out(1.6)",
+        scrollTrigger: { trigger: ".room-steps", start: "top 92%" } });
+    });
+  }, { scope: root });
+
+  // A new step: the text below the room slides in.
+  useGSAP(() => {
+    if (!reduced()) gsap.fromTo(".room-text", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" });
+  }, { scope: root, dependencies: [step] });
   useEffect(() => {
     if (!auto || reduced()) return;
     const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), STEP_MS);
@@ -49,7 +67,7 @@ export function Room() {
   }, [step, auto]);
 
   return (
-    <section id="woonkamer" className="room">
+    <section ref={root} id="woonkamer" className="room">
       <div className="wrap center sec-head">
         <span className="eyebrow">Zo werkt het</span>
         <h2>Jouw woonkamer, maar dan feest</h2>
@@ -186,34 +204,47 @@ function build(THREE, canvas, box, api) {
   })));
   load("guest").then(({ t }) => { phoneMat.map = t; phoneMat.needsUpdate = true; t.center.set(0.5, 0.5); t.repeat.set(0.5, 1); });
 
-  const want = { color: new THREE.Color("#ffffff"), level: 1, flash: 0, fade: 0 };
-  const cur = { color: new THREE.Color("#ffffff"), level: 0, fade: 0 };
+  // Everything that moves is tweened by GSAP; the scene is drawn on GSAP's ticker (the same one Lenis runs on).
+  const still = reduced();
+  const dur = (sec) => (still ? 0 : sec);
+  const cur = { color: new THREE.Color("#ffffff"), level: 0, fade: 0, flash: 1, dolly: still ? 1 : 0 };
   let token = 0;
   api.current = {
     visible: true,
     async show(step) {
       const me = ++token;
-      want.fade = 0;   // dip the screen while the next picture loads
+      gsap.to(cur, { fade: 0, duration: dur(0.25), ease: "power2.in", overwrite: "auto" });   // the screen dips while switching
       const { t, color } = await load(step.img);
       if (me !== token) return;
       screenMat.map = t;
       screenMat.needsUpdate = true;
-      want.color.copy(color);
-      want.level = step.mode === "pause" ? 0.22 : 1;
-      want.screen = step.mode === "pause" ? 0.35 : 1;
-      want.flash = step.mode === "flash" ? performance.now() : 0;
-      want.fade = 1;
+      const pause = step.mode === "pause";
+      // Like Home Assistant's transition: the lamp fades to the colour of the new cover in about three seconds.
+      gsap.to(cur.color, { r: color.r, g: color.g, b: color.b, duration: dur(3), ease: "sine.inOut", overwrite: true });
+      gsap.to(cur, { level: pause ? 0.22 : 1, fade: pause ? 0.35 : 1, duration: dur(pause ? 1.6 : 0.6), ease: "power2.out",
+        overwrite: "auto" });
+      // The winner: the lamp flashes for three seconds, as light.turn_on with flash: "long" does.
+      gsap.killTweensOf(cur, "flash");
+      cur.flash = 1;
+      if (step.mode === "flash" && !still)
+        gsap.fromTo(cur, { flash: 1.6 }, { flash: 0.15, duration: 0.125, ease: "steps(1)", repeat: 23, yoyo: true,
+          onComplete: () => { cur.flash = 1; } });
     },
   };
 
-  // The camera sways a little with the mouse.
+  // Scrolling in, the camera comes down from the doorway to behind the sofa.
+  const dolly = still ? null : gsap.to(cur, { dolly: 1, ease: "none",
+    scrollTrigger: { trigger: box, start: "top bottom", end: "center 55%", scrub: 1 } });
+
+  // The camera sways a little with the mouse, eased by quickTo.
   const mouse = { x: 0, y: 0 };
+  const mx = gsap.quickTo(mouse, "x", { duration: 1.2, ease: "power3" });
+  const my = gsap.quickTo(mouse, "y", { duration: 1.2, ease: "power3" });
   const onMove = (e) => {
     const r = box.getBoundingClientRect();
-    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    mouse.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    mx(((e.clientX - r.left) / r.width) * 2 - 1);
+    my(((e.clientY - r.top) / r.height) * 2 - 1);
   };
-  const still = reduced();
   if (!still) window.addEventListener("pointermove", onMove, { passive: true });
 
   let tall = false;   // a phone: the camera higher and further back, over the sofa
@@ -229,22 +260,10 @@ function build(THREE, canvas, box, api) {
   ro.observe(box);
   resize();
 
-  let last = performance.now(), raf = 0;
-  const frame = (now) => {
-    raf = requestAnimationFrame(frame);
+  const far = new THREE.Vector3(), near = new THREE.Vector3();
+  const frame = (time) => {
     if (!api.current.visible) return;
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    const k = still ? 1 : 1 - Math.exp(-dt * 1.6);
-    cur.color.lerp(want.color, k);
-    cur.level += (want.level - cur.level) * k;
-    cur.fade += (want.fade * (want.screen ?? 1) - cur.fade) * (still ? 1 : 1 - Math.exp(-dt * 5));
-
-    // The winner: the lamp flashes for three seconds, as light.turn_on with flash does.
-    let level = cur.level;
-    const since = (now - want.flash) / 1000;
-    if (want.flash && since < 3 && !still) level *= Math.sin(since * Math.PI * 4) > 0 ? 1.6 : 0.15;
-
+    const level = cur.level * cur.flash;
     lamp.color.copy(cur.color);
     lamp.intensity = 22 * level;
     bulbMat.color.copy(cur.color).multiplyScalar(0.4 + level);
@@ -254,17 +273,19 @@ function build(THREE, canvas, box, api) {
     tvGlow.color.copy(cur.color);
     tvGlow.intensity = 4 * cur.fade;
 
-    const t = still ? 0 : now / 1000;
-    const sway = mouse.x * 0.35 + Math.sin(t * 0.25) * 0.15;
-    if (tall) camera.position.set(-0.3 + sway, 2.8, 4.3);
-    else camera.position.set(-2.3 + sway, 2.2 - mouse.y * 0.15, 3.4);
+    const sway = mouse.x * 0.35 + (still ? 0 : Math.sin(time * 0.25) * 0.15);
+    if (tall) { far.set(-0.3, 3.9, 6.6); near.set(-0.3 + sway, 2.8, 4.3); }
+    else { far.set(-3.6, 3.5, 6.4); near.set(-2.3 + sway, 2.2 - mouse.y * 0.15, 3.4); }
+    camera.position.lerpVectors(far, near, gsap.parseEase("power2.out")(cur.dolly));
     camera.lookAt(look);
     renderer.render(scene, camera);
   };
-  raf = requestAnimationFrame(frame);
+  gsap.ticker.add(frame);
 
   return () => {
-    cancelAnimationFrame(raf);
+    gsap.ticker.remove(frame);
+    dolly?.scrollTrigger?.kill();
+    gsap.killTweensOf([cur, cur.color, mouse]);
     ro.disconnect();
     window.removeEventListener("pointermove", onMove);
     renderer.dispose();

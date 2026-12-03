@@ -8,10 +8,11 @@ The real Hub (hub/spotiparty_hub.py) runs with a fake Spotify account: it "plays
 http://127.0.0.1:8770/scherm/?hub=127.0.0.1:8770&name=Woonkamer-pc and seed the lyrics first (see LYRICS below:
 the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravond").
 
-Scenes: screen, games, notice, quiz, reveal, winner.
+Scenes: screen, next (the next song, Neonlicht), games, notice, quiz, reveal, winner.
 """
 import argparse
 import base64
+import json
 import pathlib
 import sys
 import threading
@@ -26,9 +27,17 @@ COVER = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover.j
 SONG = {"id": "demo-zomeravond", "title": "Zomeravond", "artist": "De Voorbeelden", "album": "Zomeravond",
         "duration": 214000}
 POSITION = 61000   # where the song stays: on "Dit is onze zomeravond"
+# The "next" scene: the next song has started (the website's 3D room shows the lamp changing colour).
+NEON = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover-neon.jpg").read_bytes()).decode()
+SONG2 = {"id": "demo-neonlicht", "title": "Neonlicht", "artist": "Stadslichten", "album": "Neonlicht", "duration": 198000}
 UPNEXT = [{"title": "Neonlicht", "artist": "Stadslichten", "art": COVER},
           {"title": "Dansen tot de zon", "artist": "De Voorbeelden", "art": COVER},
           {"title": "Laatste ronde", "artist": "Het Vreugdeteam", "art": COVER}]
+UPNEXT2 = [{"title": "Dansen tot de zon", "artist": "De Voorbeelden", "art": COVER},
+           {"title": "Laatste ronde", "artist": "Het Vreugdeteam", "art": COVER},
+           {"title": "Zon op het dak", "artist": "Zomerkoor", "art": COVER}]
+LYRICS2 = ("S[00:20.00]De stad gaat nooit slapen\n[00:27.00]Wij dansen in het neonlicht\n"
+           "[00:34.00]Tot de zon weer opkomt\n[00:41.00]Nog één keer, nog één keer")
 LYRICS = ("S[00:41.00]De zon zakt weg achter de daken\n[00:48.50]We hebben nergens meer haast\n"
           "[00:55.00]Dit is onze zomeravond\n[01:08.00]Zet hem harder, nog één keer\n"
           "[01:15.00]We dansen tot de lampen aangaan\n[01:22.00]En niemand gaat nog naar huis")
@@ -51,6 +60,7 @@ class FakeSpotify:
     def __init__(self, cfg, save, port):
         self.cfg, self.player, self.player_err = cfg, None, ""
         self.active_key = "mike"
+        self.song, self.art, self.upnext, self.position = SONG, COVER, UPNEXT, POSITION
         self.refresh()
 
     RELAY = "https://spotiparty.netlify.app/callback.html"
@@ -67,9 +77,9 @@ class FakeSpotify:
 
     def refresh(self, with_queue=False):
         now = time.time()
-        self.player = dict(SONG, playing=True, device="Woonkamer TV", volume=62, at=now, art=COVER,
-                           progress=POSITION, progress_at=int(now * 1000), upnext=UPNEXT,
-                           next=UPNEXT[0]["title"] + " · " + UPNEXT[0]["artist"])
+        self.player = dict(self.song, playing=True, device="Woonkamer TV", volume=62, at=now, art=self.art,
+                           progress=self.position, progress_at=int(now * 1000), upnext=self.upnext,
+                           next=self.upnext[0]["title"] + " · " + self.upnext[0]["artist"])
 
     def control(self, cmd):
         pass
@@ -115,7 +125,13 @@ def set_scene(hub, scene):
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
         p.names = {v: n for v, n, _ in GUESTS}
-        p.song = SONG["id"]
+        sp = hub.spotify
+        if scene == "next":
+            sp.song, sp.art, sp.upnext, sp.position = SONG2, NEON, UPNEXT2, 28500
+        else:
+            sp.song, sp.art, sp.upnext, sp.position = SONG, COVER, UPNEXT, POSITION
+        sp.refresh()
+        p.song = sp.song["id"]
         p.set_pool("Feestje!", pool_tracks())
         if scene == "games":
             hub.cfg.update(vote_on=True, msg_on=True)
@@ -154,7 +170,11 @@ def main():
     ap.add_argument("--data", type=pathlib.Path, default=pathlib.Path("/tmp/spotiparty-demo"))
     a = ap.parse_args()
     a.data.mkdir(parents=True, exist_ok=True)
-    (a.data / "hub.json").write_text('{"pin": "1234", "pin_chosen": true, "name": "Woonkamer-pc"}', "utf-8")
+    (a.data / "hub.json").write_text(json.dumps({
+        "pin": "1234", "pin_chosen": True, "name": "Woonkamer-pc",
+        "lights": {"url": "http://homeassistant.local:8123", "token": "demo", "ids": ["light.woonkamer", "light.staande_lamp"],
+                   "found": [{"id": "light.keuken", "name": "Keuken"}, {"id": "light.staande_lamp", "name": "Staande lamp"},
+                             {"id": "light.woonkamer", "name": "Woonkamer"}], "bright": 70, "on": False}}), "utf-8")
     H.sp_spotify.Spotify = FakeSpotify
     hub = H.Hub(a.data, ROOT / "web", a.port).start()
     scene_file = a.data / "scene"

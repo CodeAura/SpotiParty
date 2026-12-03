@@ -27,8 +27,15 @@ MINT, NIGHT = (161, 204, 165), (17, 29, 19)
 LYRICS = ("S[00:41.00]De zon zakt weg achter de daken\n[00:48.50]We hebben nergens meer haast\n"
           "[00:55.00]Dit is onze zomeravond\n[01:08.00]Zet hem harder, nog één keer\n"
           "[01:15.00]We dansen tot de lampen aangaan\n[01:22.00]En niemand gaat nog naar huis")
+LYRICS2 = ("S[00:20.00]De stad gaat nooit slapen\n[00:27.00]Wij dansen in het neonlicht\n"
+           "[00:34.00]Tot de zon weer opkomt\n[00:41.00]Nog één keer, nog één keer")
+VERSION = __import__("json").loads((ROOT / "hub/whats_new.json").read_text("utf-8"))["version"]
 SEED = f"""
-localStorage.setItem("party.lyr.v2.de voorbeelden\\nzomeravond", {LYRICS!r});
+localStorage.setItem("party.lyr.v3.de voorbeelden\\nzomeravond", {LYRICS!r});
+localStorage.setItem("party.lyr.v3.stadslichten\\nneonlicht", {LYRICS2!r});
+localStorage.setItem("hub.news", {VERSION!r});
+sessionStorage.setItem("hub.intro", "1");
+sessionStorage.setItem("gast.intro", "1");
 localStorage.setItem("hub.pin", "1234");
 localStorage.setItem("hub.tour", "done");
 localStorage.setItem("gast.voter", "g-demo-sanne-0001");
@@ -108,7 +115,7 @@ def main():
             rects.append((x0, y0, x1 - x0, y1 - y0))
         save(explained(wide, rects), DOCS / "web-wide-explained.png")
 
-        for name, out in (("games", "games"), ("notice", "notice"), ("reveal", "reveal"), ("winner", "winner")):
+        for name, out in (("next", "next"), ("games", "games"), ("notice", "notice"), ("reveal", "reveal"), ("winner", "winner")):
             shot = screen_shot(name)
             save(shot, SITE / f"{out}.jpg", SITE / f"{out}.webp")
             if name == "games":

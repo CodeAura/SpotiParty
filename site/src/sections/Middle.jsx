@@ -9,11 +9,11 @@ import { MicVocal, QrCode, Sunset, ListMusic, PartyPopper, Lock, Music, MessageS
   UserRoundCog, Compass, KeyRound, Images, Pause, Lightbulb, AudioWaveform, CalendarHeart } from "lucide-react";
 
 const SPOTS = [
-  { box: [3.9, 8.4, 25.9, 58.3], title: "Wat er speelt",
+  { box: [3.9, 5.4, 25.9, 58.3], title: "Wat er speelt",
     text: "De hoes, titel en artiest, groot in beeld. De hoes kleurt de hele achtergrond, en bij elk nieuw nummer draait hij zo in beeld." },
   { box: [32.3, 26.9, 39, 29.6], title: "De songtekst, in de maat",
     text: "De regel die nu gezongen wordt staat groot in het midden. Teksten komen van lrclib.net: gratis, zonder account." },
-  { box: [3.9, 69.6, 25.9, 21.6], title: "Hierna",
+  { box: [3.9, 66.6, 25.9, 27.6], title: "Hierna",
     text: "Onder de balk, als glas over de hoes: één nummer als pil, of de komende 3 met hun hoes in een rondje. Begint het volgende nummer, dan schuift de lijst door. Loopt er een stemming, dan staat hier de stemkaart, en speelt er muziekbingo, dan een pil met de stand." },
   { box: [62.8, 76.4, 34.6, 21.1], title: "Eén QR-code voor iedereen",
     text: "Vrienden scannen en doen mee met de Jam. Staan de feestspellen aan, dan zegt de kaart precies wat scannen doet." },
