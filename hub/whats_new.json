@@ -1,7 +1,12 @@
 {
-  "version": "3.18.1",
-  "title": "Nieuw in SpotiParty 3.18.1",
+  "version": "3.18.2",
+  "title": "Nieuw in SpotiParty 3.18.2",
   "items": [
+    [
+      "lightbulb",
+      "Lampen kiezen",
+      "Kies je lampen uit een dropdown met vinkjes. Dicht zie je welke meedoen, en heb je er veel, dan zoek je op naam."
+    ],
     [
       "lightbulb",
       "Lampen knipperen bij meldingen",
@@ -21,11 +26,6 @@
       "sliders-horizontal",
       "Een logischer dashboard",
       "Feest is opgesplitst in Spellen, Berichten & foto's, Scherm & songtekst en Skip-stemmen. Updates staat bovenaan."
-    ],
-    [
-      "sparkles",
-      "Decoratie apart",
-      "De decoratie heeft een eigen onderdeel in het dashboard. Met Voorbeeld zie je hier hoe hij eruitziet, zonder dat de schermen veranderen."
     ]
   ]
 }

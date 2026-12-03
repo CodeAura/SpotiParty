@@ -132,6 +132,24 @@
   .targets label { display: flex; gap: 6px; align-items: center; margin: 0; padding: 4px 10px; border: 1px solid var(--line);
     border-radius: 99px; color: #fff; font-size: 13px; cursor: pointer; }
   .targets input { width: 16px; height: 16px; }
+  /* Which lights join: a dropdown like a select, with a tick per light. */
+  .pick { margin-top: 6px; border: 1px solid #fff3; border-radius: 10px; background: var(--bg); }
+  .pick summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; }
+  .pick summary::-webkit-details-marker { display: none; }
+  .pick summary span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick summary span.none { color: var(--muted); }
+  .pick summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 2px 0;
+    border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+  .pick[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .pick .find { margin: 0 8px 6px; width: calc(100% - 16px); padding: 7px 10px; font-size: 14px; }
+  .pick .list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); padding: 4px; }
+  .pick .list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px; border-radius: 8px; color: #fff;
+    font-size: 14px; cursor: pointer; }
+  .pick .list label:hover { background: #ffffff0d; }
+  .pick .list label[hidden] { display: none; }
+  .pick .list label.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .pick .list input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+  .pick .list small { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   #wifi-qr { width: 160px; height: 160px; background: #fff; border-radius: 10px; padding: 8px; display: block; }
   .wifi { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
@@ -497,7 +515,7 @@
   </section>
   <section id="s-lights">
     <h2><i data-icon="lightbulb"></i>Lampen <small id="l-live"></small></h2>
-    <p>Met Home Assistant krijgen je lampen de kleur van de albumhoes. Ze dimmen bij pauze en knipperen bij bingo, de winnaar en middernacht.</p>
+    <p>Met Home Assistant krijgen je lampen de kleur van de albumhoes. Ze dimmen bij pauze en knipperen bij bingo, de winnaar, middernacht en meldingen.</p>
     <label for="l-url">Adres van Home Assistant</label>
     <input id="l-url" placeholder="http://homeassistant.local:8123" autocomplete="off">
     <label for="l-token">Token (in je profiel, onder Beveiliging: Langlevende toegangstoken)</label>
@@ -963,18 +981,38 @@ let lightsPicked = null;   // the ticked lights, kept while the dashboard refres
 function renderLights(l) {
   if (!l) return;
   lightsPicked = lightsPicked || l.ids;
+  lightsFound = l.found;
   $("l-token").placeholder = l.token ? "Opgeslagen (vul in om te vervangen)" : "";
   $("l-bright-v").textContent = $("l-bright").value + "%";
   $("l-live").textContent = l.on ? "· aan" : "";
   $("l-live").style.color = l.color ? "#" + l.color : "";
-  const html = l.found.length ? `<label>Welke lampen doen mee?</label><div class="targets">${l.found.map(f =>
-    `<label class="check" style="margin:0 12px 0 0"><input type="checkbox" value="${esc(f.id)}" ${lightsPicked.includes(f.id) ? "checked" : ""}> ${esc(f.name)}</label>`).join("")}</div>` : "";
+  // A dropdown with a tick per light; only rebuilt when Home Assistant's list changes, so it stays open while you tick.
+  const html = l.found.length ? `<label>Welke lampen doen mee?</label><details class="pick"><summary><span></span></summary>
+    ${l.found.length > 8 ? `<input class="find" placeholder="Zoek een lamp..." autocomplete="off">` : ""}<div class="list">${l.found.map(f =>
+    `<label data-q="${esc((f.name + " " + f.id).toLowerCase())}"><input type="checkbox" value="${esc(f.id)}"> ${esc(f.name)}<small>${esc(f.id)}</small></label>`).join("")}</div></details>` : "";
   if ($("l-list").dataset.html !== html) { $("l-list").innerHTML = html; $("l-list").dataset.html = html; }
+  lightsShow(l.found);
   if (l.error && l.on) msg("l-msg", l.error, true);
 }
-$("l-list").addEventListener("change", () => {
-  lightsPicked = [...$("l-list").querySelectorAll("input:checked")].map(x => x.value);
-  $("l-list").dataset.html = "";
+/** The ticks, and the dropdown's closed line: the names of the lights that join. */
+function lightsShow(found) {
+  $("l-list").querySelectorAll(".list input").forEach(x => { x.checked = lightsPicked.includes(x.value); x.parentElement.classList.toggle("on", x.checked); });
+  const s = $("l-list").querySelector("summary span");
+  if (!s) return;
+  const names = (found || []).filter(f => lightsPicked.includes(f.id)).map(f => f.name);
+  s.className = names.length ? "" : "none";
+  s.textContent = !names.length ? "Kies lampen..." : names.length <= 2 ? names.join(", ") : `${names.length} lampen: ${names.join(", ")}`;
+}
+let lightsFound = [];
+$("l-list").addEventListener("change", e => {
+  if (!e.target.matches(".list input")) return;
+  lightsPicked = [...$("l-list").querySelectorAll(".list input:checked")].map(x => x.value);
+  lightsShow(lightsFound);
+});
+$("l-list").addEventListener("input", e => {   // the search field: hide the lights that don't match
+  if (!e.target.matches(".find")) return;
+  const q = e.target.value.trim().toLowerCase();
+  $("l-list").querySelectorAll(".list label").forEach(x => { x.hidden = !!q && !x.dataset.q.includes(q); });
 });
 $("l-bright").addEventListener("input", () => { $("l-bright-v").textContent = $("l-bright").value + "%"; });
 function lightsBody() {
@@ -1504,7 +1542,7 @@ const Tour = (() => {
       text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
         <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
     { el: "s-lights", title: "Lampen", icon: "lightbulb",
-      text: `<p>Heb je Home Assistant? Dan doen je lampen mee: ze krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht.</p>
+      text: `<p>Heb je Home Assistant? Dan doen je lampen mee: ze krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar, middernacht en meldingen.</p>
         <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
