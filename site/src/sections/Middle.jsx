@@ -6,7 +6,7 @@ import ScrollReveal from "../components/reactbits/ScrollReveal/ScrollReveal.jsx"
 import ShinyText from "../components/reactbits/ShinyText/ShinyText.jsx";
 import Pic from "../components/Pic.jsx";
 import { MicVocal, QrCode, Sunset, ListMusic, PartyPopper, Lock, Music, MessageSquareText, Coffee, Wifi, Users, Server,
-  UserRoundCog, Compass, KeyRound, Images, Pause } from "lucide-react";
+  UserRoundCog, Compass, KeyRound, Images, Pause, Lightbulb, AudioWaveform, CalendarHeart } from "lucide-react";
 
 const SPOTS = [
   { box: [3.9, 8.4, 25.9, 58.3], title: "Wat er speelt",
@@ -14,7 +14,7 @@ const SPOTS = [
   { box: [32.3, 26.9, 39, 29.6], title: "De songtekst, in de maat",
     text: "De regel die nu gezongen wordt staat groot in het midden. Teksten komen van lrclib.net: gratis, zonder account." },
   { box: [3.9, 69.6, 25.9, 21.6], title: "Hierna",
-    text: "Onder de balk, als glas over de hoes: één nummer als pil, of de komende 3 met hun hoes in een rondje. Begint het volgende nummer, dan schuift de lijst door. Loopt er een stemming, dan staat hier de stemkaart." },
+    text: "Onder de balk, als glas over de hoes: één nummer als pil, of de komende 3 met hun hoes in een rondje. Begint het volgende nummer, dan schuift de lijst door. Loopt er een stemming, dan staat hier de stemkaart, en speelt er muziekbingo, dan een pil met de stand." },
   { box: [62.8, 76.4, 34.6, 21.1], title: "Eén QR-code voor iedereen",
     text: "Vrienden scannen en doen mee met de Jam. Staan de feestspellen aan, dan zegt de kaart precies wat scannen doet." },
 ];
@@ -88,8 +88,11 @@ const FEATURES = [
   [MicVocal, "Meezingen", "De songtekst loopt regel voor regel mee. De regel die nu gezongen wordt staat groot in beeld."],
   [QrCode, "Jam-QR voor iedereen", "Vrienden scannen de code en zetten hun nummers in de wachtrij. Overslaan of het volume veranderen kunnen ze niet."],
   [Sunset, "Sfeer uit de hoes", "De hoes kleurt het hele scherm. Meldingen, de pauze en Hierna liggen er als glas overheen, in dezelfde kleuren."],
-  [ListMusic, "Hierna in de wachtrij", "Iedereen ziet welke nummers eraan komen: één, drie of vijf, zoals jij wilt."],
+  [ListMusic, "Hierna in de wachtrij", "Iedereen ziet welke nummers eraan komen: één of drie, zoals jij wilt."],
   [PartyPopper, "Feestspellen", "Gasten kiezen het volgende nummer, spelen muziekbingo en Raad het nummer op hun telefoon, en sturen foto's naar het scherm. Aan het eind: de winnaar van de avond."],
+  [AudioWaveform, "Golven zonder songtekst", "Heeft een nummer geen songtekst, dan bewegen er golven in de kleur van de hoes over het scherm."],
+  [CalendarHeart, "Versiering voor elke feestdag", "Slingers en iets in de lucht voor kerst, oud & nieuw, Koningsdag, carnaval, Halloween en verjaardagen. Op oudejaarsavond telt elk scherm af naar middernacht, met vuurwerk."],
+  [Lightbulb, "Je lampen doen mee", "Met Home Assistant krijgen je lampen de kleur van de hoes. Ze dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht."],
   [Lock, "Privé", "Geen account bij ons en geen tracking. Alles draait in je eigen netwerk, op je eigen Hub."],
 ];
 
@@ -133,6 +136,8 @@ export function Features() {
 const HUB = [
   [Music, "Muziek bedienen", "Vorige, pauze, volgende en het volume, op welk apparaat je Spotify ook speelt."],
   [MessageSquareText, "Meldingen", "“De pizza's zijn er!” groot op de schermen die je kiest."],
+  [Lightbulb, "Lampen via Home Assistant", "Kies welke lampen meedoen en hoe fel. Met Uit staan ze weer precies zoals voor het feest."],
+  [CalendarHeart, "Decoratie", "Vanzelf op de feestdagen, of zelf gekozen. Met Voorbeeld zie je in het dashboard hoe het eruitziet."],
   [Coffee, "Korte pauze", "Een aftelklok op alle schermen. De muziek pauzeert en gaat daarna vanzelf verder."],
   [Wifi, "Gasten-wifi", "Een QR-code naast de Jam-code: één scan en je gasten zitten op je gastennetwerk."],
   [Users, "Eén Jam-link", "Eén keer plakken, en elk scherm in huis toont dezelfde QR-code. Werkt de link niet meer, dan haalt de Hub hem weg."],

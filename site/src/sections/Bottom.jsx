@@ -166,7 +166,7 @@ export function Steps() {
 const HACS = "https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeAura&repository=SpotiParty&category=plugin";
 
 const FREE = ["App voor Windows, Mac en Linux, werkt zichzelf bij", "Hub met dashboard op je telefoon", "Songteksten, Jam-QR en Hierna",
-  "Meldingen, pauze, gasten-wifi, berichten en foto's van gasten", "Android TV, Raspberry Pi, Home Assistant, Linux-server en Proxmox",
+  "Meldingen, pauze, gasten-wifi, berichten en foto's van gasten", "Versiering voor elke feestdag, en je lampen via Home Assistant", "Android TV, Raspberry Pi, Home Assistant, Linux-server en Proxmox",
   "Feestspellen: Raad het nummer, Muziekbingo, stemmen en de winnaar van de avond",
   "Open source, op GitHub"];
 
@@ -221,6 +221,7 @@ const FAQ = [
   ["Kunnen mijn vrienden de muziek overnemen?", "Nee. Zet in je Jam de optie Gasten mogen afspelen bedienen uit, dan kunnen ze alleen nummers toevoegen. Overslaan kan alleen als jij de Skip-stemmen aanzet, en dan pas bij genoeg stemmen: een vast aantal, of automatisch meer dan de helft van je gasten."],
   ["Werkt het op Linux of de Steam Deck?", "Ja. Download de AppImage: één bestand voor Fedora, Bazzite, SteamOS en de meeste andere Linux, zonder installatie of sudo. Op de Steam Deck zet je het in Steam en start je het ook in Game Mode."],
   ["Werkt het op mijn tv?", "Op tv's en mediaspelers met Android TV of Google TV, Android 8 of nieuwer. Samsung (Tizen) en LG (webOS) worden niet ondersteund; sluit daar een pc, Mac of Raspberry Pi aan met HDMI."],
+  ["Kunnen mijn lampen meedoen?", "Ja, als je Home Assistant hebt. Vul in de Hub het adres en een token in en kies je lampen: ze krijgen de kleur van de hoes, dimmen bij een pauze en knipperen bij bingo en de winnaar. Met Uit staan ze weer zoals ervoor."],
   ["Werkt het ook zonder Spotify, met Sonos bijvoorbeeld?", "Via Home Assistant werkt SpotiParty met elke media player: Sonos, Cast, Music Assistant, Plex en meer."],
   ["Ik heb een Proxmox-server. Kan de Hub daarop?", "Ja. Plak één commando in de shell van je Proxmox-host: dat maakt een kleine Debian-container met de Hub erin, die zichzelf elke nacht bijwerkt. Zie de handleiding, onder Hub op Proxmox."],
   ["Wat doen jullie met mijn gegevens?", <>Niets. We hebben geen server die meekijkt. Je Spotify-login, instellingen en de foto's van je gasten blijven op je eigen Hub, in je eigen netwerk. Zie ook de <a href="/privacy.html">privacyverklaring</a>.</>],
