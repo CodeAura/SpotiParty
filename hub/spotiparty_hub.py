@@ -106,6 +106,36 @@ def wifi_qr(w) -> str:
     return out + ";"
 
 
+DECORS = ("auto", "kerst", "oudnieuw", "koningsdag", "carnaval", "halloween", "verjaardag", "off")
+
+
+def holiday(d):
+    """The decoration "auto" picks for date d (the Hub's own date), or "" for none: carnival (Saturday to Tuesday
+    before Ash Wednesday), King's Day and the evening before, Halloween (24 to 31 October), Christmas (20 to 27
+    December) and New Year (28 December to 2 January). A birthday is never automatic."""
+    y = d.year
+    # Easter (Gregorian, anonymous algorithm): carnival is 50 to 47 days before it.
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (8 * b + 13) // 25) // 3 + 15) % 30
+    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    easter = datetime.date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+    if 47 <= (easter - d).days <= 50:
+        return "carnaval"
+    king = datetime.date(y, 4, 27)
+    if king.weekday() == 6:   # on a Sunday, King's Day moves to Saturday
+        king = datetime.date(y, 4, 26)
+    if 0 <= (king - d).days <= 1:
+        return "koningsdag"
+    if d.month == 10 and d.day >= 24:
+        return "halloween"
+    if d.month == 12 and 20 <= d.day <= 27:
+        return "kerst"
+    if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
+        return "oudnieuw"
+    return ""
+
+
 class Hub:
     def __init__(self, data_dir: pathlib.Path, web_dir: pathlib.Path, port: int = PORT, static_dir=HERE,
                  setup_pin: bool = False, setup_remote: bool = False):
@@ -311,17 +341,11 @@ class Hub:
             return out
 
     def decor(self):
-        """The decoration the screens and the guest page show: what the host chose, or "auto": Christmas from
-        20 to 27 December, New Year from 28 December to 2 January (the Hub's own date)."""
+        """The decoration the screens and the guest page show: what the host chose, or "auto" (see holiday())."""
         mode = self.cfg.get("decor", "auto")
         if mode != "auto":
             return "" if mode == "off" else mode
-        d = datetime.date.today()
-        if d.month == 12 and 20 <= d.day <= 27:
-            return "kerst"
-        if (d.month == 12 and d.day >= 28) or (d.month == 1 and d.day <= 2):
-            return "oudnieuw"
-        return ""
+        return holiday(datetime.date.today())
 
     def guest_action(self, action, body):
         b = body if isinstance(body, dict) else {}
@@ -708,7 +732,7 @@ class Hub:
                     self.cfg["vote_on"] = bool(b["vote_on"])
                 if "vote_needed" in b:
                     self.cfg["vote_needed"] = max(0, min(50, int(b["vote_needed"])))   # 0: automatic
-                if b.get("decor") in ("auto", "kerst", "oudnieuw", "off"):
+                if b.get("decor") in DECORS:
                     self.cfg["decor"] = b["decor"]
                 self._save()
                 return 200, self.party.admin()
@@ -945,7 +969,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
               "/icons.js": ("icons.js", "text/javascript; charset=utf-8"),
               "/gsap.js": ("gsap.min.js", "text/javascript; charset=utf-8"),   # animations: guest page, dashboard
               "/lenis.js": ("lenis.min.js", "text/javascript; charset=utf-8"),   # the dashboard's smooth scrolling
-              "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year
+              "/decor.js": ("decor.js", "text/javascript; charset=utf-8"),   # seasonal decoration: Christmas, New Year, King's Day and more
               "/whats_new.json": ("whats_new.json", "application/json; charset=utf-8")}   # the dashboard's "Wat is er nieuw"
     SCREEN_FILES = {"index.html": "text/html; charset=utf-8", "party.js": "text/javascript; charset=utf-8",
                     "hub.js": "text/javascript; charset=utf-8", "qr.js": "text/javascript; charset=utf-8",

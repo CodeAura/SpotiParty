@@ -1,7 +1,17 @@
 {
-  "version": "3.12.1",
-  "title": "Nieuw in SpotiParty 3.12.1",
+  "version": "3.13.0",
+  "title": "Nieuw in SpotiParty 3.13.0",
   "items": [
+    [
+      "music",
+      "Golven zonder songtekst",
+      "Heeft een nummer geen songtekst, dan bewegen er golven in de kleur van de hoes over het scherm."
+    ],
+    [
+      "party-popper",
+      "Feestdagen het hele jaar",
+      "Nieuwe decoraties voor Koningsdag, carnaval, Halloween en een verjaardag. Vanzelf op de feestdagen, of kies het zelf bij Feest."
+    ],
     [
       "grid-3x3",
       "Bingo onder Hierna",
@@ -16,16 +26,6 @@
       "camera",
       "Foto's spiegelen",
       "Komt een selfie andersom uit? Tik op Spiegelen voordat je hem verstuurt. Dat kan op de gastenpagina en in het dashboard."
-    ],
-    [
-      "crown",
-      "Foto's van de host",
-      "Voeg in het dashboard zelf foto's toe aan het fotoalbum, met een berichtje erbij. Ze komen ook op de schermen, met de naam van je Hub erbij."
-    ],
-    [
-      "images",
-      "Mooiere foto's bij berichten",
-      "Gasten kiezen zelf welk stuk van hun foto op het scherm komt. Op een breed scherm staat de foto los rechts boven de QR-code, met de naam erin en de tekst eronder."
     ]
   ]
 }

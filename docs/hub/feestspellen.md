@@ -21,16 +21,25 @@ Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Da
 
 Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.
 
-## Kerst en oud & nieuw
+## Decoratie: kerst, oud & nieuw en meer
 
 Bij **Decoratie op de schermen en de gastenpagina** kies je:
 
-- **Automatisch** (standaard): van 20 tot en met 27 december kerst, van 28 december tot en met 2 januari oud & nieuw, de rest van het jaar niets. De Hub kijkt naar de datum van de computer waar hij op draait.
+- **Automatisch** (standaard): de decoratie van de feestdag, de rest van het jaar niets. De Hub kijkt naar de datum van de computer waar hij op draait:
+  - **carnaval**: van zaterdag tot en met dinsdag voor Aswoensdag;
+  - **Koningsdag**: de dag zelf en de avond ervoor;
+  - **Halloween**: van 24 tot en met 31 oktober;
+  - **kerst**: van 20 tot en met 27 december;
+  - **oud & nieuw**: van 28 december tot en met 2 januari.
 - **Kerst**: sneeuw, een snoer met lampjes en een kerstmuts op het logo.
 - **Oud & nieuw**: vuurwerk, gouden lampjes en een feesthoedje op het logo.
+- **Koningsdag**: oranje vlaggetjes, oranje confetti en een kroon op het logo.
+- **Carnaval**: rood-geel-groene vlaggetjes, confetti en een narrenkap op het logo.
+- **Halloween**: oranje en paarse lampjes, vleermuizen en een heksenhoed op het logo.
+- **Verjaardag**: gekleurde vlaggetjes, ballonnen en een feesthoedje op het logo. Deze kies je altijd zelf.
 - **Geen**: nooit decoratie.
 
-Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Staat een apparaat op "minder beweging", dan staan de sneeuw en het vuurwerk stil.
+Klik **Opslaan**: de schermen en de gastenpagina's volgen binnen een paar seconden. Staat een apparaat op "minder beweging", dan staat alles stil.
 
 ## 👎 Stemmen om over te slaan
 
