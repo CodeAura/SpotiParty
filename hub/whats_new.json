@@ -1,11 +1,11 @@
 {
-  "version": "3.18.5",
-  "title": "Nieuw in SpotiParty 3.18.5",
+  "version": "3.18.6",
+  "title": "Nieuw in SpotiParty 3.18.6",
   "items": [
     [
       "sparkles",
       "De echte kleur van de hoes",
-      "Schermen en lampen nemen de belangrijkste kleur van de hoes, niet meer het gemiddelde. Bij een zwarte of grijze hoes geven de lampen zacht wit licht."
+      "Schermen en lampen nemen de belangrijkste kleur van de hoes, niet meer het gemiddelde. Bij een zwarte, witte of grijze hoes worden het scherm en de lampen zacht wit."
     ],
     [
       "download",
