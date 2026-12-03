@@ -884,7 +884,7 @@ if (motion && window.Lenis) {
 
 /** Updates on a Linux server or in Proxmox: the version, the newest one, and "Nu bijwerken" (the server's updater
  *  does the work; the Hub restarts and this page reloads itself with the new version). */
-let upFrom = "", upLatest = "";
+let upFrom = "", upLatest = "", upAt = 0;   // upAt: when "Nu bijwerken" was pressed (s)
 function renderUpdate(u) {
   const server = !!(u && u.server);
   $("up-line").hidden = !server;
@@ -901,8 +901,10 @@ function renderUpdate(u) {
     : `Je hebt nu versie ${u.version}.`;
   $("up-now").disabled = busy;
   $("up-now").textContent = busy ? "Bezig met bijwerken..." : `Bijwerken naar ${u.latest || "de nieuwste versie"}`;
-  $("up-later").hidden = busy || !!upFrom;
+  $("up-later").textContent = busy || upFrom ? "Sluiten" : "Later";   // always a way out, also while it works
   $("up-check").disabled = busy;
+  // Pressed "Nu bijwerken" but the server found nothing to install (or stopped): no longer waiting for a new version.
+  if (upFrom && u.version === upFrom && st.at >= upAt && ["uptodate", "waiting", "error"].includes(st.state)) upFrom = "";
   if (upFrom && u.version && u.version !== upFrom) {
     msg("up-msg", `Bijgewerkt naar ${u.version}. De pagina laadt opnieuw...`);
     upFrom = "";
@@ -912,7 +914,9 @@ function renderUpdate(u) {
   // and not again this visit after "Later".
   let later = "";
   try { later = sessionStorage.getItem("hub.up-later") || ""; } catch {}
-  const want = busy || !!upFrom || (newer && later !== u.latest);
+  // Only for a newer version, or while one you asked for installs. On the newest version it never opens, whatever the
+  // updater's files still say (a leftover update-now or an old "checking").
+  const want = !!upFrom || (newer && (busy || later !== u.latest));
   const other = ["news", "tour", "login"].some(id => $(id) && $(id).classList.contains("open")) || !!document.getElementById("splash");
   if (!want) $("up").classList.remove("open");
   else if (!other || $("up").classList.contains("open")) $("up").classList.add("open");
@@ -1345,6 +1349,7 @@ $("ph-add").onclick = async () => {
 };
 $("up-later").onclick = () => {
   try { sessionStorage.setItem("hub.up-later", upLatest); } catch {}
+  upFrom = "";   // closed: the page doesn't keep waiting for the new version
   $("up").classList.remove("open");
 };
 $("up-check").onclick = async () => {
@@ -1359,7 +1364,7 @@ $("up-now").onclick = async () => {
   const p = state.spotify && state.spotify.player;
   if (p && p.playing && !confirm("Er speelt muziek. De Hub start even opnieuw tijdens het bijwerken. Nu bijwerken?")) return;
   try {
-    upFrom = state.update.version;
+    upFrom = state.update.version; upAt = Date.now() / 1000 - 2;
     const r = await api("update", {});
     state.update = r.update;
     renderUpdate(r.update);

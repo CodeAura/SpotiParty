@@ -174,26 +174,52 @@ function renderNext(list, note) {
   el.hidden = !list.length && !note;
 }
 
-/** The cover's average colour, lifted to stay visible on the dark background (only when the image allows CORS). */
+/** The cover's main clear colour (not its average: red and blue would make a purple that isn't on the cover). The
+ *  cover in 24x24 dots; dark, pale and grey dots don't count; the rest go in hue groups of 15 degrees, weighed by how
+ *  vivid they are; the biggest group with its neighbours wins. A cover with (almost) no colour keeps SpotiParty's own
+ *  accent, and tells the Hub "808080": no colour, so the lights go soft white instead of a made-up colour. */
+function coverColor(data) {
+  const w = new Array(24).fill(0), sum = Array.from({ length: 24 }, () => [0, 0, 0]);
+  let vivid = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
+    if (max < .2 || sat < .3) continue;   // black, grey, white and pale dots: no colour of their own
+    const d = max - min;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    const k = Math.floor(((h * 60) + 360) % 360 / 15), wt = sat * max;
+    w[k] += wt; sum[k][0] += r * wt; sum[k][1] += g * wt; sum[k][2] += b * wt;
+    vivid++;
+  }
+  if (vivid < data.length / 4 * .04) return null;   // under 4% of the cover has colour: a black, white or grey cover
+  let best = 0, bestW = -1;
+  for (let k = 0; k < 24; k++) {
+    const t = w[(k + 23) % 24] + w[k] + w[(k + 1) % 24];
+    if (t > bestW) { bestW = t; best = k; }
+  }
+  const rgb = [0, 0, 0];
+  for (const k of [(best + 23) % 24, best, (best + 1) % 24]) for (let j = 0; j < 3; j++) rgb[j] += sum[k][j];
+  return rgb.map(v => v / bestW);   // 0..1
+}
 function accentFrom(url) {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
     try {
       const c = document.createElement("canvas");
-      c.width = c.height = 1;
+      c.width = c.height = 24;
       const g = c.getContext("2d");
-      g.drawImage(img, 0, 0, 1, 1);
-      const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
-      const max = Math.max(r, gr, b) / 255, min = Math.min(r, gr, b) / 255;
-      let h = 0;
-      if (max !== min) {
-        const d = max - min, R = r / 255, G = gr / 255, B = b / 255;
-        h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
-        h *= 60;
+      g.drawImage(img, 0, 0, 24, 24);
+      const col = coverColor(g.getImageData(0, 0, 24, 24).data);
+      if (!col) {
+        document.documentElement.style.removeProperty("--accent");
+        window.SP_COLOR = "808080";
+        return;
       }
-      const s = Math.max(max === 0 ? 0 : (max - min) / max, 0.55) * 100;
-      const hsl = `hsl(${(h + 360) % 360} ${s}% 58%)`;
+      const [r, gr, b] = col, max = Math.max(r, gr, b), min = Math.min(r, gr, b), d = max - min;
+      const h = max === r ? ((gr - b) / d) % 6 : max === gr ? (b - r) / d + 2 : (r - gr) / d + 4;
+      const s = Math.max(d / max, 0.55) * 100;   // lifted to stay visible on the dark background
+      const hsl = `hsl(${((h * 60) + 360) % 360} ${s}% 58%)`;
       document.documentElement.style.setProperty("--accent", hsl);
       g.fillStyle = hsl;   // the canvas turns it into #rrggbb: the Hub's party lights take this colour
       window.SP_COLOR = String(g.fillStyle).slice(1);

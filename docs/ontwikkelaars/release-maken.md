@@ -15,7 +15,7 @@ Een release op GitHub is voor drie dingen tegelijk de bron:
 | De **auto-updater** (Linux)  | `SpotiParty-linux-x86_64.AppImage`, met precies die naam |
 | **HACS** (Home Assistant)   | `spotiparty-card.js` als bijlage           |
 
-De nieuwste release is nu [**v3.18.4**](https://github.com/CodeAura/SpotiParty/releases/tag/v3.18.4), met `SpotiParty-Setup-3.18.4.exe`, de twee Mac-`.dmg`'s, `SpotiParty-linux-x86_64.AppImage` en `spotiparty-card.js`.
+De nieuwste release is nu [**v3.18.5**](https://github.com/CodeAura/SpotiParty/releases/tag/v3.18.5), met `SpotiParty-Setup-3.18.5.exe`, de twee Mac-`.dmg`'s, `SpotiParty-linux-x86_64.AppImage` en `spotiparty-card.js`.
 
 ## Stap voor stap
 

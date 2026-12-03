@@ -22,8 +22,15 @@ DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
 COLOR_MODES = {"hs", "xy", "rgb", "rgbw", "rgbww"}   # lights that can take the cover's colour (not only white)
 LAMP_L = 0.42               # the lamp's lightness: the screens' accent (58%) a bit darker, same hue and saturation
+WHITE = [255, 222, 190]     # a cover without colour (black, white, grey): soft warm white ...
+WHITE_DIM = 0.6             # ... at 60% of the chosen brightness
 BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
 ALERT_S = 8                 # an important notice blinks this long
+
+
+def grey(color):
+    """No colour of its own: the screens report 808080 for a black, white or grey cover."""
+    return colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)))[2] < 0.1
 
 
 def lamp_rgb(color):
@@ -124,7 +131,9 @@ class Lights:
 
     def _turn_on(self, color, bright, transition, flash=False):
         data = {"entity_id": self.c["ids"], "brightness_pct": round(bright), "transition": transition}
-        if color:
+        if color and grey(color):
+            data["rgb_color"], data["brightness_pct"] = WHITE, max(1, round(bright * WHITE_DIM))
+        elif color:
             data["rgb_color"] = lamp_rgb(color)
         if flash:
             data = {"entity_id": self.c["ids"], "flash": "long"}

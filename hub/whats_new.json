@@ -1,7 +1,17 @@
 {
-  "version": "3.18.4",
-  "title": "Nieuw in SpotiParty 3.18.4",
+  "version": "3.18.5",
+  "title": "Nieuw in SpotiParty 3.18.5",
   "items": [
+    [
+      "sparkles",
+      "De echte kleur van de hoes",
+      "Schermen en lampen nemen de belangrijkste kleur van de hoes, niet meer het gemiddelde. Bij een zwarte of grijze hoes geven de lampen zacht wit licht."
+    ],
+    [
+      "download",
+      "Update-venster opgelost",
+      "Het venster verschijnt alleen nog als er echt een nieuwere versie is, en je kunt het altijd sluiten."
+    ],
     [
       "sparkles",
       "Vollere lampkleuren",
@@ -16,16 +26,6 @@
       "lightbulb",
       "Lampen knipperen bij meldingen",
       "Staan je lampen aan, dan knipperen ze 2 keer bij een melding op het scherm. Bij Belangrijk knipperen ze 8 seconden lang."
-    ],
-    [
-      "lightbulb",
-      "Lampen via Home Assistant",
-      "Je lampen krijgen de kleur van de albumhoes, dimmen bij een pauze en knipperen bij bingo, de winnaar en middernacht. Met Uit staan ze weer zoals ervoor."
-    ],
-    [
-      "download",
-      "Update als venster",
-      "Staat er een nieuwe versie klaar, dan verschijnt er een venster met Bijwerken of Later. Zelf kijken kan onder Hub."
     ]
   ]
 }
