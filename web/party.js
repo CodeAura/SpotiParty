@@ -174,6 +174,18 @@ function renderNext(list, note) {
   el.hidden = !list.length && !note;
 }
 
+/** Side by side (a TV, a pc): cover, title, Hierna (up to 5 songs) and the bingo pill may together be taller than
+ *  the screen. Then the cover gets smaller, just enough that the column fits, instead of falling off the screen. */
+function fitSong() {
+  const stage = $("stage"), song = $("song"), cover = $("cover");
+  cover.style.maxWidth = "";
+  const cs = getComputedStyle(stage);
+  if (cs.flexDirection !== "row") return;   // standing: stacked, and Hierna is one song there
+  const over = song.offsetHeight - (stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+  if (over > 0) cover.style.maxWidth = Math.max(cover.offsetWidth - over, cover.offsetWidth * .4) + "px";
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(fitSong); ro.observe($("song")); ro.observe($("stage")); }
+
 /** The cover's main clear colour (not its average: red and blue would make a purple that isn't on the cover). The
  *  cover in 24x24 dots; dark, pale and grey dots don't count; the rest go in hue groups of 15 degrees, weighed by how
  *  vivid they are; the biggest group with its neighbours wins. A cover with (almost) no colour makes the accent a soft

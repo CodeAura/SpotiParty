@@ -1,7 +1,12 @@
 {
-  "version": "3.18.7",
-  "title": "Nieuw in SpotiParty 3.18.7",
+  "version": "3.18.8",
+  "title": "Nieuw in SpotiParty 3.18.8",
   "items": [
+    [
+      "list-music",
+      "Hierna past op de tv",
+      "Staan er 4 of 5 nummers in Hierna, dan wordt de hoes iets kleiner zodat alles op het scherm past."
+    ],
     [
       "lightbulb",
       "Koel wit bij witte hoezen",
@@ -21,11 +26,6 @@
       "sparkles",
       "Vollere lampkleuren",
       "Je lampen krijgen een diepere versie van de kleur van de hoes, in dezelfde kleurtoon. Geen flets pasteltintje meer."
-    ],
-    [
-      "lightbulb",
-      "Lampen kiezen",
-      "Kies je lampen uit een dropdown met vinkjes. Alleen lampen met kleur (RGB of RGBW) staan erin; heb je er veel, dan zoek je op naam."
     ]
   ]
 }

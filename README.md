@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.18.7](../../releases/tag/v3.18.7)** (nieuwste) | **Koel wit bij witte hoezen:** bij een witte hoes geven de lampen echt koel wit: RGBW-lampen alleen hun witte led, Hue-lampen 6500 K, RGB-lampen zo dicht mogelijk bij wit. Klik na het bijwerken één keer op Lampen ophalen. |
+| **[3.18.8](../../releases/tag/v3.18.8)** (nieuwste) | **Hierna past op de tv:** met 4 of 5 nummers in Hierna (en de bingo eronder) wordt de hoes iets kleiner, zodat alles op het scherm past en niets meer onder of boven wegvalt. |
+| [3.18.7](../../releases/tag/v3.18.7) | **Koel wit bij witte hoezen:** bij een witte hoes geven de lampen echt koel wit: RGBW-lampen alleen hun witte led, Hue-lampen 6500 K, RGB-lampen zo dicht mogelijk bij wit. Klik na het bijwerken één keer op Lampen ophalen. |
 | [3.18.6](../../releases/tag/v3.18.6) | **Wit bij zwarte hoezen:** bij een zwarte, witte of grijze hoes worden de voortgangsbalk, de golven en de andere accenten op het scherm zacht wit, net als de lampen. |
 | [3.18.5](../../releases/tag/v3.18.5) | **De echte kleur van de hoes:** schermen en lampen nemen de belangrijkste duidelijke kleur van de hoes in plaats van het gemiddelde, dus geen paars meer bij een rood-blauwe hoes. Bij een zwarte, witte of grijze hoes geven de lampen zacht wit licht. Het update-venster verschijnt alleen nog als er echt een nieuwere versie is en is altijd te sluiten. |
 | [3.18.4](../../releases/tag/v3.18.4) | **Vollere lampkleuren:** de lampen krijgen een diepere versie van de kleur van de hoes, in dezelfde kleurtoon, in plaats van een flets pasteltintje. |
@@ -301,11 +302,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.18.7)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.18.8)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.18.7.exe`](../../releases/download/v3.18.7/SpotiParty-Setup-3.18.7.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.18.8.exe`](../../releases/download/v3.18.8/SpotiParty-Setup-3.18.8.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder
