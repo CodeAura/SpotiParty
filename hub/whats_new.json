@@ -1,7 +1,12 @@
 {
-  "version": "3.18.3",
-  "title": "Nieuw in SpotiParty 3.18.3",
+  "version": "3.18.4",
+  "title": "Nieuw in SpotiParty 3.18.4",
   "items": [
+    [
+      "sparkles",
+      "Vollere lampkleuren",
+      "Je lampen krijgen een diepere versie van de kleur van de hoes, in dezelfde kleurtoon. Geen flets pasteltintje meer."
+    ],
     [
       "lightbulb",
       "Lampen kiezen",
@@ -21,11 +26,6 @@
       "download",
       "Update als venster",
       "Staat er een nieuwe versie klaar, dan verschijnt er een venster met Bijwerken of Later. Zelf kijken kan onder Hub."
-    ],
-    [
-      "sliders-horizontal",
-      "Een logischer dashboard",
-      "Feest is opgesplitst in Spellen, Berichten & foto's, Scherm & songtekst en Skip-stemmen. Updates staat bovenaan."
     ]
   ]
 }

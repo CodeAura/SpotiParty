@@ -9,6 +9,7 @@ screens makes them blink twice; an important one (Belangrijk) for 8 seconds.
 Every call to Home Assistant runs in the background or outside the Hub's lock: a slow Home Assistant never slows the
 screens. The token stays in hub.json and never goes back to the dashboard.
 """
+import colorsys
 import json
 import re
 import threading
@@ -20,8 +21,16 @@ SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" pu
 DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
 COLOR_MODES = {"hs", "xy", "rgb", "rgbw", "rgbww"}   # lights that can take the cover's colour (not only white)
+LAMP_L = 0.42               # the lamp's lightness: the screens' accent (58%) a bit darker, same hue and saturation
 BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
 ALERT_S = 8                 # an important notice blinks this long
+
+
+def lamp_rgb(color):
+    """The cover's colour (rrggbb, light enough for text on the screens) as the lamp's: darker, same hue and saturation,
+    so the light is a deep version of the cover's colour instead of a pale one."""
+    h, _, s = colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+    return [round(v * 255) for v in colorsys.hls_to_rgb(h, LAMP_L, s)]
 
 
 class LightsError(Exception):
@@ -116,7 +125,7 @@ class Lights:
     def _turn_on(self, color, bright, transition, flash=False):
         data = {"entity_id": self.c["ids"], "brightness_pct": round(bright), "transition": transition}
         if color:
-            data["rgb_color"] = [int(color[i:i + 2], 16) for i in (0, 2, 4)]
+            data["rgb_color"] = lamp_rgb(color)
         if flash:
             data = {"entity_id": self.c["ids"], "flash": "long"}
         self._call("POST", "/api/services/light/turn_on", data)
