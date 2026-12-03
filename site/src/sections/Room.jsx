@@ -1,6 +1,6 @@
 // "Zo werkt het in je woonkamer": a small 3D living room (three.js, loaded only when the section comes near) with
 // SpotiParty on the TV, a floor lamp that takes the colour of the cover like the Hub's Home Assistant lights, a sofa
-// and a phone on the table. The steps below it switch what the TV shows; the lamp dims on a pause and flashes for
+// and a phone on the table. Pinned like "Wat je ziet": scrolling walks through the steps beside it; the lamp dims on a pause and flashes for
 // the winner, as the real Hub does.
 import { useEffect, useRef, useState } from "react";
 import Pic from "../components/Pic.jsx";
@@ -15,14 +15,11 @@ const STEPS = [
   { img: "next", mode: "pause", title: "Pauze", text: "Pauzeer je de muziek of start je een korte pauze, dan dimmen de lampen mee." },
   { img: "winner", mode: "flash", title: "De winnaar van de avond", text: "Quiz, bingo en stemmen tellen op. Bij de winnaar knipperen de lampen." },
 ];
-const STEP_MS = 5500;
-
 export function Room() {
   const root = useRef(null), box = useRef(null), canvas = useRef(null), scene = useRef(null);
   const [step, setStep] = useState(0);
   const stepNow = useRef(0);
   stepNow.current = step;
-  const [auto, setAuto] = useState(true);
   const [failed, setFailed] = useState(false);
 
   // Build the room once the section comes near; stop drawing while it is off screen.
@@ -44,51 +41,60 @@ export function Room() {
 
   useEffect(() => { scene.current?.show(STEPS[step]); }, [step]);
 
-  // The heading, the stage and the steps come in as the section scrolls into view.
+  // Like "Wat je ziet": the room stays put while you scroll, and the scroll walks through the steps beside it.
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".room .sec-head > *", { y: 30, opacity: 0, stagger: 0.1, duration: 0.9, ease: "power3.out",
-        scrollTrigger: { trigger: ".room .sec-head", start: "top 85%" } });
-      gsap.from(".room-stage", { y: 60, scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out",
-        scrollTrigger: { trigger: ".room-stage", start: "top 90%" } });
-      gsap.from(".room-steps button", { y: 20, opacity: 0, stagger: 0.06, duration: 0.6, ease: "back.out(1.6)",
-        scrollTrigger: { trigger: ".room-steps", start: "top 92%" } });
+      const items = gsap.utils.toArray(".room-item");
+      const dots = gsap.utils.toArray(".room-dots i");
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.out", duration: 0.5 },
+        scrollTrigger: {
+          trigger: ".room-pin", start: "top top", end: () => "+=" + window.innerHeight * (STEPS.length - 1) * 0.8,
+          pin: true, scrub: 0.8,
+          onUpdate: (self) => {
+            const on = Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length));
+            dots.forEach((d, i) => d.classList.toggle("on", i === on));
+            if (on !== stepNow.current) setStep(on);
+          },
+        },
+      });
+      items.forEach((item, i) => {
+        if (i > 0) tl.to(items[i - 1], { opacity: 0, y: -24 }, `s${i}`);
+        // The first step is there before the pin starts; the others come in as you scroll.
+        if (i) tl.fromTo(item, { opacity: 0, y: 30 }, { opacity: 1, y: 0 }, `s${i}+=0.25`);
+        else gsap.set(item, { opacity: 1 });
+        tl.to({}, { duration: 0.6 });
+      });
+    });
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      gsap.set(".room-item", { position: "static", opacity: 1, marginBottom: 24 });
     });
   }, { scope: root });
 
-  // A new step: the text below the room slides in.
-  useGSAP(() => {
-    if (!reduced()) gsap.fromTo(".room-text", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" });
-  }, { scope: root, dependencies: [step] });
-  useEffect(() => {
-    if (!auto || reduced()) return;
-    const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), STEP_MS);
-    return () => clearTimeout(t);
-  }, [step, auto]);
-
   return (
-    <section ref={root} id="woonkamer" className="room">
-      <div className="wrap center sec-head">
-        <span className="eyebrow">Zo werkt het</span>
-        <h2>Jouw woonkamer, maar dan feest</h2>
-        <p className="lead">De tv toont wat er speelt, je gasten doen mee vanaf de bank, en met Home Assistant kleurt de lamp mee met de muziek.</p>
-      </div>
-      <div className="wrap">
-        <div ref={box} className="room-stage">
-          {failed
-            ? <Pic name={STEPS[step].img} width="1600" height="900" alt="Het SpotiParty-scherm op de tv" />
-            : <canvas ref={canvas} aria-label={`Een woonkamer met een bank, een staande lamp en SpotiParty op de tv: ${STEPS[step].title}`} role="img" />}
+    <section ref={root} id="woonkamer" className="room" aria-labelledby="room-title">
+      <div className="room-pin">
+        <div className="wrap room-grid">
+          <div ref={box} className="room-stage">
+            {failed
+              ? <Pic name={STEPS[step].img} width="1600" height="900" alt="Het SpotiParty-scherm op de tv" />
+              : <canvas ref={canvas} aria-label={`Een woonkamer met een bank, een staande lamp en SpotiParty op de tv: ${STEPS[step].title}`} role="img" />}
+          </div>
+          <div>
+            <span className="eyebrow" id="room-title">Zo werkt het in je woonkamer</span>
+            <div className="room-items">
+              {STEPS.map((s, i) => (
+                <div key={i} className="explain-item room-item">
+                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              ))}
+            </div>
+            <div className="explain-dots room-dots" aria-hidden="true">{STEPS.map((_, i) => <i key={i} className={i ? "" : "on"} />)}</div>
+          </div>
         </div>
-        <div className="room-steps" role="tablist" aria-label="Wat er op de tv gebeurt">
-          {STEPS.map((s, i) => (
-            <button key={s.title} role="tab" aria-selected={i === step} className={i === step ? "on" : ""}
-              onClick={() => { setAuto(false); setStep(i); }}>
-              <span className="n">{i + 1}</span>{s.title}
-            </button>
-          ))}
-        </div>
-        <p className="room-text" aria-live="polite">{STEPS[step].text}</p>
       </div>
     </section>
   );
@@ -235,8 +241,9 @@ function build(THREE, canvas, box, api) {
 
   // Scrolling in, the camera comes down from the doorway to behind the sofa. Lenis already smooths the scroll, so
   // the camera follows it one to one (scrub: true) instead of lagging behind a second time.
+  // The camera comes in while the room scrolls up, and is close by the time it pins.
   const dolly = still ? null : gsap.to(cur, { dolly: 1, ease: "none",
-    scrollTrigger: { trigger: box, start: "top bottom", end: "center 55%", scrub: true } });
+    scrollTrigger: { trigger: box.closest(".room"), start: "top bottom", end: "top top", scrub: true } });
 
   // Lenis' scroll speed moves the camera too: it lifts and tilts a little while you scroll, and settles when you stop.
   const swing = { v: 0 };
