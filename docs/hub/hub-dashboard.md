@@ -38,9 +38,11 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 ## Hoe het dashboard is ingedeeld
 
-Bovenaan staan de **Schermen**, daaronder **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna
-**Muziek bedienen**, **Spotify Jam** en **Melding op het scherm** naast elkaar, en daaronder **Feest** (twee kolommen breed)
-met rechts **Decoratie**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een tablet zijn het twee kolommen, op een telefoon één.
+Helemaal bovenaan staat **Updates** als er een nieuwe versie is (alleen bij een Hub op een server). Daaronder de
+**Schermen**, en **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna **Muziek bedienen**, **Spotify Jam**
+en **Melding op het scherm** naast elkaar, daaronder **Spellen** (twee kolommen breed) en **Berichten & foto's** met
+**Scherm & songtekst**. Rechts staan **Skip-stemmen**, **Decoratie**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een
+tablet zijn het twee kolommen, op een telefoon één.
 
 ## De eerste keer: uitleg en "Aan de slag"
 
@@ -48,7 +50,7 @@ met rechts **Decoratie**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een ta
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** bovenaan staat wat er nog moet gebeuren voor een werkend feest: Spotify koppelen, een scherm verbinden, de Jam-link en iets voor je gasten aanzetten. Met de knop bij een stap ga je meteen naar de goede plek. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
-* **Snel naar een onderdeel:** met de links in de kop (Schermen, Muziek, Jam, Melding, Feest, Decoratie, Pauze, Wifi, Hub).
+* **Snel naar een onderdeel:** met de links in de kop (Schermen, Muziek, Jam, Melding, Spellen, Berichten, Songtekst, Skippen, Decoratie, Pauze, Wifi, Hub).
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 
@@ -92,7 +94,11 @@ Draaien jij en je huisgenoot of partner allebei muziek? Koppel dan meerdere acco
 De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op een ander account muziek, dan verandert er op de schermen niets tot je in het dashboard op dat account tikt.
 
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
-* **🎉 Feest**: hoeveel komende nummers de schermen tonen, 👎 Skip-stemmen en 🎤 _Raad het nummer_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
+* **⬇️ Updates** (bovenaan, als er een nieuwe versie is): de versie en **Bijwerken**.
+* **🎉 Spellen**: 🎤 _Raad het nummer_, de afspeellijst voor de spellen, _Stem het volgende nummer_, _Muziekbingo_ en de _Stand van de avond_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
+* **💬 Berichten & foto's**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow.
+* **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
+* **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
 * **✨ Decoratie**: feestversiering op de schermen en de gastenpagina, vanzelf op de feestdagen of zelf gekozen. Met **Voorbeeld** zie je in het dashboard hoe het eruitziet. Zie [Decoratie](feestspellen.md).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.

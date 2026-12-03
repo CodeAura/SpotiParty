@@ -1,7 +1,12 @@
 {
-  "version": "3.15.0",
-  "title": "Nieuw in SpotiParty 3.15.0",
+  "version": "3.16.0",
+  "title": "Nieuw in SpotiParty 3.16.0",
   "items": [
+    [
+      "sliders-horizontal",
+      "Een logischer dashboard",
+      "Feest is opgesplitst in Spellen, Berichten & foto's, Scherm & songtekst en Skip-stemmen. Updates staat bovenaan."
+    ],
     [
       "sparkles",
       "Decoratie apart",
@@ -21,11 +26,6 @@
       "party-popper",
       "Feestdagen het hele jaar",
       "Nieuwe decoraties voor Koningsdag, carnaval, Halloween en een verjaardag. Vanzelf op de feestdagen, of kies het zelf bij Decoratie."
-    ],
-    [
-      "grid-3x3",
-      "Bingo onder Hierna",
-      "Op het scherm staat de muziekbingo nu als balkje onder Hierna: hoeveel nummers er gespeeld zijn en hoeveel gasten meedoen."
     ]
   ]
 }

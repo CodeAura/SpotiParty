@@ -28,7 +28,7 @@ Zoek hieronder de melding of het probleem dat je ziet.
 | _INVALID\_CLIENT: Invalid redirect URI_                            | De Redirect URI in je Spotify-app wijkt een teken af. Gebruik precies `http://127.0.0.1:8770/spotify/callback` (het dashboard toont hem). Gebruik nooit `localhost`.    |
 | _Geen toegang_ of _forbidden_                                      | Het account staat niet onder **User Management** van je Spotify-app. Voeg het toe (maximaal vijf accounts).                                                             |
 | Inloggen werkte eerst wel, nu niet meer                            | Sinds 2026 stopt een app in Development Mode zodra de **Premium** van de eigenaar afloopt. Controleer het abonnement van het account waarmee je de app hebt gemaakt.    |
-| De komende nummers blijven leeg                                    | De wachtrij is leeg, **Komende nummers** staat op _Geen_ (dashboard → **🎉 Feest**), of een ander account speelt dan het account dat aan de Hub gekoppeld is.          |
+| De komende nummers blijven leeg                                    | De wachtrij is leeg, **Komende nummers** staat op _Geen_ (dashboard → **📺 Scherm & songtekst**), of een ander account speelt dan het account dat aan de Hub gekoppeld is.          |
 | Na het inloggen op je telefoon opent `127.0.0.1` niet              | Dat hoort zo. Kopieer het hele adres uit de adresbalk, plak het in het dashboard en klik **Koppelen**.                                                                 |
 
 ## Songteksten

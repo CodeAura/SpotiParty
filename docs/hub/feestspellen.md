@@ -5,7 +5,7 @@ icon: party-horn
 
 # Feestspellen
 
-Sinds versie 2.6.0 kunnen je gasten meedoen vanaf hun eigen telefoon. Je stelt alles in bij **🎉 Feest** in het [Hub-dashboard](hub-dashboard.md). Het werkt op de Windows-app, de Android TV-app, de Raspberry Pi en de Home Assistant-kaart.
+Sinds versie 2.6.0 kunnen je gasten meedoen vanaf hun eigen telefoon. Je stelt alles in het [Hub-dashboard](hub-dashboard.md) in, bij **🎉 Spellen**, **💬 Berichten & foto's**, **📺 Scherm & songtekst** en **👎 Skip-stemmen**. Het werkt op de Windows-app, de Android TV-app, de Raspberry Pi en de Home Assistant-kaart.
 
 {% hint style="info" %}
 De feestspellen werken met het Spotify-account dat je aan de Hub hebt gekoppeld. Zie [Je eigen Spotify-app maken](../aan-de-slag/spotify-app.md).

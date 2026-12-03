@@ -24,16 +24,18 @@
   .side { display: contents; }   /* on a PC: one column of its own (see below) */
   @media (min-width: 760px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas: "music jam" "notice break" "party party" "decor wifi" "hub hub"; }
+      grid-template-areas: "music jam" "notice break" "party party" "msgs screen" "msgs skip" "decor wifi" "hub hub"; }
     #s-music { grid-area: music; } #s-jam { grid-area: jam; } #s-notice { grid-area: notice; }
-    #s-party { grid-area: party; } #s-break { grid-area: break; } #s-decor { grid-area: decor; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; }
-    /* Feest is two columns wide; its parts flow over two columns inside it. */
+    #s-party { grid-area: party; } #s-break { grid-area: break; } #s-decor { grid-area: decor; }
+    #s-msgs { grid-area: msgs; } #s-screen { grid-area: screen; } #s-skip { grid-area: skip; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; }
+    /* Spellen is two columns wide; its parts flow over two columns inside it. */
     .party-body { columns: 2; column-gap: 32px; }
     .party-body > div { break-inside: avoid; }
   }
   @media (min-width: 1200px) {
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-areas: "music jam notice" "party party side"; }
+      grid-template-areas: "music jam notice" "party party side" "msgs screen side";
+      grid-template-rows: auto auto 1fr; }   /* the long right column stretches the last row, not the one under Spellen */
     .side { display: flex; flex-direction: column; gap: 16px; grid-area: side; }
   }
   /* The dashboard's top strip: the party at a glance. */
@@ -249,7 +251,7 @@
   <h1><i data-icon="sliders-horizontal"></i>SpotiParty Hub <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <nav aria-label="Naar een onderdeel">
     <a href="#s-screens">Schermen</a><a href="#s-music">Muziek</a><a href="#s-jam">Jam</a><a href="#s-notice">Melding</a>
-    <a href="#s-party">Feest</a><a href="#s-decor">Decoratie</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
+    <a href="#s-party">Spellen</a><a href="#s-msgs">Berichten</a><a href="#s-screen">Songtekst</a><a href="#s-skip">Skippen</a><a href="#s-decor">Decoratie</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
   </nav>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
@@ -263,6 +265,13 @@
     <div class="kpi"><div class="n" id="k-photos">0</div><div class="l"><i data-icon="images"></i>Foto's in het album</div></div>
   </div>
 
+  <section class="wide" id="up" hidden>
+      <h2><i data-icon="download"></i>Updates <small id="up-ver"></small></h2>
+      <p id="up-text"></p>
+      <div class="row"><button class="go" id="up-now">Nu bijwerken</button></div>
+      <div class="msg" id="up-msg"></div>
+      <p style="font-size:13px">Elke nacht rond 04:30 kijkt de server zelf naar een nieuwe versie (niet als er muziek speelt).</p>
+    </section>
   <section class="wide" id="s-screens">
     <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
     <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
@@ -331,28 +340,13 @@
     <p>In Spotify: Jam starten, <b>Gasten mogen afspelen bedienen</b> uit, dan <b>Uitnodigen → Link kopiëren</b>.</p>
   </section>
   <section id="s-party">
-    <h2><i data-icon="party-popper"></i>Feest <small id="p-live"></small></h2>
+    <h2><i data-icon="party-popper"></i>Spellen <small id="p-live"></small></h2>
     <div class="party-body">
     <div>
     <div class="wifi">
       <div>
-        <label for="p-upnext">Komende nummers op het scherm</label>
-        <select id="p-upnext">
-          <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
-          <option value="3">3</option>
-        </select>
-        <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
-        <label for="p-lyric">Songtekst later tonen</label>
-        <select id="p-lyric">
-          <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
-          <option value="1500">1,5 seconde</option><option value="2000">2 seconden</option><option value="3000">3 seconden</option>
-        </select>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Loopt de tekst voor op wat je hoort? Spotify meldt de plek in het nummer iets eerder dan je speaker hem laat horen.</p>
-        <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
-        <label class="check"><input type="checkbox" id="p-auto"> Stemmen nodig automatisch: meer dan de helft van de gasten met de gastenpagina open</label>
-        <div class="row" id="p-need-row"><label>Stemmen nodig<input id="p-need" type="number" min="1" max="50" value="3" inputmode="numeric"></label></div>
-        <div class="row"><button class="go" id="p-save">Opslaan</button></div>
-        <div class="msg" id="p-msg"></div>
+        <p>De spellen voor je gasten. Ze doen mee op hun telefoon: ze scannen de QR-code op het scherm (of hiernaast) en
+          moeten op hetzelfde netwerk zitten als de Hub.</p>
       </div>
       <div style="flex:0 0 auto;text-align:center">
         <canvas id="guest-qr" width="280" height="280" title="De gastenpagina"></canvas>
@@ -398,8 +392,18 @@
       <div class="msg" id="bg-msg"></div>
     </div>
 
+
     <div class="gm">
-      <h2><i data-icon="message-square-text"></i>Berichten van gasten</h2>
+      <h2><i data-icon="trophy"></i>Stand van de avond</h2>
+      <p>De punten van alle spellen bij elkaar. Aan het eind van het feest zet je de winnaar groot op de schermen.</p>
+      <div id="sc-board"></div>
+      <div class="row"><button id="sc-stand">Tussenstand tonen</button><button class="go" id="sc-show">Winnaar tonen</button><button id="q-reset">Nieuw feest</button></div>
+      <div class="msg" id="sc-msg"></div>
+    </div>
+    </div>
+  </section>
+  <section id="s-msgs">
+      <h2><i data-icon="message-square-text"></i>Berichten &amp; foto's</h2>
       <label class="check"><input type="checkbox" id="ms-on"> Gasten mogen een berichtje sturen</label>
       <label class="check"><input type="checkbox" id="ms-auto"> Zonder goedkeuring: meteen op het scherm</label>
       <label class="check"><input type="checkbox" id="ms-photos"> Gasten mogen een foto meesturen</label>
@@ -425,18 +429,24 @@
       </div>
       <div class="msgs" id="ms-list"></div>
       <div class="msg" id="ms-msg"></div>
-    </div>
-
-    <div class="gm">
-      <h2><i data-icon="trophy"></i>Stand van de avond</h2>
-      <p>De punten van alle spellen bij elkaar. Aan het eind van het feest zet je de winnaar groot op de schermen.</p>
-      <div id="sc-board"></div>
-      <div class="row"><button id="sc-stand">Tussenstand tonen</button><button class="go" id="sc-show">Winnaar tonen</button><button id="q-reset">Nieuw feest</button></div>
-      <div class="msg" id="sc-msg"></div>
-    </div>
-    </div>
-    <p>Gasten scannen de QR-code op het scherm (of hiernaast) om mee te doen. Ze moeten op hetzelfde netwerk zitten als
-      de Hub.</p>
+    </section>
+  <section id="s-screen">
+    <h2><i data-icon="tv"></i>Scherm &amp; songtekst</h2>
+    <p>Wat de schermen naast het nummer laten zien.</p>
+    <label for="p-upnext">Komende nummers op het scherm</label>
+    <select id="p-upnext">
+      <option value="0">Geen</option><option value="1">1 (alleen "Hierna")</option>
+      <option value="3">3</option>
+    </select>
+    <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
+    <label for="p-lyric">Songtekst later tonen</label>
+    <select id="p-lyric">
+      <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
+      <option value="1500">1,5 seconde</option><option value="2000">2 seconden</option><option value="3000">3 seconden</option>
+    </select>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Loopt de tekst voor op wat je hoort? Spotify meldt de plek in het nummer iets eerder dan je speaker hem laat horen.</p>
+    <div class="row"><button class="go" id="p-save">Opslaan</button></div>
+    <div class="msg" id="p-msg"></div>
   </section>
   <section id="s-notice">
     <h2><i data-icon="message-square-text"></i>Melding op het scherm</h2>
@@ -458,6 +468,15 @@
     <div class="msg" id="n-msg"></div>
   </section>
   <div class="side">
+  <section id="s-skip">
+    <h2><i data-icon="thumbs-down"></i>Skip-stemmen <small id="v-live"></small></h2>
+    <p>Gasten stemmen op hun telefoon om het nummer over te slaan. Zijn er genoeg stemmen, dan slaat de Hub het over.</p>
+    <label class="check"><input type="checkbox" id="p-vote"> Gasten mogen stemmen om over te slaan</label>
+    <label class="check"><input type="checkbox" id="p-auto"> Stemmen nodig automatisch: meer dan de helft van de gasten met de gastenpagina open</label>
+    <div class="row" id="p-need-row"><label>Stemmen nodig<input id="p-need" type="number" min="1" max="50" value="3" inputmode="numeric"></label></div>
+    <div class="row"><button class="go" id="v-save">Opslaan</button></div>
+    <div class="msg" id="v-msg"></div>
+  </section>
   <section id="s-decor">
     <h2><i data-icon="sparkles"></i>Decoratie <small id="d-live"></small></h2>
     <p>Feestversiering op de schermen en de gastenpagina: een slinger bovenaan, iets in de lucht en een hoedje op het logo.</p>
@@ -525,13 +544,6 @@
     <div class="row"><button id="h-save">Opslaan</button><button id="h-logout">Uitloggen</button></div>
     <div class="msg" id="h-msg"></div>
     <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
-    <div class="gm" id="up" hidden>
-      <h2><i data-icon="download"></i>Updates <small id="up-ver"></small></h2>
-      <p id="up-text"></p>
-      <div class="row"><button class="go" id="up-now">Nu bijwerken</button></div>
-      <div class="msg" id="up-msg"></div>
-      <p style="font-size:13px">Elke nacht rond 04:30 kijkt de server zelf naar een nieuwe versie (niet als er muziek speelt).</p>
-    </div>
   </section>
   </div>
   </div>
@@ -1035,9 +1047,9 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.vote_on ? `skip ${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed}` : "", pa.quiz_on ? "quiz" : "",
-    pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : "", pa.msgs && pa.msgs.length ? `${pa.msgs.length} berichten` : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
+  $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
   $("q-toggle").textContent = pa.quiz_on ? "Quiz stoppen" : "Quiz starten";
   $("q-toggle").className = pa.quiz_on ? "bad" : "go";
@@ -1236,10 +1248,17 @@ $("d-preview").onclick = () => {
 };
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
-    msg("p-msg", $("p-vote").checked ? "Opgeslagen. De QR-code op de schermen leidt nu naar de gastenpagina." : "Opgeslagen.");
+    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked });
+    msg("p-msg", "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }
+};
+$("v-save").onclick = async () => {
+  try {
+    await api("party", { vote_on: $("p-vote").checked, vote_needed: $("p-auto").checked ? 0 : +$("p-need").value });
+    msg("v-msg", $("p-vote").checked ? "Opgeslagen. De QR-code op de schermen leidt nu naar de gastenpagina." : "Opgeslagen.");
+    refresh();
+  } catch (e) { msg("v-msg", e.message, true); }
 };
 $("q-toggle").onclick = async () => {
   const on = !(state.party && state.party.quiz_on);
@@ -1297,7 +1316,7 @@ function renderStart() {
       go: "s-jam", btn: "Naar Jam" },
     { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo),
       title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
-      go: "s-party", btn: "Naar Feest" },
+      go: "s-party", btn: "Naar Spellen" },
   ];
   const n = steps.filter(x => x.done).length;
   const box = $("start");
@@ -1353,6 +1372,8 @@ const Tour = (() => {
     { title: "Welkom bij je SpotiParty Hub", icon: "sparkles",
       text: `<p>Vanaf hier bedien je alle schermen, de muziek en de feestspellen. In een minuut laten we zien waar alles staat.</p>
         <p style="margin-top:8px">Je kunt deze uitleg altijd terugzien met <b>Uitleg</b> rechtsboven.</p>` },
+    { el: "up", title: "Updates", icon: "download",
+      text: `<p>Is er een nieuwe versie, dan zie je dat hier bovenaan. Met <b>Bijwerken</b> installeert de Hub hem zelf; elke nacht kijkt hij ook vanzelf.</p>` },
     { el: "s-screens", title: "Schermen", icon: "monitor",
       text: `<p>Alle schermen die met deze Hub verbonden zijn: je tv, pc, Raspberry Pi of Home Assistant.</p>
         <ul><li><b>Aanwijzen</b> laat het scherm even oplichten, zodat je ziet welke het is.</li>
@@ -1366,10 +1387,17 @@ const Tour = (() => {
       text: `<p>Start een Jam in Spotify, kopieer de link en plak hem hier. Alle schermen tonen dan dezelfde QR-code: gasten scannen hem en zetten hun eigen nummers in de wachtrij.</p>` },
     { el: "s-notice", title: "Melding op het scherm", icon: "message-square-text",
       text: `<p>Zet een bericht groot op de schermen, zoals <i>"De pizza's zijn er!"</i>. Kies een stijl, hoe lang en op welke schermen.</p>` },
-    { el: "s-party", title: "Feest", icon: "party-popper",
+    { el: "s-party", title: "Spellen", icon: "party-popper",
       text: `<p>De spellen voor je gasten. Ze doen mee op hun telefoon via de QR-code op het scherm.</p>
         <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Stem het volgende nummer</b> en <b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
-        <li><b>Berichten</b>: jij keurt ze goed voor ze op het scherm komen.</li><li><b>Stand van de avond</b>: zet aan het eind de winnaar groot in beeld.</li></ul>` },
+        <li><b>Stand van de avond</b>: zet aan het eind de winnaar groot in beeld.</li></ul>` },
+    { el: "s-msgs", title: "Berichten & foto's", icon: "message-square-text",
+      text: `<p>Gasten sturen een berichtje, eventueel met een foto. Jij keurt ze goed voor ze op het scherm komen, of zet ze meteen door.</p>
+        <p style="margin-top:8px">Foto's komen in het fotoalbum: zet het als slideshow op de schermen, of voeg zelf een foto toe.</p>` },
+    { el: "s-screen", title: "Scherm & songtekst", icon: "tv",
+      text: `<p>Hoeveel komende nummers de schermen tonen, of er songteksten op staan, en of de songtekst wat later moet komen als hij voorloopt op je speakers.</p>` },
+    { el: "s-skip", title: "Skip-stemmen", icon: "thumbs-down",
+      text: `<p>Laat gasten stemmen om het nummer over te slaan. Kies hoeveel stemmen er nodig zijn, of laat de Hub dat uitrekenen.</p>` },
     { el: "s-decor", title: "Decoratie", icon: "sparkles",
       text: `<p>Feestversiering op de schermen en de gastenpagina: kerst, oud &amp; nieuw (met het aftellen naar middernacht), Koningsdag, carnaval, Halloween of een verjaardag.</p>
         <p style="margin-top:8px">Op <b>Automatisch</b> komt de versiering vanzelf op de feestdagen. Met <b>Voorbeeld</b> zie je hier hoe het eruitziet.</p>` },
