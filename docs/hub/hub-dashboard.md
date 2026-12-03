@@ -109,7 +109,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 
 Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampen meenemen in het feest:
 
-* ze krijgen **de kleur van de albumhoes** van het nummer dat speelt (de belangrijkste kleur; bij een zwarte, witte of grijze hoes zacht wit licht), en gaan rustig over bij elk nieuw nummer;
+* ze krijgen **de kleur van de albumhoes** van het nummer dat speelt (de belangrijkste kleur; bij een witte hoes koel wit, bij een zwarte of grijze hoes zacht warm wit), en gaan rustig over bij elk nieuw nummer;
 * ze **dimmen** als de muziek gepauzeerd is of tijdens een **Korte pauze**;
 * ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond;
 * bij een nieuwe **melding op het scherm** knipperen ze 2 keer, bij een melding op **Belangrijk** 8 seconden lang.

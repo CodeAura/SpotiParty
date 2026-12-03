@@ -177,7 +177,8 @@ function renderNext(list, note) {
 /** The cover's main clear colour (not its average: red and blue would make a purple that isn't on the cover). The
  *  cover in 24x24 dots; dark, pale and grey dots don't count; the rest go in hue groups of 15 degrees, weighed by how
  *  vivid they are; the biggest group with its neighbours wins. A cover with (almost) no colour makes the accent a soft
- *  white, and tells the Hub "808080": no colour, so the lights go soft white instead of a made-up colour. */
+ *  white, and tells the Hub "ffffff" for a light cover (the lights go cool white) or "808080" for a dark or grey one
+ *  (soft warm white): no made-up colour. */
 function coverColor(data) {
   const w = new Array(24).fill(0), sum = Array.from({ length: 24 }, () => [0, 0, 0]);
   let vivid = 0;
@@ -210,10 +211,12 @@ function accentFrom(url) {
       c.width = c.height = 24;
       const g = c.getContext("2d");
       g.drawImage(img, 0, 0, 24, 24);
-      const col = coverColor(g.getImageData(0, 0, 24, 24).data);
+      const data = g.getImageData(0, 0, 24, 24).data, col = coverColor(data);
       if (!col) {
         document.documentElement.style.setProperty("--accent", "#e9e6e1");   // a soft white, like the lights
-        window.SP_COLOR = "808080";
+        let light = 0;   // the cover's average lightness, 0..255
+        for (let i = 0; i < data.length; i += 4) light += (data[i] + data[i + 1] + data[i + 2]) / 3;
+        window.SP_COLOR = light / (data.length / 4) > 150 ? "ffffff" : "808080";
         return;
       }
       const [r, gr, b] = col, max = Math.max(r, gr, b), min = Math.min(r, gr, b), d = max - min;

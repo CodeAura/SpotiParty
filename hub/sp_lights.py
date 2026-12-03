@@ -22,14 +22,15 @@ DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
 COLOR_MODES = {"hs", "xy", "rgb", "rgbw", "rgbww"}   # lights that can take the cover's colour (not only white)
 LAMP_L = 0.42               # the lamp's lightness: the screens' accent (58%) a bit darker, same hue and saturation
-WHITE = [255, 222, 190]     # a cover without colour (black, white, grey): soft warm white ...
+WHITE = [255, 222, 190]     # a black or grey cover: soft warm white ...
 WHITE_DIM = 0.6             # ... at 60% of the chosen brightness
+COOL_K = 6500               # a white cover: cool white (the white LED on RGBW lights, 6500 K on Hue-like lights)
 BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
 ALERT_S = 8                 # an important notice blinks this long
 
 
 def grey(color):
-    """No colour of its own: the screens report 808080 for a black, white or grey cover."""
+    """No colour of its own: the screens report ffffff for a white cover, 808080 for a black or grey one."""
     return colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)))[2] < 0.1
 
 
@@ -101,7 +102,8 @@ class Lights:
         """Every colour light (RGB/RGBW) in Home Assistant: [{id, name}], by name. White-only lights can't follow
         the cover, so they aren't offered, and lights picked before that aren't colour lights drop out."""
         states = self._call("GET", "/api/states")
-        found = sorted(({"id": s["entity_id"], "name": s["attributes"].get("friendly_name") or s["entity_id"]}
+        found = sorted(({"id": s["entity_id"], "name": s["attributes"].get("friendly_name") or s["entity_id"],
+                         "modes": sorted(s["attributes"].get("supported_color_modes") or [])}
                         for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("light.")
                         and isinstance(s.get("attributes"), dict)
                         and COLOR_MODES & set(s["attributes"].get("supported_color_modes") or [])),
@@ -129,15 +131,34 @@ class Lights:
                 self._call("POST", "/api/services/scene/turn_on", {"entity_id": "scene." + SCENE, "transition": 2})
         self.save()
 
+    def _cool_white(self, bright, transition):
+        """A white cover: the coolest real white each light has. RGBW(W): only its white LED; a light with colour
+        temperature (Hue): 6500 K; an RGB-only light: full red, green and blue, as near to white as it gets."""
+        modes = {f["id"]: set(f.get("modes") or []) for f in self.c["found"]}
+        groups = {}
+        for i in self.c["ids"]:
+            m = modes.get(i, set())
+            kind = "rgbww" if "rgbww" in m else "rgbw" if "rgbw" in m else "temp" if "color_temp" in m else "rgb"
+            groups.setdefault(kind, []).append(i)
+        how = {"rgbww": {"rgbww_color": [0, 0, 0, 255, 0]}, "rgbw": {"rgbw_color": [0, 0, 0, 255]},
+               "temp": {"color_temp_kelvin": COOL_K}, "rgb": {"rgb_color": [255, 255, 255]}}
+        for kind, ids in groups.items():
+            self._call("POST", "/api/services/light/turn_on",
+                       {"entity_id": ids, "brightness_pct": round(bright), "transition": transition, **how[kind]})
+
     def _turn_on(self, color, bright, transition, flash=False):
         data = {"entity_id": self.c["ids"], "brightness_pct": round(bright), "transition": transition}
-        if color and grey(color):
+        if flash:
+            data = {"entity_id": self.c["ids"], "flash": "long"}
+        elif color == "ffffff":
+            self._cool_white(bright, transition)
+            data = None
+        elif color and grey(color):
             data["rgb_color"], data["brightness_pct"] = WHITE, max(1, round(bright * WHITE_DIM))
         elif color:
             data["rgb_color"] = lamp_rgb(color)
-        if flash:
-            data = {"entity_id": self.c["ids"], "flash": "long"}
-        self._call("POST", "/api/services/light/turn_on", data)
+        if data:
+            self._call("POST", "/api/services/light/turn_on", data)
         self.sent, self.sent_at = (color, round(bright)), time.time()
 
     def _blink(self, times=0, secs=0):

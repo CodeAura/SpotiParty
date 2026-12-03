@@ -1,7 +1,12 @@
 {
-  "version": "3.18.6",
-  "title": "Nieuw in SpotiParty 3.18.6",
+  "version": "3.18.7",
+  "title": "Nieuw in SpotiParty 3.18.7",
   "items": [
+    [
+      "lightbulb",
+      "Koel wit bij witte hoezen",
+      "Bij een witte hoes geven je lampen echt koel wit, met het witte ledje van RGBW-lampen. Klik na het bijwerken één keer op Lampen ophalen."
+    ],
     [
       "sparkles",
       "De echte kleur van de hoes",
@@ -21,11 +26,6 @@
       "lightbulb",
       "Lampen kiezen",
       "Kies je lampen uit een dropdown met vinkjes. Alleen lampen met kleur (RGB of RGBW) staan erin; heb je er veel, dan zoek je op naam."
-    ],
-    [
-      "lightbulb",
-      "Lampen knipperen bij meldingen",
-      "Staan je lampen aan, dan knipperen ze 2 keer bij een melding op het scherm. Bij Belangrijk knipperen ze 8 seconden lang."
     ]
   ]
 }
