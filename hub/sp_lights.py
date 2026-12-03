@@ -3,7 +3,8 @@
 The host gives the Hub the address of Home Assistant and a long-lived token, and picks lights. "Aan" first snapshots
 those lights in a scene (scene.create), so "Uit" puts every light back exactly as it was (scene.turn_on). While the
 lights are on they follow the colour of the album cover (the screens report it), dim while the music is paused or
-during a break, and flash on a bingo, the winner of the evening and midnight on New Year's Eve.
+during a break, and flash on a bingo, the winner of the evening and midnight on New Year's Eve. A notice on the
+screens makes them blink twice; an important one (Belangrijk) for 8 seconds.
 
 Every call to Home Assistant runs in the background or outside the Hub's lock: a slow Home Assistant never slows the
 screens. The token stays in hub.json and never goes back to the dashboard.
@@ -18,6 +19,8 @@ import urllib.request
 SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" puts them back
 DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
+BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
+ALERT_S = 8                 # an important notice blinks this long
 
 
 class LightsError(Exception):
@@ -113,12 +116,23 @@ class Lights:
         self._call("POST", "/api/services/light/turn_on", data)
         self.sent, self.sent_at = (color, round(bright)), time.time()
 
-    def _bg(self, *args, **kw):
+    def _blink(self, times=0, secs=0):
+        """Off and on again, a number of times or for a number of seconds; then back to the party colour."""
+        end = time.time() + secs
+        n = 0
+        while (n < times) if times else (time.time() < end):
+            self._call("POST", "/api/services/light/turn_off", {"entity_id": self.c["ids"], "transition": 0})
+            time.sleep(BLINK_S)
+            self._turn_on(self.color, self.c["bright"], 0)
+            time.sleep(BLINK_S)
+            n += 1
+
+    def _bg(self, *args, fn=None, **kw):
         self.busy = True
 
         def run():
             try:
-                self._turn_on(*args, **kw)
+                (fn or self._turn_on)(*args, **kw)
                 self.err = ""
             except LightsError as e:
                 self.err = str(e)
@@ -137,7 +151,12 @@ class Lights:
         if moment and moment != self.flashed:
             self.flashed = moment
             self.sent = None   # after the flash, the colour again
-            self._bg("", 100, 0, flash=True)
+            if moment.startswith("notice-alert"):
+                self._bg(fn=self._blink, secs=ALERT_S)
+            elif moment.startswith("notice"):
+                self._bg(fn=self._blink, times=2)
+            else:
+                self._bg("", 100, 0, flash=True)
             return
         want = (self.color, round(c["bright"] * (DIM if dim else 1)))
         if want != self.sent and time.time() - self.sent_at >= MIN_GAP_S:

@@ -1,7 +1,12 @@
 {
-  "version": "3.18.0",
-  "title": "Nieuw in SpotiParty 3.18.0",
+  "version": "3.18.1",
+  "title": "Nieuw in SpotiParty 3.18.1",
   "items": [
+    [
+      "lightbulb",
+      "Lampen knipperen bij meldingen",
+      "Staan je lampen aan, dan knipperen ze 2 keer bij een melding op het scherm. Bij Belangrijk knipperen ze 8 seconden lang."
+    ],
     [
       "lightbulb",
       "Lampen via Home Assistant",
@@ -21,11 +26,6 @@
       "sparkles",
       "Decoratie apart",
       "De decoratie heeft een eigen onderdeel in het dashboard. Met Voorbeeld zie je hier hoe hij eruitziet, zonder dat de schermen veranderen."
-    ],
-    [
-      "timer",
-      "Aftellen naar middernacht",
-      "Op oudejaarsavond telt elk scherm om 23:59 groot af. Om 00:00: Gelukkig nieuwjaar! met extra vuurwerk. Werkt met de decoratie oud & nieuw."
     ]
   ]
 }

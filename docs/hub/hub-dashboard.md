@@ -111,7 +111,8 @@ Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampe
 
 * ze krijgen **de kleur van de albumhoes** van het nummer dat speelt, en gaan rustig over bij elk nieuw nummer;
 * ze **dimmen** als de muziek gepauzeerd is of tijdens een **Korte pauze**;
-* ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond.
+* ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond;
+* bij een nieuwe **melding op het scherm** knipperen ze 2 keer, bij een melding op **Belangrijk** 8 seconden lang.
 
 Zo stel je het in:
 

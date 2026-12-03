@@ -595,7 +595,7 @@ class Hub:
         return not (m and m.get("playing")) or bool(self.brk and not self.brk.get("resumed"))
 
     def _moment(self, ny):
-        """A moment for the lights to flash: a bingo, the winner of the evening, midnight. "" otherwise."""
+        """A moment for the lights to flash: a bingo, the winner of the evening, midnight, a new notice. "" otherwise."""
         t, p = time.time(), self.party
         show = p.bingo and p.bingo.get("show")
         if show and t < show["until"]:
@@ -604,6 +604,9 @@ class Hub:
             return f"winner{p.winner_until}"
         if ny and 0 <= self.now_ms() - ny["at"] < 15000:
             return f"ny{ny['year']}"
+        n = self.notice
+        if n and t - n.get("at", 0) < 15:   # only just sent: blink once for it, not again after a bingo
+            return f"notice-{n['style']}-{n['id']}"
         return ""
 
     # ---------- updates on a Linux server or in Proxmox ----------
@@ -859,7 +862,7 @@ class Hub:
                 secs = max(0, min(int(b.get("seconds", 30) or 0), 24 * 3600))
                 style = b.get("style") if b.get("style") in ("info", "party", "alert") else "info"
                 self.notice = {"id": secrets.token_hex(4), "text": text, "style": style, "secs": secs,
-                               "until": self.now_ms() + secs * 1000 if secs else 0, "targets": targets}
+                               "until": self.now_ms() + secs * 1000 if secs else 0, "targets": targets, "at": time.time()}
                 return 200, {}
             if action == "notice-clear":
                 self.notice = None

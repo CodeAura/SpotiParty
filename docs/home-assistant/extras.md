@@ -32,7 +32,7 @@ Een langlevend token geeft volledige toegang tot je Home Assistant. Gebruik dit 
 ## Je lampen laten meedoen
 
 Draait er ook een SpotiParty Hub? Dan kan die je lampen in Home Assistant de kleur van de albumhoes geven, ze dimmen bij een
-pauze en laten knipperen bij bingo, de winnaar en middernacht. Zie [Lampen via Home Assistant](../hub/hub-dashboard.md#lampen-via-home-assistant).
+pauze en laten knipperen bij bingo, de winnaar, middernacht en meldingen. Zie [Lampen via Home Assistant](../hub/hub-dashboard.md#lampen-via-home-assistant).
 
 ## Problemen oplossen
 
