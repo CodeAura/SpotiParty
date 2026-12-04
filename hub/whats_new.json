@@ -1,7 +1,12 @@
 {
-  "version": "3.18.10",
-  "title": "Nieuw in SpotiParty 3.18.10",
+  "version": "3.19.0",
+  "title": "Nieuw in SpotiParty 3.19.0",
   "items": [
+    [
+      "mic-vocal",
+      "Karaoke",
+      "Zet Karaoke aan onder Scherm & songtekst: elk woord licht even op in de kleur van de hoes als het gezongen wordt."
+    ],
     [
       "lightbulb",
       "Scrollbalk bij de lampen",
@@ -21,11 +26,6 @@
       "lightbulb",
       "Koel wit bij witte hoezen",
       "Bij een witte hoes geven je lampen echt koel wit, met het witte ledje van RGBW-lampen. Klik na het bijwerken één keer op Lampen ophalen."
-    ],
-    [
-      "sparkles",
-      "De echte kleur van de hoes",
-      "Schermen en lampen nemen de belangrijkste kleur van de hoes, niet meer het gemiddelde. Bij een zwarte, witte of grijze hoes worden het scherm en de lampen zacht wit."
     ]
   ]
 }

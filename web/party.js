@@ -425,6 +425,31 @@ function lyricMotion(cur, step) {
       clearProps: "opacity,transform,filter" });
 }
 
+/** Karaoke (switched on in the dashboard): the line stays as it is, and each word lights up in the colour of the
+ *  cover as it is sung. Lyrics only give a time per line, so the words share the line's time by their length; the
+ *  last word comes a little before the next line. */
+function karaoke(index, ahead) {
+  const cur = lyricEls[1], s = lyr.lines[index];
+  if (!document.body.classList.contains("karaoke") || !s) return;
+  if (!cur.querySelector(".w")) {   // showLines put the line in as plain text: once in words
+    cur.replaceChildren(...s.split(/(\s+)/).map(w => {
+      if (!w.trim()) return w;
+      const e = document.createElement("span");
+      e.className = "w";
+      e.textContent = w;
+      return e;
+    }));
+  }
+  const start = lyr.times[index], next = lyr.times[index + 1] ?? start + 4000;
+  const sung = (ahead - start) / (Math.min(next - start, 8000) * .85) * s.length;
+  let at = 0;
+  for (const w of cur.querySelectorAll(".w")) {
+    at = s.indexOf(w.textContent, at);
+    if (at <= sung) w.classList.add("on");
+    at += w.textContent.length;
+  }
+}
+
 // The music paused (by the host): a big pause sign after a moment, not during a skip, the break or the quiz.
 let pausedAt = 0;
 function showHeld() {
@@ -446,6 +471,7 @@ setInterval(() => {
   // Back by less than a second is a correction, not a seek: the line stays instead of flicking back and forth.
   if (index < lyr.shown && lyr.times[lyr.shown] - ahead < 1000) return;
   if (index !== lyr.shown) { lyr.shown = index; showLines(index); }
+  karaoke(index, ahead);
 }, TICK_MS);
 
 // ---------- Spotify (Web API, authorization code with PKCE) ----------

@@ -462,6 +462,7 @@
       <option value="3">3</option>
     </select>
     <label class="check"><input type="checkbox" id="p-lyrics"> Songteksten op de schermen</label>
+    <label class="check"><input type="checkbox" id="p-karaoke"> Karaoke: elk woord licht op als het gezongen wordt</label>
     <label for="p-lyric">Songtekst later tonen</label>
     <select id="p-lyric">
       <option value="0">Niet</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option>
@@ -969,6 +970,7 @@ function render() {
     $("p-decor").value = pa.decor || "auto";
     $("p-lyric").value = String(pa.lyric_delay ?? 0);
     $("p-lyrics").checked = pa.lyrics_on !== false;
+    $("p-karaoke").checked = !!pa.karaoke;
     $("p-vote").checked = !!pa.vote_on;
     $("p-auto").checked = pa.vote_needed === 0;
     $("p-need").value = pa.vote_needed || 3;
@@ -1399,7 +1401,7 @@ $("d-preview").onclick = () => {
 };
 $("p-save").onclick = async () => {
   try {
-    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked });
+    await api("party", { upnext: +$("p-upnext").value, lyric_delay: +$("p-lyric").value, lyrics_on: $("p-lyrics").checked, karaoke: $("p-karaoke").checked });
     msg("p-msg", "Opgeslagen.");
     refresh();
   } catch (e) { msg("p-msg", e.message, true); }

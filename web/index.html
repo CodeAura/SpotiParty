@@ -132,6 +132,12 @@
   #lyrics .l1 { font-size: clamp(18px, 6cqh, 64px); font-weight: 700; white-space: normal;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: .3em 0; }
   #lyrics .l1.enter { animation: rise .26s ease-out; }
+  /* Karaoke: the word being sung pops up in the colour of the cover, glows, and settles back to white. */
+  body.karaoke #lyrics .l1 .w { display: inline-block; }
+  body.karaoke #lyrics .l1 .w.on { animation: sung 1.2s cubic-bezier(.2, .9, .25, 1); }
+  @keyframes sung {
+    25% { color: var(--accent); transform: translateY(-.1em) scale(1.12); text-shadow: 0 0 .45em var(--accent); }
+  }
   #lyrics .l2 { font-size: clamp(13px, 3.8cqh, 40px); color: #fff9; }
   #lyrics .l3 { font-size: clamp(12px, 3cqh, 30px); color: #fff5; }
   #lyrics.note .l1 { font-size: clamp(14px, 3.8cqh, 36px); font-weight: 500; color: #fffc; }
@@ -412,6 +418,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     #song.swap *, #notice, #notice .card, #quiz .card, #splash * { animation: none !important; }
+    @keyframes sung { 25% { color: var(--accent); } }   /* karaoke: only the colour, no jump */
   }
 
   /* Controls: only while the mouse moves. */

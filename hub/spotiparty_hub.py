@@ -310,6 +310,7 @@ class Hub:
         out["upnext"] = (p.get("upnext") or [])[:n]
         out["lyric_delay"] = int(self.cfg.get("lyric_delay", 0))
         out["lyrics"] = bool(self.cfg.get("lyrics_on", True))   # the dashboard can switch lyrics off on every screen
+        out["karaoke"] = bool(self.cfg.get("karaoke"))           # each word lights up as it is sung
         if not n:
             out["next"] = ""     # "Geen" in the dashboard: older screens show no "Hierna" either
         return out
@@ -776,6 +777,8 @@ class Hub:
                     self.cfg["upnext"] = max(0, min(3, int(b["upnext"])))
                 if "lyrics_on" in b:
                     self.cfg["lyrics_on"] = bool(b["lyrics_on"])
+                if "karaoke" in b:
+                    self.cfg["karaoke"] = bool(b["karaoke"])
                 if "lyric_delay" in b:
                     self.cfg["lyric_delay"] = max(0, min(5000, int(b["lyric_delay"])))
                 if "vote_on" in b:

@@ -95,6 +95,7 @@ const Hub = (() => {
     hubMusicUntil = Date.now() + 8000;
     lyricDelay = +m.lyric_delay || 0;
     document.body.classList.toggle("nolyrics", m.lyrics === false);   // the dashboard switched lyrics off
+    document.body.classList.toggle("karaoke", m.karaoke === true);     // the dashboard switched karaoke on
     setNow({
       key: m.artist + "\n" + m.title, title: m.title, artist: m.artist || "", album: m.album || "",
       durationMs: m.duration || 0, positionMs: m.progress || 0,

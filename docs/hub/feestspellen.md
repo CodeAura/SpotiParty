@@ -19,6 +19,8 @@ Loopt de songtekst voor op wat je hoort? Kies bij **Songtekst later tonen** 0,5 
 
 Wil je helemaal geen songteksten, zet dan **Songteksten op de schermen** uit. Dat geldt voor alle schermen; berichten van gasten blijven wel zichtbaar.
 
+Zet je **Karaoke** aan, dan blijft de songtekst zoals hij is, maar licht elk woord even op in de kleur van de hoes op het moment dat het gezongen wordt. Songteksten geven alleen een tijd per regel, dus de woorden verdelen de tijd van hun regel naar hun lengte.
+
 Pauzeer je de muziek, dan tonen de schermen na een paar seconden een groot pauzeteken met **Muziek gepauzeerd**. Speelt de muziek weer, dan verdwijnt het vanzelf.
 
 ## Decoratie: kerst, oud & nieuw en meer
