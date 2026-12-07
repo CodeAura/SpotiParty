@@ -1,7 +1,12 @@
 {
-  "version": "3.19.1",
-  "title": "Nieuw in SpotiParty 3.19.1",
+  "version": "3.20.0",
+  "title": "Nieuw in SpotiParty 3.20.0",
   "items": [
+    [
+      "house",
+      "Hub-kaart voor Home Assistant",
+      "Bedien de Hub vanuit Home Assistant: muziek, meldingen, pauzes, spellen, slideshow en lampen. De kaart vraagt eerst je PIN."
+    ],
     [
       "images",
       "Slideshow bij pauze",
@@ -21,11 +26,6 @@
       "mic-vocal",
       "Karaoke",
       "Zet Karaoke aan onder Scherm & songtekst: elk woord licht even op in de kleur van de hoes als het gezongen wordt."
-    ],
-    [
-      "lightbulb",
-      "Scrollbalk bij de lampen",
-      "Heb je veel lampen, dan scroll je door de lijst met een duidelijke scrollbalk."
     ]
   ]
 }

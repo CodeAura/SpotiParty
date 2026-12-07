@@ -19,6 +19,7 @@ import base64
 import datetime
 import functools
 import http.server
+import ipaddress
 import json
 import os
 import pathlib
@@ -1037,6 +1038,26 @@ class HubServer(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
 
+def home_origin(origin):
+    """The origin of a page on the home network (Home Assistant at http://homeassistant.local:8123 or
+    http://192.168.1.5:8123, with the SpotiParty Hub card), or "" for anything else (a site on the internet). Such a
+    page may use the admin API, with the PIN like the dashboard: that is no more than any device on the network can
+    do already, and a website elsewhere still can't drive the Hub through your browser."""
+    try:
+        u = urllib.parse.urlsplit(origin or "")
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return ""
+    if u.scheme not in ("http", "https") or not host:
+        return ""
+    try:
+        ip = ipaddress.ip_address(host)
+        ok = ip.is_private or ip.is_loopback or ip.is_link_local
+    except ValueError:
+        ok = "." not in host or host.endswith((".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain"))
+    return origin if ok else ""
+
+
 class HubHandler(http.server.BaseHTTPRequestHandler):
     server_version = "SpotiPartyHub/1"
     STATIC = {"/": ("dashboard.html", "text/html; charset=utf-8"),
@@ -1072,7 +1093,11 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "public, max-age=86400" if cache else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        if cors:
+        ha = self._ha_origin()
+        if ha:   # the SpotiParty Hub card in Home Assistant
+            self.send_header("Access-Control-Allow-Origin", ha)
+            self.send_header("Vary", "Origin")
+        elif cors:
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Private-Network", "true")
         else:
@@ -1092,11 +1117,28 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
         except (ValueError, OSError):
             return None
 
+    def _ha_origin(self):
+        """A page on the home network calling the admin API from another origin (the Hub card in Home Assistant)."""
+        origin = self.headers.get("Origin", "")
+        if not self.path.startswith("/api/admin/") or not origin:
+            return ""
+        if urllib.parse.urlsplit(origin).netloc == self.headers.get("Host", ""):
+            return ""
+        return home_origin(origin)
+
     def do_OPTIONS(self):
-        # Chrome's private-network preflight for screens on another origin.
+        # Chrome's private-network preflight for screens on another origin; the Hub card's preflight for the admin API.
+        ha = self._ha_origin()
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET")
+        if ha:
+            self.send_header("Access-Control-Allow-Origin", ha)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-SpotiParty-Pin")
+            self.send_header("Access-Control-Max-Age", "600")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -1210,9 +1252,10 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(code, obj)
         if not url.path.startswith("/api/admin/") and url.path != "/api/setup":
             return self._send(404, {"error": "niet gevonden"})
-        # Same-origin only: a page elsewhere on the web can't drive the hub through your browser.
+        # Same-origin, or a page on the home network (the Hub card in Home Assistant): a page elsewhere on the web
+        # can't drive the hub through your browser.
         origin = self.headers.get("Origin")
-        if origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host", ""):
+        if origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host", "") and not self._ha_origin():
             return self._send(403, {"error": "origin"})
         if url.path == "/api/setup":
             body = self._body(1024)

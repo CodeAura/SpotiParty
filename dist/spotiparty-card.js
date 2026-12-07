@@ -91,3 +91,243 @@ if (!customElements.get("spotiparty-card")) {
     preview: false,
   });
 }
+
+// ---------- SpotiParty Hub card: `type: custom:spotiparty-hub-card` ----------
+// The Hub's controls in your Home Assistant dashboard, behind the Hub's PIN:
+//
+//   type: custom:spotiparty-hub-card
+//   hub: http://192.168.1.20:8770       # the Hub's address, as on its dashboard
+//
+// The PIN is asked on each device and kept only until the browser (or the Home Assistant app) closes, or until you
+// lock the card. Wrong PINs lock the device out for a while, like the Hub's own dashboard. Home Assistant must be
+// opened on your own network over http:// (an https:// address can't reach the Hub, which runs on http://).
+const HUB_ICONS = {
+  prev: "M6 6h2v12H6zm3.5 6 8.5 6V6z", next: "M16 6h2v12h-2zM6 18l8.5-6L6 6z",
+  play: "M8 5v14l11-7z", pause: "M6 19h4V5H6zm8-14v14h4V5z",
+  down: "M19 13H5v-2h14z", up: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z",
+  lock: "M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-9h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2M8.9 6a3.1 3.1 0 0 1 6.2 0v2H8.9z",
+};
+const hubIcon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HUB_ICONS[n]}"/></svg>`;
+const hubEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+class SpotiPartyHubCard extends HTMLElement {
+  setConfig(config) {
+    let hub = String(config.hub || "").trim().replace(/\/$/, "");
+    if (!hub) throw new Error("Vul bij hub het adres van je SpotiParty Hub in, bijvoorbeeld http://192.168.1.20:8770");
+    if (!/^https?:\/\//.test(hub)) hub = "http://" + hub;
+    try { const u = new URL(hub); if (!u.port && u.protocol === "http:") u.port = "8770"; hub = u.origin; }
+    catch { throw new Error("Dat is geen geldig adres voor de Hub."); }
+    this._hub = hub;
+    this._key = "spotiparty.hubpin." + hub;
+    this._pin = sessionStorage.getItem(this._key) || "";
+    this._state = null;
+    this._render();
+  }
+  set hass(hass) { this._hass = hass; }
+  getCardSize() { return 7; }
+  getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+  static getStubConfig() { return { hub: "http://192.168.1.20:8770" }; }
+
+  connectedCallback() {
+    this._render();
+    this._timer = setInterval(() => { if (this._pin && !document.hidden) this._load(); }, 3000);
+    if (this._pin) this._load();
+  }
+  disconnectedCallback() { clearInterval(this._timer); }
+
+  async _api(path, body) {
+    const r = await fetch(`${this._hub}/api/admin/${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "X-SpotiParty-Pin": this._pin, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }).catch(() => { throw new Error(location.protocol === "https:" && this._hub.startsWith("http:")
+      ? "Home Assistant draait via https://, de Hub via http://: de browser blokkeert dat. Open Home Assistant via http:// op je eigen netwerk."
+      : "De Hub is niet bereikbaar op " + this._hub + "."); });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { this._lock(data.setup ? "Kies eerst een PIN in het dashboard van de Hub." : data.error || "PIN klopt niet."); throw new Error(""); }
+    if (!r.ok) throw new Error(data.error || `Er ging iets mis (${r.status}).`);
+    return data;
+  }
+  async _load() {
+    try { this._state = await this._api("state"); this._err = ""; }
+    catch (e) { if (e.message) this._err = e.message; }
+    this._render();
+  }
+  _lock(why) {
+    this._pin = "";
+    this._state = null;
+    sessionStorage.removeItem(this._key);
+    this._lockMsg = why || "";
+    this._render(true);
+  }
+  async _do(path, body, done) {
+    try { await this._api(path, body); this._note = done || ""; this._err = ""; await this._load(); this._render(true); }
+    catch (e) { if (e.message) { this._err = e.message; this._render(true); } }
+  }
+
+  _render(force) {
+    if (!this._hub) return;
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.addEventListener("click", (e) => this._click(e));
+      this.shadowRoot.addEventListener("submit", (e) => { e.preventDefault(); this._submit(e.target); });
+    }
+    const active = this.shadowRoot.activeElement;
+    if (!force && active && active.matches("input, select")) return;   // don't redraw under someone's typing (the poll)
+    const s = this._state;
+    this.shadowRoot.innerHTML = `<style>${HUB_CSS}</style><ha-card>
+      <div class="head"><div class="logo"><svg viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="hc-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#709775"/><stop offset=".5" stop-color="#415D43"/><stop offset="1" stop-color="#111D13"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#hc-g)"/><g transform="translate(128 128) scale(.82) translate(-128 -128)"><path fill="#FFFFFF" d="M120 25A57 57 0 0 0 120 139A29 29 0 0 1 120 197A17 17 0 0 0 120 231A63 63 0 0 0 120 105A23 23 0 0 1 120 59A17 17 0 0 0 120 25Z"/><circle cx="178" cy="44" r="20" fill="#A1CCA5"/></g></svg></div><div><b>SpotiParty Hub</b><small>${hubEsc(s ? s.name : this._hub)}</small></div>
+        ${s ? `<button class="icon" data-a="lock" title="Vergrendelen">${hubIcon("lock")}</button>` : ""}</div>
+      ${s ? this._panel(s) : this._login()}
+    </ha-card>`;
+  }
+
+  _login() {
+    return `<form class="login" data-f="pin">
+      <p>Vul de PIN van je Hub in om hem te bedienen.</p>
+      <input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" aria-label="PIN">
+      <button class="go" type="submit">Ontgrendelen</button>
+      ${this._lockMsg ? `<p class="err">${hubEsc(this._lockMsg)}</p>` : ""}
+    </form>`;
+  }
+
+  _panel(s) {
+    const p = (s.spotify && s.spotify.player) || null, pa = s.party || {}, on = (s.screens || []).filter((x) => x.online).length;
+    const b = s.brk, left = b && !b.resumed ? Math.max(0, Math.ceil((b.until - s.now) / 60000)) : 0;
+    const toggle = (a, label, isOn) => `<button class="chip ${isOn ? "on" : ""}" data-a="${a}" data-on="${isOn ? 0 : 1}">${label}</button>`;
+    return `
+      <div class="now">
+        ${p && p.title ? `${p.art ? `<img src="${hubEsc(p.art)}" alt="">` : `<div class="art"></div>`}
+          <div class="song"><b>${hubEsc(p.title)}</b><small>${hubEsc(p.artist)}${p.playing ? "" : " · gepauzeerd"}</small></div>`
+        : `<div class="song"><b>Er speelt niets</b><small>${s.spotify && s.spotify.linked ? "Zet muziek aan in Spotify" : "Koppel Spotify in het dashboard van de Hub"}</small></div>`}
+      </div>
+      <div class="media">
+        <button class="icon" data-a="media" data-cmd="volume_down" title="Zachter">${hubIcon("down")}</button>
+        <button class="icon" data-a="media" data-cmd="previous" title="Vorige">${hubIcon("prev")}</button>
+        <button class="icon big" data-a="media" data-cmd="${p && p.playing ? "pause" : "play"}" title="${p && p.playing ? "Pauze" : "Afspelen"}">${hubIcon(p && p.playing ? "pause" : "play")}</button>
+        <button class="icon" data-a="media" data-cmd="next" title="Volgende">${hubIcon("next")}</button>
+        <button class="icon" data-a="media" data-cmd="volume_up" title="Harder">${hubIcon("up")}</button>
+      </div>
+      <p class="sub">${on} ${on === 1 ? "scherm" : "schermen"} online</p>
+
+      <h4>Melding op de schermen</h4>
+      ${s.notice ? `<div class="live">“${hubEsc(s.notice.text)}” <button class="chip" data-a="notice-clear">Weghalen</button></div>` : ""}
+      <form class="row" data-f="notice">
+        <input name="text" maxlength="280" placeholder="Bijvoorbeeld: De pizza's zijn er!" aria-label="Melding">
+        <select name="style" aria-label="Stijl"><option value="info">Gewoon</option><option value="party">Feest</option><option value="alert">Belangrijk</option></select>
+        <button class="go" type="submit">Sturen</button>
+      </form>
+
+      <h4>Korte pauze</h4>
+      ${left ? `<div class="live">${hubEsc(b.title || "Pauze")}: nog ${left} min <button class="chip" data-a="break-extend">+5 min</button><button class="chip" data-a="break-clear">Stoppen</button></div>`
+        : `<div class="chips">${[5, 10, 15, 30].map((m) => `<button class="chip" data-a="break" data-min="${m}">${m} min</button>`).join("")}</div>`}
+
+      <h4>Feestspellen</h4>
+      <div class="chips">
+        ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
+        ${toggle("next", "Stem het volgende nummer", pa.next_on)}
+        ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
+        <button class="chip" data-a="winner" data-kind="stand">Tussenstand</button>
+        <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
+      </div>
+
+      <h4>Foto's en lampen</h4>
+      <div class="chips">
+        ${toggle("slides", pa.album_now ? "Slideshow stoppen" : "Slideshow nu tonen", pa.album_now)}
+        ${s.lights && s.lights.ids && s.lights.ids.length ? toggle("lights", "Lampen", s.lights.on) : ""}
+      </div>
+
+      ${this._err ? `<p class="err">${hubEsc(this._err)}</p>` : this._note ? `<p class="ok">${hubEsc(this._note)}</p>` : ""}
+      <a class="dash" href="${hubEsc(this._hub)}/" target="_blank" rel="noopener">Open het hele dashboard</a>`;
+  }
+
+  async _submit(f) {
+    const d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === "pin") {
+      this._pin = String(d.pin || "").trim();
+      if (!this._pin) return;
+      this._lockMsg = "";
+      try {
+        this._state = await this._api("state");
+        sessionStorage.setItem(this._key, this._pin);
+        this._err = this._note = "";
+        this._render(true);
+      } catch (e) { if (e.message) this._lock(e.message); }
+    } else if (f.dataset.f === "notice") {
+      if (!String(d.text || "").trim()) return;
+      await this._do("notice", { text: d.text, style: d.style, seconds: 30 }, "De melding staat 30 seconden op de schermen.");
+    }
+  }
+
+  _click(e) {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    const a = b.dataset.a, on = b.dataset.on === "1";
+    if (a === "lock") return this._lock("");
+    if (a === "media") return this._do("media", { cmd: b.dataset.cmd });
+    if (a === "notice-clear") return this._do("notice-clear", {}, "De melding is weg.");
+    if (a === "break") return this._do("break", { minutes: +b.dataset.min }, `Pauze van ${b.dataset.min} minuten gestart.`);
+    if (a === "break-extend") return this._do("break-extend", { minutes: 5 }, "De pauze duurt 5 minuten langer.");
+    if (a === "break-clear") return this._do("break-clear", {}, "De pauze is gestopt.");
+    if (a === "quiz" || a === "next" || a === "bingo") return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
+    if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
+    if (a === "lights") return this._do("lights", { on }, on ? "De lampen doen mee." : "De lampen staan weer zoals voor het feest.");
+  }
+}
+
+// The Hub dashboard's own colours (hub/dashboard.html), not Home Assistant's theme: it looks like the Hub.
+const HUB_CSS = `
+  :host { display: block; --accent: #a1cca5; --bg: #0a110b; --card: #142016; --line: #ffffff1f; --muted: #b4c4b5; --err: #ff7b72; }
+  * { box-sizing: border-box; }
+  ha-card { display: block; padding: 16px 18px; color: #fff; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .head > div:nth-child(2) { flex: 1; min-width: 0; }
+  .head b { display: block; font-size: 16px; }
+  .head small, .sub, .song small { color: var(--muted); font-size: 13px; }
+  .logo { width: 36px; height: 36px; flex: none; }
+  .logo svg { display: block; width: 100%; height: 100%; }
+  h4 { margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .now { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line);
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%), var(--bg); }
+  .now img, .now .art { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #2f4232; flex: none; }
+  .song { min-width: 0; }
+  .song b, .song small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 14px 0 4px; }
+  .sub { text-align: center; margin: 4px 0 0; }
+  button { font: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 10px; background: #2f4232; color: #fff; }
+  button:hover { filter: brightness(1.15); }
+  .icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+  .icon svg { width: 22px; height: 22px; fill: currentColor; }
+  .head .icon { background: none; color: var(--muted); }
+  .icon.big { width: 60px; height: 60px; background: var(--accent); color: #000; }
+  .icon.big svg { width: 30px; height: 30px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 8px 12px; }
+  .chip.on { outline: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, #2f4232); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row input { flex: 1 1 180px; }
+  input, select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #fff3; background: var(--bg);
+    color: #fff; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .go { padding: 10px 16px; background: var(--accent); color: #000; font-weight: 600; }
+  .live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+  .login { display: flex; flex-direction: column; gap: 10px; }
+  .login p { margin: 0; color: var(--muted); font-size: 14px; }
+  .login input { font-size: 20px; letter-spacing: .3em; text-align: center; }
+  .err { color: var(--err); margin: 12px 0 0; font-size: 13px; }
+  .ok { color: var(--accent); margin: 12px 0 0; font-size: 13px; }
+  .dash { display: inline-block; margin-top: 14px; color: var(--accent); font-size: 14px; }
+`;
+
+if (!customElements.get("spotiparty-hub-card")) {
+  customElements.define("spotiparty-hub-card", SpotiPartyHubCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: "spotiparty-hub-card",
+    name: "SpotiParty Hub",
+    description: "Bedien je SpotiParty Hub: muziek, meldingen, pauze, feestspellen, slideshow en lampen. Beveiligd met de PIN van de Hub.",
+    preview: false,
+  });
+}

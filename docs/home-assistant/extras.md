@@ -34,6 +34,27 @@ Een langlevend token geeft volledige toegang tot je Home Assistant. Gebruik dit 
 Draait er ook een SpotiParty Hub? Dan kan die je lampen in Home Assistant de kleur van de albumhoes geven, ze dimmen bij een
 pauze en laten knipperen bij bingo, de winnaar, middernacht en meldingen. Zie [Lampen via Home Assistant](../hub/hub-dashboard.md#lampen-via-home-assistant).
 
+## De Hub bedienen vanuit Home Assistant
+
+Met de kaart **SpotiParty Hub** bedien je de Hub vanuit je Home Assistant-dashboard: de muziek (vorige, pauze, volgende,
+harder en zachter), een melding op de schermen, een korte pauze, de feestspellen, de tussenstand en de winnaar, de
+slideshow en je lampen. De kaart zit in hetzelfde bestand als de SpotiParty-kaart: je hoeft niets extra te installeren.
+
+```yaml
+type: custom:spotiparty-hub-card
+hub: http://192.168.1.20:8770   # het adres van je Hub, zoals bovenaan het Hub-dashboard
+```
+
+De kaart is beveiligd met de **PIN van de Hub**. Je vult hem één keer in per apparaat; hij blijft bewaard tot je de
+browser of de Home Assistant-app sluit, of tot je op het slotje klikt. Vul je 5 keer een verkeerde PIN in, dan moet je
+even wachten, net als in het Hub-dashboard.
+
+{% hint style="info" %}
+Open Home Assistant via **http://** op je eigen netwerk, bijvoorbeeld `http://homeassistant.local:8123`. Via https://
+(of Home Assistant Cloud) blokkeert de browser de Hub, die via http:// werkt. Alleen een Home Assistant op je eigen
+netwerk mag de Hub bedienen; een website op internet niet.
+{% endhint %}
+
 ## Problemen oplossen
 
 | Wat je ziet | Oplossing |
