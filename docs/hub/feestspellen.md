@@ -108,7 +108,7 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 **Wachtrij.** Berichten komen één voor één op het scherm, elk 10 seconden. Op de gastenpagina ziet een gast hoeveelste hij is, en op het scherm staat hoeveel er nog wachten.
 
-**Fotoalbum als slideshow.** Kies bij **Fotoalbum als slideshow op de schermen** *Altijd*, of *Als de muziek gepauzeerd is of tijdens een pauze*. De schermen tonen dan alle foto's één voor één, en op de gastenpagina staat **Bekijk en download alle foto's**: daar ziet iedereen het hele album en downloadt hij alle foto's in één keer. Staan foto's uit, dan is er geen slideshow en verdwijnt ook **Bekijk je foto's** van de gastenpagina.
+**Fotoalbum als slideshow.** Vink **Fotoalbum als slideshow op de schermen tijdens een pauze** aan: als de muziek gepauzeerd is of tijdens een **Korte pauze** komt de slideshow in beeld, en als de muziek weer speelt verdwijnt hij. Wil je hem op een ander moment laten zien, klik dan op **Slideshow nu tonen**; hij blijft staan tot je op **Slideshow stoppen** klikt. Onder de knop zie je hoeveel foto's er in het album staan: zonder foto's is er geen slideshow. De schermen tonen alle foto's één voor één, en op de gastenpagina staat **Bekijk en download alle foto's**: daar ziet iedereen het hele album en downloadt hij alle foto's in één keer. Staan foto's uit, dan is er geen slideshow en verdwijnt ook **Bekijk je foto's** van de gastenpagina.
 
 ## Stand van de avond
 

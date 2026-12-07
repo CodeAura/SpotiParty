@@ -434,13 +434,9 @@
         voor ze in de wachtrij staan. Foto's komen in het <a href="/album" target="_blank" style="color:var(--accent)">fotoalbum</a>,
         waar jij ze kunt verwijderen. Een gast ziet daar alleen zijn eigen foto's.</p>
       <div class="live-box" id="ms-queue"></div>
-      <label for="ms-show">Fotoalbum als slideshow op de schermen</label>
-      <select id="ms-show">
-        <option value="off">Niet</option>
-        <option value="pause">Als de muziek gepauzeerd is of tijdens een pauze</option>
-        <option value="on">Altijd</option>
-      </select>
-      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Staat de slideshow aan, dan kunnen gasten op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
+      <label class="check"><input type="checkbox" id="ms-show"> Fotoalbum als slideshow op de schermen tijdens een pauze</label>
+      <div class="row"><button id="ms-now"><i data-icon="images"></i> Slideshow nu tonen</button></div>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px"><span id="ms-count"></span> De slideshow komt in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je hem hier zelf aanzet. Gasten kunnen dan op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
       <div class="row"><button id="ph-pick"><i data-icon="images"></i> Foto toevoegen aan het album</button>
         <input type="file" id="ph-file" accept="image/*" hidden></div>
       <div class="crop" id="ph-crop" hidden>
@@ -528,6 +524,8 @@
     <div id="l-list"></div>
     <label for="l-bright">Helderheid <b id="l-bright-v"></b></label>
     <input id="l-bright" type="range" min="5" max="100" step="5" value="80" style="padding:0;border:0;background:none;accent-color:var(--accent)">
+    <label class="check"><input type="checkbox" id="l-slow"> Trage lampen: 5 seconden tussen het knipperen</label>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Voor ledstrips die achterlopen: ze knipperen dan rustiger, en krijgen pas 5 seconden na het knipperen hun kleur terug.</p>
     <div class="row"><button class="go" id="l-on">Aan</button><button id="l-off">Uit</button></div>
     <div class="msg" id="l-msg"></div>
   </section>
@@ -943,6 +941,7 @@ function render() {
       <div class="meta">${kindLabel(x.kind)} · ${esc(x.ip)} · ${x.online ? "online" : `${x.ago < 120 ? x.ago + " s" : Math.round(x.ago / 60) + " min"} geleden`}</div>
       <div class="song">${x.song ? Icon.svg(x.playing ? "play" : "pause") + " " + esc(x.song) : "Geen muziek"}</div>
       ${resText(x.res) ? `<div class="err">${esc(resText(x.res))}</div>` : ""}
+      ${x.ph ? `<div class="err">${esc(photoErrText(x.ph))}</div>` : ""}
       <div class="row">
         <button data-act="ident" data-id="${esc(x.id)}">Aanwijzen</button>
         <button data-act="rename" data-id="${esc(x.id)}">Naam</button>
@@ -981,6 +980,7 @@ function render() {
     $("h-name").value = s.name;
     $("l-url").value = s.lights.url;
     $("l-bright").value = s.lights.bright;
+    $("l-slow").checked = !!s.lights.slow;
     paintWifi();
   }
 }
@@ -1025,8 +1025,15 @@ $("l-list").addEventListener("input", e => {   // the search field: hide the lig
 });
 $("l-bright").addEventListener("input", () => { $("l-bright-v").textContent = $("l-bright").value + "%"; });
 function lightsBody() {
-  return { url: $("l-url").value, token: $("l-token").value, ids: lightsPicked || [], bright: +$("l-bright").value };
+  return { url: $("l-url").value, token: $("l-token").value, ids: lightsPicked || [], bright: +$("l-bright").value, slow: $("l-slow").checked };
 }
+$("l-slow").onchange = async e => {
+  try {
+    const r = await api("lights", { slow: e.target.checked });
+    renderLights(r.lights);
+    msg("l-msg", e.target.checked ? "Trage lampen: ze knipperen rustiger, met 5 seconden ertussen." : "De lampen knipperen weer op normale snelheid.");
+  } catch (err) { msg("l-msg", err.message, true); }
+};
 $("l-fetch").onclick = async () => {
   try {
     msg("l-msg", "Even zoeken…");
@@ -1053,6 +1060,12 @@ $("l-off").onclick = async () => {
   } catch (e) { msg("l-msg", e.message, true); }
 };
 
+// Why a screen can't show the slideshow's photos, as it reported it.
+function photoErrText(ph) {
+  return ph === "net" ? "Slideshow: dit scherm kan de foto's niet ophalen bij de Hub (geen verbinding)."
+    : ph === "img" ? "Slideshow: dit scherm krijgt de foto's wel, maar kan ze niet tonen."
+    : `Slideshow: de Hub gaf fout ${ph} bij het ophalen van een foto.`;
+}
 // "id:ok" or "id:err:message", as the screen reported its last media command.
 function resText(res) {
   const m = /^[^:]*:err:(.*)$/.exec(res || "");
@@ -1212,8 +1225,15 @@ function renderParty() {
   $("ms-on").checked = !!pa.msg_on;
   $("ms-auto").checked = !!pa.msg_auto;
   $("ms-photos").checked = pa.photos_on !== false;
-  if (document.activeElement !== $("ms-show")) $("ms-show").value = pa.album_show || "off";
+  $("ms-show").checked = pa.album_show === "pause";
   $("ms-show").disabled = pa.photos_on === false;   // no photos, no slideshow
+  const nPh = pa.album_n || 0;
+  $("ms-count").textContent = pa.photos_on === false ? "Foto's staan uit." : !nPh ? "Er staan nog geen foto's in het album." :
+    `${nPh} ${nPh === 1 ? "foto" : "foto's"} in het album.`;
+  const nowHtml = Icon.svg("images") + (pa.album_now ? " Slideshow stoppen" : " Slideshow nu tonen");
+  if ($("ms-now").innerHTML !== nowHtml) $("ms-now").innerHTML = nowHtml;
+  $("ms-now").className = pa.album_now ? "bad" : "";
+  $("ms-now").disabled = !pa.album_now && (pa.photos_on === false || !nPh);
   $("ms-queue").innerHTML = pa.msg_on && pa.msg_queue ? `<b>${pa.msg_queue}</b> ${pa.msg_queue === 1 ? "bericht" : "berichten"} in de wachtrij voor het scherm` : "";
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
@@ -1275,10 +1295,18 @@ $("ms-photos").onchange = async e => {
   catch (err) { msg("ms-msg", err.message, true); }
 };
 $("ms-show").onchange = async e => {
-  const v = e.target.value;
+  const on = e.target.checked;
   try {
-    await api("messages", { album_show: v });
-    msg("ms-msg", v === "on" ? "Het fotoalbum staat op de schermen." : v === "pause" ? "Het fotoalbum komt op de schermen als de muziek stilstaat." : "");
+    await api("messages", { album_show: on ? "pause" : "off" });
+    msg("ms-msg", on ? "Het fotoalbum komt op de schermen als de muziek stilstaat of tijdens een pauze." : "Geen slideshow meer bij een pauze.");
+    refresh();
+  } catch (err) { msg("ms-msg", err.message, true); }
+};
+$("ms-now").onclick = async () => {
+  const on = !$("ms-now").classList.contains("bad");
+  try {
+    await api("messages", { album_now: on });
+    msg("ms-msg", on ? "De slideshow staat nu op de schermen." : "De slideshow is gestopt.");
     refresh();
   } catch (err) { msg("ms-msg", err.message, true); }
 };

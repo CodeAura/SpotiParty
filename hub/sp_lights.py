@@ -27,6 +27,7 @@ WHITE_DIM = 0.6             # ... at 60% of the chosen brightness
 COOL_K = 6500               # a white cover: cool white (the white LED on RGBW lights, 6500 K on Hue-like lights)
 BLINK_S = 0.7               # half a blink: off this long, then on this long (slower lights still keep up)
 ALERT_S = 8                 # an important notice blinks this long
+SLOW_S = 5                  # "Trage lampen" (LED strips that lag): 5 s per blink step, and 5 s rest after a flash
 
 
 def grey(color):
@@ -56,7 +57,7 @@ class Lights:
     def __init__(self, cfg, save):
         self.save = save
         self.c = cfg.setdefault("lights", {})
-        for k, v in (("url", ""), ("token", ""), ("ids", []), ("found", []), ("bright", 80), ("on", False)):
+        for k, v in (("url", ""), ("token", ""), ("ids", []), ("found", []), ("bright", 80), ("on", False), ("slow", False)):
             self.c.setdefault(k, v)
         self.color = ""          # rrggbb: the cover's colour, as the screens report it
         self.sent = None         # (colour, brightness) last sent to Home Assistant
@@ -64,11 +65,12 @@ class Lights:
         self.flashed = ""        # the moment last flashed: each moment once
         self.err = ""
         self.busy = False
+        self.quiet_until = 0.0   # after a flash: no colour until then (slow lights are still flashing)
 
     def admin(self):
         c = self.c
         return {"url": c["url"], "token": bool(c["token"]), "ids": c["ids"], "found": c["found"],
-                "bright": c["bright"], "on": c["on"], "color": self.color, "error": self.err}
+                "bright": c["bright"], "on": c["on"], "slow": c["slow"], "color": self.color, "error": self.err}
 
     def configure(self, b):
         """The dashboard's fields. An empty token keeps the one saved: the dashboard never sees it."""
@@ -84,6 +86,8 @@ class Lights:
             c["ids"] = [str(x) for x in b["ids"] if str(x).startswith("light.")][:30]
         if "bright" in b:
             c["bright"] = max(5, min(100, int(b["bright"])))
+        if "slow" in b:
+            c["slow"] = bool(b["slow"])
         self.sent = None   # a new brightness or other lights: send again
         self.save()
 
@@ -172,15 +176,16 @@ class Lights:
     def _blink(self, times=0, secs=0):
         """Off and on again, a number of times or for a number of seconds; then back to the party colour."""
         end = time.time() + secs
+        half = SLOW_S if self.c["slow"] else BLINK_S
         n = 0
         while (n < times) if times else (time.time() < end):
             self._call("POST", "/api/services/light/turn_off", {"entity_id": self.c["ids"], "transition": 0})
-            time.sleep(BLINK_S)
+            time.sleep(half)
             self._turn_on(self.color, self.c["bright"], 0)
-            time.sleep(BLINK_S)
+            time.sleep(half)
             n += 1
 
-    def _bg(self, *args, fn=None, **kw):
+    def _bg(self, *args, fn=None, rest=False, **kw):
         self.busy = True
 
         def run():
@@ -190,6 +195,8 @@ class Lights:
             except LightsError as e:
                 self.err = str(e)
             finally:
+                if rest and self.c["slow"]:
+                    self.quiet_until = time.time() + SLOW_S
                 self.busy = False
         threading.Thread(target=run, daemon=True, name="hub-lights").start()
 
@@ -199,17 +206,17 @@ class Lights:
         if re.fullmatch(r"[0-9a-f]{6}", color or ""):
             self.color = color
         c = self.c
-        if not c["on"] or not c["ids"] or self.busy:
+        if not c["on"] or not c["ids"] or self.busy or time.time() < self.quiet_until:
             return
         if moment and moment != self.flashed:
             self.flashed = moment
             self.sent = None   # after the flash, the colour again
             if moment.startswith("notice-alert"):
-                self._bg(fn=self._blink, secs=ALERT_S)
+                self._bg(fn=self._blink, secs=ALERT_S, rest=True)
             elif moment.startswith("notice"):
-                self._bg(fn=self._blink, times=2)
+                self._bg(fn=self._blink, times=2, rest=True)
             else:
-                self._bg("", 100, 0, flash=True)
+                self._bg("", 100, 0, flash=True, rest=True)
             return
         want = (self.color, round(c["bright"] * (DIM if dim else 1)))
         if want != self.sent and time.time() - self.sent_at >= MIN_GAP_S:

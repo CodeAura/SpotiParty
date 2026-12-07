@@ -81,7 +81,11 @@ class Party:
         cfg.setdefault("msg_on", False)      # guests may send messages
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
-        cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, on, pause
+        cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, or pause (during a pause)
+        if cfg["album_show"] not in ("off", "pause"):
+            cfg["album_show"] = "pause"       # "Altijd" is gone: only during a pause, or by hand from the dashboard
+        cfg["album_now"] = False             # the host put the slideshow on by hand (until they stop it; not kept)
+        self.album_n = lambda: 0             # the number of photos in the album (the Hub sets this)
         self.song = ""                       # Spotify id of the song the votes and the round are about
         self.voters = set()
         self.quiz_on = False
@@ -480,6 +484,7 @@ class Party:
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),
+                "album_now": bool(self.cfg.get("album_now")), "album_n": self.album_n(),
                 "msgs": [{"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
                           "ago": int(time.time() - m["at"])}
                          for m in self.msgs],

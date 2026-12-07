@@ -161,6 +161,7 @@ class Hub:
         self.admin_seen = 0.0   # the dashboard was open then: keep "now playing" fresh
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
+        self.party.album_n = lambda: len(self.album)   # the dashboard shows how many photos the slideshow has
         # The party lights, through Home Assistant (optional).
         self.lights = sp_lights.Lights(self.cfg, self._save_locked)
         self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
@@ -339,7 +340,8 @@ class Hub:
             out["hub"] = self.cfg["name"]
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
             # While the host shows the album on the screens (photos on), every guest may see and download all of it.
-            show = self.cfg.get("album_show", "off") != "off" and self.cfg.get("photos_on", True) and self.album
+            show = (self.cfg.get("album_show", "off") != "off" or self.cfg.get("album_now")) and \
+                self.cfg.get("photos_on", True) and self.album
             out["album_all"] = f"/album?k={self.cfg['album_key']}" if show else ""
             out["decor"] = self.decor()
             return out
@@ -466,24 +468,35 @@ class Hub:
         return buf.getvalue()
 
     def slideshow(self):
-        """The album on the screens, when the dashboard says so: always, or only while the music is paused or a
-        break runs. None otherwise."""
-        mode = self.cfg.get("album_show", "off")
+        """The album on the screens: by hand from the dashboard, or (when the dashboard says so) while the music is
+        paused or a break runs. None otherwise."""
         # Photos switched off in the dashboard: no slideshow either (a pause shows the pause sign only).
-        if mode == "off" or not self.album or not self.cfg.get("photos_on", True):
+        if not self.album or not self.cfg.get("photos_on", True):
             return None
-        if mode == "pause":
-            # Paused: a song that stopped. After a few minutes on pause Spotify reports no song at all (the device
-            # went idle); that is still the host's pause, so the photos stay. But nothing played yet (or it played
-            # out) is no pause: then the screens say "Zet muziek aan in Spotify".
-            p = self.spotify.player
-            if p and p.get("title"):
-                self.held = not p.get("playing")
-            paused = self.spotify.linked() and self.held
-            if not (paused or (self.brk and not self.brk.get("resumed"))):
+        if not self.cfg.get("album_now"):
+            if self.cfg.get("album_show", "off") != "pause":
+                return None
+            if not (self.music_paused() or (self.brk and not self.brk.get("resumed"))):
                 return None
         return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in self.album[:60]],
                 "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
+
+    def music_paused(self):
+        """The host paused the music. With Spotify linked at the Hub: a song that stopped (after a few minutes on pause
+        Spotify reports no song at all, the device went idle; that is still the host's pause). Nothing played yet, or
+        it played out, is no pause: then the screens say "Zet muziek aan in Spotify". Without Spotify at the Hub (a
+        screen with its own Spotify login): what the screens report, a song on them and none of them playing."""
+        if self.spotify.linked():
+            p = self.spotify.player
+            if p and p.get("title"):
+                self.held = not p.get("playing")
+            return self.held
+        heard = self._screens_with_music()
+        return bool(heard) and not any(s["playing"] for s in heard)
+
+    def _screens_with_music(self):
+        t = time.time()
+        return [s for s in self.screens.values() if t - s["seen"] < ONLINE_S and s.get("song")]
 
     def delete_photo(self, pid):
         if not self.photo_id_ok(pid):
@@ -556,7 +569,7 @@ class Hub:
             self.screens[sid] = {"name": q.get("name", "")[:60] or kind.upper(), "kind": kind, "ip": ip,
                                  "seen": time.time(), "song": q.get("song", "")[:120], "v": q.get("v", "")[:20],
                                  "ctl": q.get("ctl") == "1", "playing": q.get("playing") == "1",
-                                 "res": res or prev.get("res", "")}
+                                 "res": res or prev.get("res", ""), "ph": q.get("ph", "")[:8]}
             if first and len(self.screens) > 200:   # forget the longest-gone screen
                 del self.screens[min(self.screens, key=lambda k: self.screens[k]["seen"])]
             # "pro" stays in the answer, always true: older screens only show the hub features when it is.
@@ -593,7 +606,8 @@ class Hub:
     def _dim(self):
         """The lights dim while the music is paused or during a break."""
         m = self.music()
-        return not (m and m.get("playing")) or bool(self.brk and not self.brk.get("resumed"))
+        playing = m.get("playing") if m else any(s["playing"] for s in self._screens_with_music())
+        return not playing or bool(self.brk and not self.brk.get("resumed"))
 
     def _moment(self, ny):
         """A moment for the lights to flash: a bingo, the winner of the evening, midnight, a new notice. "" otherwise."""
@@ -662,7 +676,8 @@ class Hub:
             t = time.time()
             screens = [{"id": k, "name": self.cfg["names"].get(k) or s["name"], "kind": s["kind"], "ip": s["ip"],
                         "online": t - s["seen"] < ONLINE_S, "ago": int(t - s["seen"]), "song": s["song"],
-                        "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", "")}
+                        "ctl": s.get("ctl", False), "playing": s.get("playing", False), "res": s.get("res", ""),
+                        "ph": s.get("ph", "")}
                        for k, s in sorted(self.screens.items(), key=lambda kv: kv[1]["name"].lower())]
             brk = {k: v for k, v in self.brk.items() if k != "paused"} if self.brk else None
             sp = self.spotify
@@ -815,8 +830,15 @@ class Hub:
                     self.party.set_messages(bool(b.get("on")))
                 if "photos" in b:
                     self.cfg["photos_on"] = bool(b["photos"])
-                if b.get("album_show") in ("off", "on", "pause"):
+                if b.get("album_show") in ("off", "pause"):
                     self.cfg["album_show"] = b["album_show"]
+                if "album_now" in b:
+                    on = bool(b["album_now"])
+                    if on and not self.cfg.get("photos_on", True):
+                        return 400, {"error": "Foto's staan uit. Zet eerst \"Gasten mogen een foto meesturen\" aan."}
+                    if on and not self.album:
+                        return 400, {"error": "Er staan nog geen foto's in het album. Voeg er een toe of laat gasten er een sturen."}
+                    self.cfg["album_now"] = on
                 self._save()
                 return 200, self.party.admin()
             if action == "message":

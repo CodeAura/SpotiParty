@@ -1,7 +1,22 @@
 {
-  "version": "3.19.0",
-  "title": "Nieuw in SpotiParty 3.19.0",
+  "version": "3.19.1",
+  "title": "Nieuw in SpotiParty 3.19.1",
   "items": [
+    [
+      "images",
+      "Slideshow bij pauze",
+      "Het fotoalbum komt in beeld als de muziek gepauzeerd is of tijdens een pauze. Ook als je Spotify alleen op het scherm hebt gekoppeld."
+    ],
+    [
+      "images",
+      "Slideshow nu tonen",
+      "Wil je de foto's op een ander moment laten zien, klik dan bij Berichten op Slideshow nu tonen."
+    ],
+    [
+      "lightbulb",
+      "Trage lampen",
+      "Lopen je ledstrips achter, vink dan Trage lampen aan: ze knipperen rustiger, met 5 seconden ertussen."
+    ],
     [
       "mic-vocal",
       "Karaoke",
@@ -11,21 +26,6 @@
       "lightbulb",
       "Scrollbalk bij de lampen",
       "Heb je veel lampen, dan scroll je door de lijst met een duidelijke scrollbalk."
-    ],
-    [
-      "lightbulb",
-      "Alleen losse lampen",
-      "Groepen, Hue-kamers en zones staan niet meer bij de lampen. Klik na het bijwerken één keer op Lampen ophalen."
-    ],
-    [
-      "list-music",
-      "Hierna past op de tv",
-      "Staan er 4 of 5 nummers in Hierna, dan wordt de hoes iets kleiner zodat alles op het scherm past."
-    ],
-    [
-      "lightbulb",
-      "Koel wit bij witte hoezen",
-      "Bij een witte hoes geven je lampen echt koel wit, met het witte ledje van RGBW-lampen. Klik na het bijwerken één keer op Lampen ophalen."
     ]
   ]
 }

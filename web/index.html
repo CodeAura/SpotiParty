@@ -300,6 +300,7 @@
   #slides .held span { display: block; font-size: clamp(11px, 2.2cqh, 26px); color: #fffc; }
   #slides.paused figure { inset: 12cqh 0 0; height: 80cqh; }
   #slides.paused figure img { max-height: 56cqh; }
+  #slides.paused .head > div:first-child { display: none; }   /* the pause pill says it all, and would cover it */
   @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.07); } }
   @keyframes in-a { from { opacity: 0; transform: translateX(-40cqw) rotate(-14deg) scale(.7); } }
   @keyframes in-b { from { opacity: 0; transform: translateY(40cqh) rotate(10deg) scale(.8); } }

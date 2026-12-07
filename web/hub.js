@@ -55,7 +55,7 @@ const Hub = (() => {
     }
     const q = new URLSearchParams({ id: screenId(), name: name(), kind: kind(), v: VERSION,
       song: now ? `${now.title} – ${now.artist}` : "", ctl: Media.can() ? "1" : "0",
-      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "" });
+      playing: now && now.playing ? "1" : "0", res, c: window.SP_COLOR || "", ph: photoErr });
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000), sent = Date.now();
       const r = await fetch(`${b}/api/screen?${q}`, { cache: "no-store", signal: ctl.signal });
@@ -327,6 +327,11 @@ const Hub = (() => {
   /** The photo album as a slideshow, when the dashboard puts it on the screens: a new photo every 7 seconds, each
    *  flying in its own way. (Downloading them all is on the guest page.) */
   let album = null, slideAt = 0, slideI = -1, slideTimer = 0;
+  // Photos that would not load from the Hub: skipped. When none of them loads, no black slideshow: the normal screen
+  // (with its pause sign) stays, a minute later it tries again, and the screen tells the dashboard why
+  // (photoErr: "404", "net" for no connection, "img" for a photo the browser can't show, "" when they are fine).
+  const badPhotos = new Set();
+  let photoErr = "", retryAt = 0;
   const SLIDE_MS = 7000, FLY = ["in-a", "in-b", "in-c"];
   function applyAlbum(a) {
     const box = $("slides");
@@ -334,6 +339,10 @@ const Hub = (() => {
     if (!photos.length) {
       if (!box.hidden) { box.hidden = true; clearInterval(slideTimer); slideTimer = 0; album = null; }
       return;
+    }
+    if (photos.every(p => badPhotos.has(p.id))) {
+      if (Date.now() < retryAt) return;
+      badPhotos.clear();
     }
     const first = box.hidden;
     album = photos;
@@ -347,7 +356,14 @@ const Hub = (() => {
   function nextSlide() {
     const box = $("slides");
     if (!album || !album.length) return;
-    slideI = (slideI + 1) % album.length;
+    const good = album.filter(p => !badPhotos.has(p.id));
+    if (!good.length) {   // not one photo loads: back to the normal screen, and try again in a minute
+      box.hidden = true;
+      clearInterval(slideTimer); slideTimer = 0; album = null;
+      retryAt = Date.now() + 60000;
+      return;
+    }
+    do slideI = (slideI + 1) % album.length; while (badPhotos.has(album[slideI].id));
     const p = album[slideI], src = `${base()}/foto/${p.id}.jpg`;
     box.querySelectorAll("figure").forEach(f => {
       if (f.dataset.out) { f.remove(); return; }
@@ -360,7 +376,10 @@ const Hub = (() => {
     const f = document.createElement("figure");
     f.className = Motion ? "g" : FLY[slideI % FLY.length];
     f.innerHTML = `<img alt=""><figcaption class="glass"><b></b><span></span></figcaption>`;
-    f.querySelector("img").src = src;
+    const img = f.querySelector("img");
+    img.onload = () => { if (photoErr) photoErr = ""; };
+    img.onerror = () => photoFailed(p, src, f);
+    img.src = src;
     f.querySelector("b").textContent = p.name || "Gast";
     f.querySelector("span").textContent = p.text ? ": " + p.text : "";
     box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
@@ -368,6 +387,17 @@ const Hub = (() => {
     count.textContent = `Fotoalbum · ${slideI + 1} van ${album.length}`;
     box.insertBefore(f, box.querySelector(".head"));
     if (Motion) slideIn(f, count);
+  }
+  /** A photo that won't load: ask the Hub why (for the dashboard), skip it, and go straight to the next one. */
+  function photoFailed(p, src, f) {
+    badPhotos.add(p.id);
+    f.remove();
+    fetch(src, { cache: "no-store" })
+      .then(r => { photoErr = r.ok ? "img" : String(r.status); })
+      .catch(() => { photoErr = "net"; });
+    clearInterval(slideTimer);
+    slideTimer = setInterval(nextSlide, SLIDE_MS);
+    nextSlide();
   }
   /** One timeline per photo: it flies in from a random side with a tilt, settles slightly crooked like a photo on a
    *  table, and keeps zooming slowly until the next one pushes it away. The counter rolls to the new number. */

@@ -8,7 +8,7 @@ The real Hub (hub/spotiparty_hub.py) runs with a fake Spotify account: it "plays
 http://127.0.0.1:8770/scherm/?hub=127.0.0.1:8770&name=Woonkamer-pc and seed the lyrics first (see LYRICS below:
 the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravond").
 
-Scenes: screen, next (the next song, Neonlicht), games, notice, quiz, reveal, winner.
+Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner.
 """
 import argparse
 import base64
@@ -61,6 +61,7 @@ class FakeSpotify:
         self.cfg, self.player, self.player_err = cfg, None, ""
         self.active_key = "mike"
         self.song, self.art, self.upnext, self.position = SONG, COVER, UPNEXT, POSITION
+        self.playing = True
         self.refresh()
 
     RELAY = "https://spotiparty.netlify.app/callback.html"
@@ -77,7 +78,7 @@ class FakeSpotify:
 
     def refresh(self, with_queue=False):
         now = time.time()
-        self.player = dict(self.song, playing=True, device="Woonkamer TV", volume=62, at=now, art=self.art,
+        self.player = dict(self.song, playing=self.playing, device="Woonkamer TV", volume=62, at=now, art=self.art,
                            progress=self.position, progress_at=int(now * 1000), upnext=self.upnext,
                            next=self.upnext[0]["title"] + " · " + self.upnext[0]["artist"])
 
@@ -130,6 +131,7 @@ def set_scene(hub, scene):
             sp.song, sp.art, sp.upnext, sp.position = SONG2, NEON, UPNEXT2, 28500
         else:
             sp.song, sp.art, sp.upnext, sp.position = SONG, COVER, UPNEXT, POSITION
+        sp.playing = scene != "pause"
         sp.refresh()
         p.song = sp.song["id"]
         p.set_pool("Feestje!", pool_tracks())

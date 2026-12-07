@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.19.0](../../releases/tag/v3.19.0)** (nieuwste) | **Karaoke:** zet in het Hub-dashboard onder Scherm & songtekst Karaoke aan, dan licht elk woord van de songtekst even op in de kleur van de hoes als het gezongen wordt. |
+| **[3.19.1](../../releases/tag/v3.19.1)** (nieuwste) | **Slideshow bij pauze:** het fotoalbum komt alleen nog in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je in het dashboard op Slideshow nu tonen klikt. Ook als je Spotify alleen op het scherm hebt gekoppeld. Nieuw bij de lampen: Trage lampen, voor ledstrips die achterlopen. |
+| [3.19.0](../../releases/tag/v3.19.0) | **Karaoke:** zet in het Hub-dashboard onder Scherm & songtekst Karaoke aan, dan licht elk woord van de songtekst even op in de kleur van de hoes als het gezongen wordt. |
 | [3.18.10](../../releases/tag/v3.18.10) | **Scrollbalk bij de lampen:** heb je veel lampen, dan zie je in de lijst bij Welke lampen doen mee? een duidelijke scrollbalk. |
 | [3.18.9](../../releases/tag/v3.18.9) | **Geen groepen bij de lampen:** Lampen ophalen toont alleen nog losse lampen; groepen, Hue-kamers en zones staan er niet meer tussen. Klik na het bijwerken één keer op Lampen ophalen. |
 | [3.18.8](../../releases/tag/v3.18.8) | **Hierna past op de tv:** met 4 of 5 nummers in Hierna (en de bingo eronder) wordt de hoes iets kleiner, zodat alles op het scherm past en niets meer onder of boven wegvalt. |
@@ -305,11 +306,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.19.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.19.1)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.19.0.exe`](../../releases/download/v3.19.0/SpotiParty-Setup-3.19.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.19.1.exe`](../../releases/download/v3.19.1/SpotiParty-Setup-3.19.1.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

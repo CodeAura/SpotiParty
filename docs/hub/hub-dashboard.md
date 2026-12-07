@@ -114,6 +114,8 @@ Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampe
 * ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond;
 * bij een nieuwe **melding op het scherm** knipperen ze 2 keer, bij een melding op **Belangrijk** 8 seconden lang.
 
+Lopen je lampen achter (sommige ledstrips reageren pas na een paar seconden), vink dan **Trage lampen** aan. Ze knipperen dan met 5 seconden tussen aan en uit, en krijgen pas 5 seconden na het knipperen hun kleur terug.
+
 Zo stel je het in:
 
 1. Open Home Assistant, klik linksonder op je naam en ga naar **Beveiliging**. Maak onderaan een **Langlevende toegangstoken** aan en kopieer hem.
