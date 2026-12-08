@@ -12,3 +12,15 @@ desktop/build/
 # website (Vite)
 site/node_modules/
 site/dist/
+
+# Het merk (logo-bronbestanden, regels) staat privé in CodeAura/SpotiParty-brand. Hier blijft alleen wat de apps
+# en de README zelf tonen: de app-iconen, het app-icoon voor Linux en de banner bovenaan de README.
+brand/*
+!brand/app/
+!brand/spotiparty-app-icon.svg
+!brand/png/
+brand/png/*
+!brand/png/spotiparty-banner.png
+
+# De website staat privé in CodeAura/SpotiParty-site (een eigen git-repo in site/).
+site/

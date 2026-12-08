@@ -45,7 +45,7 @@ SpotiParty/
 ├── tools/demo_screenshots.py  Maakt alle screenshots opnieuw (met Playwright)
 ├── site/             De website (spotiparty.netlify.app)
 ├── docs/             Deze documentatie (Git Sync met GitBook)
-├── brand/            Het logo: SVG's, favicon en app-iconen, kleuren en regels (LOGO-GEBRUIK.md)
+├── brand/            Alleen de app-iconen en de README-banner (de logo-bestanden zelf staan privé)
 └── .github/workflows/  desktop.yml (desktop-apps) en android.yml (tv-apps)
 ```
 
