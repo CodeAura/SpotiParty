@@ -1,56 +1,19 @@
 ---
-description: SpotiParty bouwen met Gradle op je eigen PC.
-icon: hammer
+description: De SpotiParty-app en ADB downloaden op je PC.
+icon: download
 ---
 
-# Stap 2: De app bouwen
+# Stap 2: De app downloaden
 
-Je bouwt één APK-bestand: **SpotiParty** (`android/spotiparty`). Het project gebruikt geen externe bibliotheken, dus het bouwen gaat snel.
+Je hebt twee dingen nodig op je PC (Windows, Mac of Linux):
 
-## Wat je op je PC nodig hebt
+1. **De app:** download [`SpotiParty-androidtv.apk`](https://github.com/CodeAura/SpotiParty/releases/latest/download/SpotiParty-androidtv.apk). Dit is altijd de nieuwste versie, bij de nieuwste [release](https://github.com/CodeAura/SpotiParty/releases/latest).
+2. **ADB:** download de [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) voor je besturingssysteem en pak ze uit. Daarin zit `adb`, waarmee je de app op de tv zet. Op een Mac kan het ook met `brew install android-platform-tools`.
 
-* **JDK 17** (Java)
-* **Android SDK** met **platform 34** en **platform-tools** (daar zit ADB in)
-* **Git**, om het project te downloaden
-
-De makkelijkste weg: installeer [Android Studio](https://developer.android.com/studio). Daarmee krijg je de SDK, de platform-tools en een meegeleverde JDK in één keer. Open na de installatie één keer de **SDK Manager** en controleer of **Android 14 (API 34)** is geïnstalleerd.
+Zet het APK-bestand in de map waar je straks de commando's uit [stap 3](stap-3-installeren.md) uitvoert, bijvoorbeeld in de map `platform-tools`.
 
 {% hint style="info" %}
-Het project gebruikt de Gradle-wrapper (Gradle 8.9) en de Android Gradle Plugin 8.5. Je hoeft Gradle zelf niet te installeren: de eerste keer downloadt `gradlew` de juiste versie vanzelf.
+De app is ondertekend met de sleutel van SpotiParty. Een nieuwe versie installeer je daardoor gewoon over de oude heen, vanaf elke PC.
 {% endhint %}
-
-## Bouwen
-
-{% tabs %}
-{% tab title="macOS en Linux" %}
-```bash
-git clone https://github.com/CodeAura/SpotiParty.git
-cd SpotiParty/android/spotiparty
-./gradlew assembleRelease
-cd ../..
-```
-{% endtab %}
-
-{% tab title="Windows" %}
-```bat
-git clone https://github.com/CodeAura/SpotiParty.git
-cd SpotiParty\android\spotiparty
-gradlew.bat assembleRelease
-cd ..\..
-```
-{% endtab %}
-{% endtabs %}
-
-De eerste keer duurt het een paar minuten, omdat Gradle alles downloadt. Daarna staat de app hier:
-
-| App        | Bestand                                                            |
-| ---------- | ------------------------------------------------------------------ |
-| SpotiParty | `android/spotiparty/app/build/outputs/apk/release/app-release.apk` |
-
-{% hint style="info" %}
-De app wordt ondertekend met de debug-sleutel van je PC (in je gebruikersmap onder `.android/debug.keystore`). Bouw een update op dezelfde PC, dan installeert hij over de oude heen.
-{% endhint %}
-
-## Lukt het niet?
 
 Volgende: [Stap 3: Installeren met ADB](stap-3-installeren.md).
