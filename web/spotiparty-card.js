@@ -230,6 +230,8 @@ class SpotiPartyHubCard extends HTMLElement {
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
         ${toggle("next", "Stem het volgende nummer", pa.next_on)}
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
+        ${toggle("year", "Raad het jaar", pa.year_on)}
+        ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
         <button class="chip" data-a="winner" data-kind="stand">Tussenstand</button>
         <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
       </div>
@@ -317,7 +319,7 @@ class SpotiPartyHubCard extends HTMLElement {
     }
     if (a === "end-now") return this._do("end-now", {}, "Het bedankscherm staat op de schermen.");
     if (a === "end-clear") return this._do("end-clear", {}, b.dataset.done);
-    if (a === "quiz" || a === "next" || a === "bingo") return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (["quiz", "next", "bingo", "year", "buzz"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
     if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij." : "Afgewezen.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");

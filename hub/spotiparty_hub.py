@@ -281,7 +281,7 @@ class Hub:
                 p = self.spotify.player
                 if p and p.get("id"):
                     with self.lock:
-                        self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""))
+                        self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
             # "Stem het volgende nummer": the winner goes into the queue shortly before this song ends.
             p = self.spotify.player
             if p and p.get("id") and p.get("duration"):
@@ -442,7 +442,7 @@ class Hub:
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
         return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
-                    or self.cfg.get("req_on"))
+                    or self.cfg.get("req_on") or p.year_on or p.buzz_on)
 
     def music(self):
         """The linked account's song for the screens, or None (no account, nothing playing, or not fresh)."""
@@ -450,7 +450,7 @@ class Hub:
         if not p or not p.get("title") or time.time() - p["at"] > 15:
             return None
         if p.get("id"):   # a new song starts its quiz round before any screen or phone sees it
-            self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""))
+            self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
         out = {k: p.get(k) for k in ("title", "artist", "album", "art", "duration", "progress", "progress_at",
                                      "playing", "next", "device", "id")}
         # During the quiz no "Hierna": it would give the next answer away.
@@ -506,8 +506,7 @@ class Hub:
             self.party.seen(voter)
             out = self.party.guest(voter)
             m = self.music()
-            r = self.party.round
-            hidden = bool(r and self.party.quiz_on and time.time() < r["until"])
+            hidden = self.party.hides_song()
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
             out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
@@ -597,6 +596,12 @@ class Hub:
         if action == "bingo":
             with self.lock:
                 return 200, self.party.bingo_claim(voter, str(b.get("name", "")))
+        if action == "year":
+            with self.lock:
+                return 200, self.party.year_guess(voter, str(b.get("name", "")), b.get("year"))
+        if action == "buzz":
+            with self.lock:
+                return 200, self.party.buzzer(voter, str(b.get("name", "")))
         return 404, {"error": "onbekend"}
 
     # ---------- the photo album ----------
@@ -877,7 +882,8 @@ class Hub:
                                   "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
-                                  "req": bool(self.cfg.get("req_on"))})
+                                  "req": bool(self.cfg.get("req_on")),
+                                  "year": self.party.year_on, "buzz": self.party.buzz_on})
             e = self.end
             warm = bool(e and (e["kind"] == "pause" or e["phase"] == "thanks") and not e.get("done"))
             self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
@@ -1114,7 +1120,18 @@ class Hub:
                 if b.get("on") and self.spotify.player and self.spotify.player.get("id"):
                     self.party.song = ""   # start the first round on the song playing now
                     p = self.spotify.player
-                    self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""))
+                    self.party.on_song(p["id"], p.get("title", ""), p.get("artist", ""), p.get("year", 0))
+                return 200, self.party.admin()
+            if action in ("year", "buzz"):   # "Raad het jaar", "Snelle ronde": the first round on the song playing now
+                p = self.spotify.player if self.spotify.player and self.spotify.player.get("id") else {}
+                if action == "year":
+                    self.party.set_year(bool(b.get("on")), p.get("title", ""), p.get("year", 0))
+                else:
+                    self.party.set_buzz(bool(b.get("on")), p.get("title", ""))
+                return 200, self.party.admin()
+            if action == "buzz-verdict":
+                if not self.party.buzz_verdict(bool(b.get("ok"))):
+                    return 404, {"error": "Er drukte niemand op de buzzer."}
                 return 200, self.party.admin()
             if action == "quiz-reset" or action == "new-party":
                 self.party.new_party()
