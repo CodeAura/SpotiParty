@@ -43,7 +43,6 @@ SpotiParty/
 ├── tools/build_ha.py  Bouwt de kaart
 ├── tools/demo_hub.py  Een Hub met verzonnen muziek en gasten, voor screenshots
 ├── tools/demo_screenshots.py  Maakt alle screenshots opnieuw (met Playwright)
-├── site/             De website (spotiparty.netlify.app)
 ├── docs/             Deze documentatie (Git Sync met GitBook)
 ├── brand/            Alleen de app-iconen en de README-banner (de logo-bestanden zelf staan privé)
 └── .github/workflows/  desktop.yml (desktop-apps) en android.yml (tv-apps)
