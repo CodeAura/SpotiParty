@@ -28,6 +28,10 @@
   .dl { display: inline-block; margin: 0 0 18px; padding: 11px 20px; border-radius: 99px; background: var(--accent);
     color: #0a110b; font-weight: 800; text-decoration: none; }
   .dl[hidden] { display: none; }
+  #days { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  #days button { border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px;
+    background: var(--card); color: #fff; cursor: pointer; }
+  #days button.on { background: var(--accent); color: #0a110b; font-weight: 700; border-color: transparent; }
 </style>
 </head>
 <body>
@@ -36,6 +40,7 @@
   <h1>Fotoalbum</h1>
   <p class="sub" id="sub"></p>
   <a class="dl" id="dl" hidden download>Alle foto's downloaden</a>
+  <div id="days"></div>
   <div id="grid"></div>
 </main>
 <script>
@@ -46,6 +51,21 @@ const $ = id => document.getElementById(id);
 let pin = "", voter = "";
 try { pin = sessionStorage.getItem("hub.pin") || localStorage.getItem("hub.pin") || ""; voter = localStorage.getItem("gast.voter") || ""; } catch {}
 const key = new URLSearchParams(location.search).get("k") || "";
+// Per day ("" is every day): the buttons above the photos, or ?dag=2026-12-06 (the dashboard's link).
+let day = new URLSearchParams(location.search).get("dag") || "", photos = [], all = false;
+const dayOf = p => { const d = new Date((p.at || 0) * 1000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dayName = d => new Date(d + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+function days() {
+  const n = {};
+  photos.forEach(p => { const d = dayOf(p); n[d] = (n[d] || 0) + 1; });
+  const list = Object.keys(n).sort().reverse();
+  if (day && !n[day]) day = "";
+  const chip = (d, text) => { const b = document.createElement("button");
+    b.textContent = text; b.className = d === day ? "on" : ""; b.onclick = () => { day = d; days(); grid(); }; return b; };
+  // One day only: no choice to make.
+  $("days").replaceChildren(...(list.length < 2 ? [] : [chip("", "Alle dagen"), ...list.map(d => chip(d, `${dayName(d)} · ${n[d]}`))]));
+}
 async function load() {
   const q = new URLSearchParams({ voter, k: key });
   const d = await (await fetch("/api/album?" + q, { cache: "no-store", headers: pin ? { "X-SpotiParty-Pin": pin } : {} })).json();
@@ -56,7 +76,11 @@ async function load() {
     : `Jouw foto's bij ${d.hub} · ${n}. Alleen jij ziet ze hier.`;
   $("dl").hidden = !(d.all && d.k && n);
   if (d.k) $("dl").href = "/api/album.zip?k=" + encodeURIComponent(d.k);
-  $("grid").replaceChildren(...d.album.map(p => {
+  photos = d.album; all = d.all;
+  days(); grid();
+}
+function grid() {
+  $("grid").replaceChildren(...photos.filter(p => !day || dayOf(p) === day).map(p => {
     const f = document.createElement("figure");
     f.innerHTML = `<a target="_blank"><img loading="lazy" alt=""></a><figcaption><b></b><span></span></figcaption>`;
     f.querySelector("a").href = f.querySelector("img").src = `/foto/${p.id}.jpg`;
@@ -75,7 +99,7 @@ async function load() {
     }
     return f;
   }));
-  if (!n) $("grid").innerHTML = d.all ? `<p class="empty">Nog geen foto's. Gasten sturen ze mee met een bericht op de gastenpagina.</p>`
+  if (!photos.length) $("grid").innerHTML = all ? `<p class="empty">Nog geen foto's. Gasten sturen ze mee met een bericht op de gastenpagina.</p>`
     : `<p class="empty">Je hebt nog geen foto's gestuurd. Dat doe je met een bericht op de gastenpagina.</p>`;
 }
 load();

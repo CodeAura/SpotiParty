@@ -437,6 +437,9 @@
       <div class="live-box" id="ms-queue"></div>
       <label class="check"><input type="checkbox" id="ms-show"> Fotoalbum als slideshow op de schermen tijdens een pauze</label>
       <div class="row"><button id="ms-now"><i data-icon="images"></i> Slideshow nu tonen</button></div>
+      <label for="ms-day">Welke dag in de slideshow</label>
+      <div class="row"><select id="ms-day"><option value="">Alle dagen</option></select>
+        <a id="ms-day-view" href="/album" target="_blank" style="color:var(--accent);align-self:center">Bekijk in het fotoalbum</a></div>
       <p style="color:var(--muted);font-size:13px;margin:4px 0 8px"><span id="ms-count"></span> De slideshow komt in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je hem hier zelf aanzet. Gasten kunnen dan op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
       <div class="row"><button id="ph-pick"><i data-icon="images"></i> Foto toevoegen aan het album</button>
         <input type="file" id="ph-file" accept="image/*" hidden></div>
@@ -1269,6 +1272,15 @@ function renderParty() {
   if ($("ms-now").innerHTML !== nowHtml) $("ms-now").innerHTML = nowHtml;
   $("ms-now").className = pa.album_now ? "bad" : "";
   $("ms-now").disabled = !pa.album_now && (pa.photos_on === false || !nPh);
+  // The album per day: the slideshow shows the chosen day's photos (in a random order, with the date), or all.
+  const dayList = pa.album_days || [], dkey = JSON.stringify(dayList);
+  if ($("ms-day").dataset.key !== dkey) {
+    $("ms-day").dataset.key = dkey;
+    $("ms-day").innerHTML = `<option value="">Alle dagen</option>` + dayList.map(d => `<option value="${esc(d.day)}">${esc(new Date(d.day + "T12:00")
+      .toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }))} · ${d.n} ${d.n === 1 ? "foto" : "foto's"}</option>`).join("");
+  }
+  if (document.activeElement !== $("ms-day")) $("ms-day").value = dayList.some(d => d.day === pa.album_day) ? pa.album_day : "";
+  $("ms-day-view").href = "/album" + ($("ms-day").value ? "?dag=" + $("ms-day").value : "");
   $("ms-queue").innerHTML = pa.msg_on && pa.msg_queue ? `<b>${pa.msg_queue}</b> ${pa.msg_queue === 1 ? "bericht" : "berichten"} in de wachtrij voor het scherm` : "";
   const msgs = pa.msgs || [], mkey = JSON.stringify(msgs.map(m => m.id));
   if ($("ms-list").dataset.key !== mkey) {
@@ -1334,6 +1346,13 @@ $("ms-show").onchange = async e => {
   try {
     await api("messages", { album_show: on ? "pause" : "off" });
     msg("ms-msg", on ? "Het fotoalbum komt op de schermen als de muziek stilstaat of tijdens een pauze." : "Geen slideshow meer bij een pauze.");
+    refresh();
+  } catch (err) { msg("ms-msg", err.message, true); }
+};
+$("ms-day").onchange = async e => {
+  try {
+    await api("messages", { album_day: e.target.value });
+    msg("ms-msg", e.target.value ? "De slideshow toont de foto's van " + e.target.selectedOptions[0].text.split(" · ")[0] + "." : "De slideshow toont alle foto's.");
     refresh();
   } catch (err) { msg("ms-msg", err.message, true); }
 };

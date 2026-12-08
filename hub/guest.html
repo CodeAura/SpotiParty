@@ -207,6 +207,7 @@ function splashIntro(gs, el, logo, hold, done) {
   <section id="now">
     <div class="eyebrow"><i data-icon="music"></i>Nu speelt</div>
     <div class="song" id="song">…</div>
+    <a class="btn" id="song-save" target="_blank" rel="noopener" style="margin-top:12px" hidden><i data-icon="music"></i> Dit nummer opslaan in Spotify</a>
   </section>
 
   <section id="jam" hidden>
@@ -310,6 +311,10 @@ function render() {
   $("hub").textContent = s.hub ? "Feest bij " + s.hub : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
     : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer!" : "Er speelt nu niets";
+  // Opens the song in Spotify (the app on a phone), where the guest saves it with the heart.
+  const tid = s.song && /^[\w-]+$/.test(s.song.id || "") ? s.song.id : "";
+  $("song-save").hidden = !tid;
+  if (tid) $("song-save").href = "https://open.spotify.com/track/" + tid;
 
   $("jam").hidden = !s.jam;
   if (s.jam) $("jam-link").href = s.jam;
