@@ -1,2 +1,2 @@
 # The version of this build. desktop/build-windows.ps1 -Version writes it; the auto-updater compares with it.
-VERSION = "4.2.0"
+VERSION = "4.3.0"

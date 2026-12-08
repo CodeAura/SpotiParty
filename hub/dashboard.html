@@ -268,6 +268,8 @@
   #start .step button { margin-top: 8px; padding: 6px 10px; font-size: 13px; }
   #start .bar { height: 6px; border-radius: 99px; background: #ffffff14; overflow: hidden; margin-top: 4px; }
   #start .bar div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+  #forget-off { background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
+  #forget-off:hover { color: #fff; }
   #start .x { margin-left: auto; background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; }
 
   /* The tour: the card it explains lights up, the rest goes dark; a card with the explanation next to it */
@@ -373,7 +375,8 @@
   </div>
 
   <section class="wide" id="s-screens">
-    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
+    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small>
+      <button class="x" id="forget-off" hidden title="Haal alle schermen weg die nu offline zijn">Offline vergeten</button></h2>
     <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
   </section>
 
@@ -1185,6 +1188,7 @@ function render() {
   $("urls").innerHTML = s.urls.map(u => `<code>${esc(u)}</code>`).join(" ");
   const on = s.screens.filter(x => x.online).length;
   $("count").textContent = s.screens.length ? `${on} van ${s.screens.length} online` : "";
+  $("forget-off").hidden = on === s.screens.length;
 
   $("screens").innerHTML = s.screens.length ? s.screens.map(x => `
     <div class="screen">
@@ -2075,6 +2079,13 @@ $("screens").onclick = async e => {
   } catch (err) { alert(err.message); }
 };
 
+$("forget-off").onclick = async () => {
+  const off = state.screens.filter(x => !x.online);
+  if (!off.length || !confirm(`${off.length} offline ${off.length === 1 ? "scherm" : "schermen"} vergeten? Staat een scherm later weer aan, dan meldt het zich vanzelf weer.`)) return;
+  try { for (const x of off) await api("screen", { id: x.id, forget: true }); }
+  catch (err) { alert(err.message); }
+  refresh();
+};
 $("n-send").onclick = async () => {
   try {
     await api("notice", { text: $("n-text").value, style: $("n-style").value, seconds: +$("n-secs").value, targets: targets("n-targets") });

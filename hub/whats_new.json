@@ -1,7 +1,17 @@
 {
-  "version": "4.2.0",
-  "title": "Nieuw in SpotiParty 4.2.0",
+  "version": "4.3.0",
+  "title": "Nieuw in SpotiParty 4.3.0",
   "items": [
+    [
+      "monitor",
+      "Offline schermen opruimen",
+      "Bij Schermen haalt de knop Offline vergeten in één keer alle schermen weg die niet meer aan staan."
+    ],
+    [
+      "party-popper",
+      "Bedankt namens de host",
+      "Heb je een naam voor de host ingevuld, dan staat op het bedankscherm aan het eind Bedankt namens die naam."
+    ],
     [
       "users",
       "Naam van de host",
@@ -26,16 +36,6 @@
       "images",
       "Mooiere slideshow",
       "Elke foto in 4:3 op glas, met de datum erbij en een balkje dat laat zien wanneer de volgende komt."
-    ],
-    [
-      "monitor",
-      "Rustiger ontwerp",
-      "Het dashboard, de gastenpagina en de schermen zijn strakker en rustiger: minder gloed, minder iconen, duidelijkere tekst."
-    ],
-    [
-      "camera",
-      "Datum bij elke foto",
-      "De slideshow toont bij elke foto wanneer hij in het fotoalbum kwam: de dag en de tijd."
     ]
   ]
 }

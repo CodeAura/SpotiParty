@@ -58,7 +58,7 @@ Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten
 
 * **Rondleiding:** de eerste keer dat je het dashboard opent, loopt een korte uitleg langs alle onderdelen. Het onderdeel waar het over gaat licht op, de rest wordt donker. Klik op **Volgende** (of gebruik de pijltjestoetsen), of op **Tutorial overslaan** om meteen te beginnen. Terugzien kan altijd met **Uitleg** rechtsboven.
 * **Aan de slag:** bovenaan staat wat er nog moet gebeuren voor een werkend feest: Spotify koppelen, een scherm verbinden, de Jam-link en iets voor je gasten aanzetten. Met de knop bij een stap ga je meteen naar de goede plek. Is alles klaar, of klik je op **Verbergen**, dan verdwijnt de lijst.
-* **Snel naar een onderdeel:** met de links in de kop (Schermen, Muziek, Jam, Melding, Spellen, Berichten, Songtekst, Skippen, Decoratie, Lampen, Pauze, Wifi, Hub).
+* **Snel naar een onderdeel:** met de zijbalk links (op een telefoon de balk bovenaan), of de snelle knoppen op het overzicht.
 
 Of je de uitleg al hebt gezien, onthoudt elke browser zelf: op je telefoon zie je hem dus ook één keer.
 
@@ -88,7 +88,7 @@ Een scherm dat via **https://** draait (bijvoorbeeld Home Assistant via Nabu Cas
 
 ## In het dashboard
 
-* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam.
+* **📺 Schermen**: groen = online. **Aanwijzen** zet de naam groot op dat scherm, zodat je weet welke het is. **Naam** geeft het een eigen naam. **Vergeten** haalt één scherm weg; **Offline vergeten** (rechtsboven, als er schermen offline zijn) haalt alle schermen weg die niet meer aan staan. Gaat zo'n scherm later weer aan, dan meldt het zich vanzelf weer.
 * **🎵 Muziek bedienen**: wat er speelt en op welk apparaat, met 🔉 ⏮ ⏯ ⏭ 🔊. Werkt op welk apparaat je account ook speelt. Met **Dit account ontkoppelen** haal je het actieve account weg.
 
 ## Meerdere Spotify-accounts
@@ -132,7 +132,7 @@ Bij **Laatste nummer** kies je:
 
 Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste nummer over, met **Stoppen** zet je het afsluiten stop.
 
-Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
+Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
 
 **Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een grote pauze plannen. Het is alleen een voorstel: SpotiParty doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
 

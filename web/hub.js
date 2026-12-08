@@ -370,7 +370,7 @@ const Hub = (() => {
     card.querySelector(".kind > :first-child").outerHTML = Icon.svg(pause ? "coffee" : "party-popper");
     card.querySelector(".kind span").textContent = pause ? "Feest gepauzeerd" : "Bedankt voor een geweldige avond!";
     card.querySelector(".title").textContent = pause ? e.title : "We gaan langzaam afronden.";
-    card.querySelector(".text").textContent = pause ? e.text || "" : "";
+    card.querySelector(".text").textContent = pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "";
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
     const stats = [];
     const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);

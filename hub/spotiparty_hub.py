@@ -432,7 +432,8 @@ class Hub:
         if e["kind"] == "end" and e["phase"] != "thanks":
             kind = "chosen" if e["phase"] == "vote" and e.get("last_id") else e["phase"]
             return {"id": e["id"], "kind": kind}   # "vote", "chosen" (the guests chose it) or "last": a pill at the top
-        out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album))
+        out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album),
+                   host=self.cfg.get("host", ""))
         show = self.album and self.cfg.get("photos_on", True)
         out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
         out["playlist"] = (self.spotify.player or {}).get("playlist") or self.cfg.get("pool_url", "")
