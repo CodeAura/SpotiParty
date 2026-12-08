@@ -42,7 +42,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 
 | Pagina | Wat erop staat |
 | --- | --- |
-| **Overzicht** | Wat er speelt, de schermen, gasten, berichten en foto's in cijfers, snelle knoppen naar elke pagina, **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast), de **Schermen** en **Aan de slag** |
+| **Overzicht** | Wat er speelt, met knoppen voor vorige, afspelen/pauze en volgende; de schermen, gasten, berichten en foto's in cijfers; de **Schermen**; snelle knoppen naar elke pagina; **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast) en **Aan de slag** |
 | **Muziek** | Muziek bedienen, Spotify Jam, Scherm & songtekst en Skip-stemmen |
 | **Spellen** | Alle feestspellen en de stand van de avond |
 | **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |

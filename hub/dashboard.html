@@ -116,7 +116,14 @@
   @media (min-width: 760px) { .kpi.now { grid-column: auto; } }
   .kpi.now img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; flex: none; background: #ffffff10; }
   .kpi.now img[hidden] { display: none; }
-  .kpi.now .t { min-width: 0; }
+  .kpi.now .t { min-width: 0; flex: 1; }
+  .kpi.now .mini { display: flex; gap: 6px; flex: none; }
+  .kpi.now .mini[hidden] { display: none; }
+  .kpi.now .mini button { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #ffffff10; }
+  .kpi.now .mini button:hover { background: #ffffff1c; }
+  .kpi.now .mini button.big { background: var(--accent); color: #000; }
+  .kpi.now .mini .ic { width: 17px; height: 17px; }
+  @media (min-width: 760px) { .kpis { grid-template-columns: 2.4fr repeat(4, minmax(0, 1fr)); } }
   .kpi.now b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kpi.now span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kpi .n { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -353,23 +360,28 @@
 <main>
   <div id="end-due"></div>
   <div class="kpis" id="kpis">
-    <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div></div>
+    <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div>
+      <div class="mini" id="k-player" hidden>
+        <button data-cmd="previous" title="Vorige"><i data-icon="skip-back"></i></button>
+        <button data-cmd="toggle" class="big" id="k-toggle" title="Afspelen of pauzeren"><i data-icon="play"></i></button>
+        <button data-cmd="next" title="Volgende"><i data-icon="skip-forward"></i></button>
+      </div></div>
     <div class="kpi"><div class="n" id="k-screens">0</div><div class="l"><i data-icon="monitor"></i>Schermen online</div></div>
     <div class="kpi"><div class="n" id="k-guests">0</div><div class="l"><i data-icon="users"></i>Gasten op de gastenpagina</div></div>
     <div class="kpi"><div class="n" id="k-msgs">0</div><div class="l"><i data-icon="message-square-text"></i>Berichten in de wachtrij</div></div>
     <div class="kpi"><div class="n" id="k-photos">0</div><div class="l"><i data-icon="images"></i>Foto's in het album</div></div>
   </div>
 
+  <section class="wide" id="s-screens">
+    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
+    <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
+  </section>
+
   <section class="wide" id="p-quick" aria-label="Snel naar"></section>
 
   <section class="wide" id="p-charts">
     <h2>De avond in cijfers <small id="ch-since"></small></h2>
     <div class="charts" id="charts"></div>
-  </section>
-
-  <section class="wide" id="s-screens">
-    <h2><i data-icon="monitor"></i>Schermen <small id="count"></small></h2>
-    <div id="screens"><p class="empty">Nog geen schermen. Open SpotiParty op je tv, PC of Raspberry Pi: ze melden zich hier vanzelf.</p></div>
   </section>
 
   <section class="wide" id="start" hidden>
@@ -1026,7 +1038,7 @@ if (motion && window.Lenis) {
 
 // ---------- Pages: the sidebar, one page at a time, and the quick buttons on Overzicht ----------
 const PAGES = [
-  { id: "overzicht", title: "Overzicht", icon: "house", els: ["kpis", "p-quick", "p-charts", "s-screens", "start"] },
+  { id: "overzicht", title: "Overzicht", icon: "house", els: ["kpis", "s-screens", "p-quick", "p-charts", "start"] },
   { id: "muziek", title: "Muziek", icon: "music", text: "Afspelen, Spotify-accounts, de Jam, songtekst en skippen",
     els: ["s-music", "s-jam", "s-screen", "s-skip"] },
   { id: "spellen", title: "Spellen", icon: "party-popper", text: "Raad het nummer, het jaar, de Snelle ronde, bingo en stemmen",
@@ -1350,10 +1362,11 @@ function renderPlayer() {
   $("m-acct").textContent = sp.linked ? (act && act.name ? act.name : "Spotify-account") : "";
   $("m-song").textContent = !p ? "…" : p.title ? p.title + (p.artist ? " – " + p.artist : "") : "Er speelt niets";
   $("m-device").textContent = p && p.device ? "op " + p.device + (p.volume != null ? ` · volume ${p.volume}%` : "") : "";
-  $("m-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
+  $("m-toggle").innerHTML = $("k-toggle").innerHTML = Icon.svg(p && p.playing ? "pause" : "play");
+  $("k-player").hidden = !sp.linked;
   if (sp.error && !$("m-msg").dataset.sent) msg("m-msg", sp.error, true);
 }
-document.querySelector(".player").onclick = async e => {
+const onPlayer = async e => {
   const b = e.target.closest("button[data-cmd]");
   if (!b) return;
   const p = state.spotify && state.spotify.player;
@@ -1369,6 +1382,8 @@ document.querySelector(".player").onclick = async e => {
   } catch (err) { msg("m-msg", err.message, true); }
   setTimeout(() => { delete $("m-msg").dataset.sent; }, 4000);
 };
+document.querySelector(".player").onclick = onPlayer;
+$("k-player").onclick = onPlayer;
 const remote = () => !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
 $("sp-login").onclick = async () => {
   try {

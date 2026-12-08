@@ -1,7 +1,12 @@
 {
-  "version": "4.1.0",
-  "title": "Nieuw in SpotiParty 4.1.0",
+  "version": "4.1.1",
+  "title": "Nieuw in SpotiParty 4.1.1",
   "items": [
+    [
+      "music",
+      "Muziek op het overzicht",
+      "Vorige, afspelen of pauzeren en volgende staan nu bij Nu speelt op het overzicht, met de schermen er direct onder."
+    ],
     [
       "sliders-horizontal",
       "Dashboard met pagina's",
@@ -31,16 +36,6 @@
       "list-music",
       "Verzoeknummers",
       "Gasten zoeken op de gastenpagina een nummer en vragen het aan, zonder Spotify-account. Jij keurt het goed en de Hub zet het in de wachtrij."
-    ],
-    [
-      "hourglass",
-      "Raad het jaar",
-      "Gasten schatten uit welk jaar het nummer komt. Wie er het dichtst bij zit, krijgt de meeste punten."
-    ],
-    [
-      "rocket",
-      "Snelle ronde",
-      "Na tien seconden drukt de eerste gast op de buzzer en zegt de titel hardop. Jij keurt het goed in het dashboard."
     ]
   ]
 }
