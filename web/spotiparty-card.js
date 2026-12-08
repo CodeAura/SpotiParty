@@ -231,6 +231,11 @@ class SpotiPartyHubCard extends HTMLElement {
         <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
       </div>
 
+      <h4>Verzoeknummers</h4>
+      <div class="chips">${toggle("requests", "Gasten mogen aanvragen", pa.req_on)}</div>
+      ${(pa.reqs || []).map((r) => `<div class="live"><span><b>${hubEsc(r.title)}</b> <small>${hubEsc(r.artist)} · van ${hubEsc(r.name)}</small></span>
+        <button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="1">In de wachtrij</button><button class="chip" data-a="request" data-id="${hubEsc(r.id)}" data-on="0">Nee</button></div>`).join("")}
+
       <h4>Foto's en lampen</h4>
       <div class="chips">
         ${toggle("slides", pa.album_now ? "Slideshow stoppen" : "Slideshow nu tonen", pa.album_now)}
@@ -270,6 +275,8 @@ class SpotiPartyHubCard extends HTMLElement {
     if (a === "break-extend") return this._do("break-extend", { minutes: 5 }, "De pauze duurt 5 minuten langer.");
     if (a === "break-clear") return this._do("break-clear", {}, "De pauze is gestopt.");
     if (a === "quiz" || a === "next" || a === "bingo") return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (a === "requests") return this._do("requests", { on }, on ? "Gasten kunnen nummers aanvragen." : "Verzoeknummers staan uit.");
+    if (a === "request") return this._do("request", { id: b.dataset.id, ok: on }, on ? "Staat in de wachtrij." : "Afgewezen.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
     if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
     if (a === "lights") return this._do("lights", { on }, on ? "De lampen doen mee." : "De lampen staan weer zoals voor het feest.");

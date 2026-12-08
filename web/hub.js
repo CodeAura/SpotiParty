@@ -480,7 +480,7 @@ const Hub = (() => {
   /** The host switched something on for the guests: a pill at the top says what, for 15 seconds. Not when the screen
    *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
-    photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo" };
+    photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo", req: "Verzoeknummers" };
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;

@@ -6,6 +6,7 @@
   * Muziekbingo: every guest gets a 4x4 card of titles from a playlist; played songs are marked; a full line wins.
   * Berichten: guests send a short message (and a photo); the host approves it, or not when that is off; the screens
     show it above the lyrics, one every 10 seconds. Photos also go in the evening's photo album (/album).
+  * Verzoeknummers: guests search a song and ask for it; the host approves it and the Hub puts it in the queue.
   * The evening's scoreboard: the points of every game together, with a winner at the end of the party.
 
 No packages: plain Python, state in memory (scores live until the hub stops or you start a new party).
@@ -22,6 +23,9 @@ MAX_TRIES = 3          # wrong guesses per round per phone
 
 MSG_SHOW_S = 10        # a message stays on the screens this long, then the next one
 MSG_MAX = 80           # characters
+REQ_EVERY_S = 30       # one song request per phone per this many seconds
+REQ_WAIT_MAX = 3       # ... and at most this many waiting for the host
+REQ_KEEP = 200         # requests kept (so guests see what became of theirs)
 MSG_EVERY_S = 30       # one message per phone per this many seconds
 MSG_PENDING_MAX = 30   # waiting for the host; older ones drop off
 
@@ -81,6 +85,7 @@ class Party:
         cfg.setdefault("msg_on", False)      # guests may send messages
         cfg.setdefault("msg_auto", False)    # ... straight onto the screens, without the host approving them
         cfg.setdefault("photos_on", True)    # ... with a photo
+        cfg.setdefault("req_on", False)      # guests may ask for a song (verzoeknummers); the host approves each
         cfg.setdefault("album_show", "off")  # the photo album as a slideshow on the screens: off, or pause (during a pause)
         if cfg["album_show"] not in ("off", "pause"):
             cfg["album_show"] = "pause"       # "Altijd" is gone: only during a pause, or by hand from the dashboard
@@ -100,6 +105,9 @@ class Party:
         self.msg_now = None                  # on the screens now: {id, name, text, until}
         self.msg_last = {}                   # voter -> when they last sent one
         self.guests_seen = {}                # voter -> when their guest page last asked
+        # Verzoeknummers: {id, voter, name, uri, title, artist, at, state: wait / ok / no / err}; the newest last
+        self.reqs = []
+        self.req_last = {}                   # voter -> when they last asked for one
         # A playlist for "Stem het volgende nummer" and bingo
         self.pool = []                       # [{id, uri, title, artist}]
         self.pool_name = ""
@@ -310,6 +318,37 @@ class Party:
             self.msg_now = dict(m, until=now + MSG_SHOW_S)
         return self.msg_now
 
+    # ---------- verzoeknummers ----------
+    def set_requests(self, on: bool):
+        self.cfg["req_on"] = bool(on)
+        if not on:
+            self.reqs = [r for r in self.reqs if r["state"] != "wait"]
+
+    def request(self, voter: str, name: str, track: dict) -> dict:
+        """track: {uri, title, artist} from the Hub's search. The host approves it; then it goes in the queue."""
+        if not self.cfg.get("req_on"):
+            return {"ok": False, "msg": "Verzoeknummers staan nu uit."}
+        if not str(track.get("uri", "")).startswith("spotify:track:"):
+            return {"ok": False, "msg": "Kies eerst een nummer."}
+        if sum(1 for r in self.reqs if r["voter"] == voter and r["state"] == "wait") >= REQ_WAIT_MAX:
+            return {"ok": False, "msg": "Je hebt al genoeg verzoeken open staan. Wacht tot de host ze bekijkt."}
+        now = time.time()
+        wait = REQ_EVERY_S - (now - self.req_last.get(voter, 0))
+        if wait > 0:
+            return {"ok": False, "msg": f"Even wachten: over {int(wait) + 1} seconden kun je weer een nummer aanvragen."}
+        name = _clean(name, 24) or self.names.get(voter) or "Gast"
+        self.names[voter] = name
+        self.req_last[voter] = now
+        self.reqs.append({"id": secrets.token_hex(4), "voter": voter, "name": name, "uri": track["uri"],
+                          "title": _clean(track.get("title", ""), 80), "artist": _clean(track.get("artist", ""), 80),
+                          "at": now, "state": "wait"})
+        self.reqs = self.reqs[-REQ_KEEP:]
+        return {"ok": True, "msg": "Aangevraagd! De host kijkt ernaar."}
+
+    def request_take(self, req_id: str):
+        """The waiting request with this id, or None."""
+        return next((r for r in self.reqs if r["id"] == req_id and r["state"] == "wait"), None)
+
     # ---------- a playlist for the games ----------
     def set_pool(self, name: str, tracks: list):
         """[{id, uri, title, artist}]: the playlist "Stem het volgende nummer" and bingo pick from."""
@@ -475,7 +514,10 @@ class Party:
                          "done": g.get("part") == "title", "tries": g.get("tries", 0)} if r else None,
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
-               "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter)}
+               "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter),
+               "req_on": bool(self.cfg.get("req_on")),
+               "reqs": [{"title": r["title"], "artist": r["artist"], "state": r["state"]}
+                        for r in self.reqs if r["voter"] == voter][-3:][::-1]}
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -506,6 +548,9 @@ class Party:
                           "ago": int(time.time() - m["at"])}
                          for m in self.msgs],
                 "msg_queue": len(self.shown) + (1 if self.msg_now else 0),
+                "req_on": bool(self.cfg.get("req_on")),
+                "reqs": [{"id": r["id"], "name": r["name"], "title": r["title"], "artist": r["artist"],
+                          "ago": int(time.time() - r["at"])} for r in self.reqs if r["state"] == "wait"],
                 "pool": {"name": self.pool_name, "size": len(self.pool)},
                 "next_on": self.next_on,
                 "next": {"options": [t["title"] for t in self.next["options"]], "votes": self._counts(),

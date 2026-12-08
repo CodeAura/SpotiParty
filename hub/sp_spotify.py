@@ -414,6 +414,21 @@ class Spotify:
                 break
         return (meta or {}).get("name", ""), tracks
 
+    def search(self, text: str, n: int = 8):
+        """Songs for a search: [{uri, title, artist, art}], at most n (a small cover, '' when there is none)."""
+        st, body = self._call("GET", "/search?type=track&limit=%d&q=%s" % (n, urllib.parse.quote(text)))
+        if st != 200:
+            raise self._error(st, body, "Zoeken")
+        out = []
+        for t in ((body or {}).get("tracks") or {}).get("items") or []:
+            if not t or not t.get("uri"):
+                continue
+            imgs = (t.get("album") or {}).get("images") or []
+            out.append({"uri": t["uri"], "title": t.get("name", ""),
+                        "artist": ", ".join(a.get("name", "") for a in t.get("artists") or []),
+                        "art": imgs[-1]["url"] if imgs else ""})   # the smallest cover is last
+        return out
+
     def queue(self, uri: str) -> None:
         """Put a song at the end of the account's queue (after the Jam's songs, as Spotify does)."""
         st, body = self._call("POST", "/me/player/queue?uri=" + urllib.parse.quote(uri, safe=":"))

@@ -94,7 +94,7 @@ De Hub wisselt nooit zelf: alleen jij kiest welk account actief is. Speelt er op
 
 Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; er komt geen tweede bij. Verloopt de koppeling van één account, dan verdwijnt alleen dat account uit de rij.
 * **⬇️ Update beschikbaar** (alleen bij een Hub op een server): staat er een nieuwe versie klaar, dan verschijnt er een venster over het dashboard, net als "Wat is er nieuw". Kies **Bijwerken naar …** of **Later** (dan zie je het bij je volgende bezoek weer). Zelf kijken kan onder **Hub → Controleren op updates**.
-* **🎉 Spellen**: 🎤 _Raad het nummer_, de afspeellijst voor de spellen, _Stem het volgende nummer_, _Muziekbingo_ en de _Stand van de avond_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
+* **🎉 Spellen**: 🎤 _Raad het nummer_, de afspeellijst voor de spellen, _Stem het volgende nummer_, _Muziekbingo_, _Verzoeknummers_ en de _Stand van de avond_, met de QR-code van de gastenpagina. Zie [Feestspellen](feestspellen.md).
 * **💬 Berichten & foto's**: berichtjes van gasten (met of zonder goedkeuring, met of zonder foto) en het fotoalbum met slideshow.
 * **📺 Scherm & songtekst**: hoeveel komende nummers de schermen tonen, songteksten aan of uit, en **Songtekst later tonen**.
 * **👎 Skip-stemmen**: gasten stemmen om het nummer over te slaan; kies hoeveel stemmen er nodig zijn of laat het automatisch.
@@ -160,5 +160,5 @@ De kleur komt van de schermen: er moet dus minstens één scherm aan staan.
 ## Veiligheid
 
 * Alles wat iets verandert, vraagt de PIN. Na vijf foute pogingen wacht de Hub een minuut.
-* Schermen lezen alleen. Gasten kunnen op de gastenpagina alleen stemmen, raden en de Jam-link zien.
+* Schermen lezen alleen. Gasten kunnen op de gastenpagina alleen stemmen, raden, berichten sturen, een nummer aanvragen (dat jij goedkeurt) en de Jam-link zien.
 * De Hub draait alleen op je eigen netwerk; zet poort 8770 niet open in je router.

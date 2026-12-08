@@ -856,6 +856,7 @@ function jamText() {
   if (has.quiz) what.push("het nummer te raden");
   if (has.next) what.push("op het volgende nummer te stemmen");
   if (has.bingo) what.push("muziekbingo te spelen");
+  if (has.req) what.push("een nummer aan te vragen");
   if (has.msg) what.push("een berichtje te sturen");
   if (has.jam) what.push("de Jam te joinen");
   if (!what.length) return ["users", "Doe mee", "Scan met je camera."];
@@ -864,6 +865,7 @@ function jamText() {
   if (what.length > 1) return ["party-popper", "Doe mee!", text];
   const [icon, title] = has.skip ? ["thumbs-down", "Stem mee"] : has.quiz ? ["mic-vocal", "Raad mee"]
     : has.next ? ["vote", "Kies het volgende nummer"] : has.bingo ? ["grid-3x3", "Speel muziekbingo"]
+    : has.req ? ["list-music", "Vraag een nummer aan"]
     : has.msg ? ["message-square-text", "Stuur een bericht"] : ["users", "Doe mee met de Jam"];
   return [icon, title, text];
 }
