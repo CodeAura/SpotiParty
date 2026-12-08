@@ -110,6 +110,8 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 **Fotoalbum als slideshow.** Vink **Fotoalbum als slideshow op de schermen tijdens een pauze** aan: als de muziek gepauzeerd is of tijdens een **Korte pauze** komt de slideshow in beeld, en als de muziek weer speelt verdwijnt hij. Wil je hem op een ander moment laten zien, klik dan op **Slideshow nu tonen**; hij blijft staan tot je op **Slideshow stoppen** klikt. Onder de knop zie je hoeveel foto's er in het album staan: zonder foto's is er geen slideshow. De schermen tonen alle foto's één voor één, en op de gastenpagina staat **Bekijk en download alle foto's**: daar ziet iedereen het hele album en downloadt hij alle foto's in één keer. Staan foto's uit, dan is er geen slideshow en verdwijnt ook **Bekijk je foto's** van de gastenpagina.
 
+**Fotoalbum per dag.** Duurt het feest meer dan een dag (een weekend weg, een festival), kies dan bij **Welke dag in de slideshow** een dag. De schermen tonen dan alleen de foto's van die dag, in willekeurige volgorde, met de datum bovenaan (_Fotoalbum · zaterdag 5 december_). Standaard staat het op **Alle dagen**. Met **Bekijk in het fotoalbum** open je het album op die dag. In het album zelf staat boven de foto's een knop per dag, als er foto's van meer dan één dag zijn.
+
 ## Stand van de avond
 
 Alle punten van **Raad het nummer**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
@@ -119,6 +121,8 @@ De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 ## De gastenpagina
 
 Gasten doen mee via `http://<adres-van-de-hub>:8770/gast`: de Jam-link en alle spellen die aan staan op één pagina, met bovenaan hun naam en punten. Staat er een spel of berichten aan, dan leidt de QR-code op de schermen hierheen in plaats van direct naar de Jam, en zegt de kaart op het scherm wat scannen doet. In het dashboard staat dezelfde QR-code naast **🎉 Feest**.
+
+Bij **Nu speelt** staat **Dit nummer opslaan in Spotify**: dat opent het nummer in Spotify, waar de gast het met het hartje bewaart.
 
 {% hint style="warning" %}
 Gasten moeten op **hetzelfde netwerk** zitten als de Hub. Een afgeschermd gasten-wifi (met _client isolation_) kan de gastenpagina niet bereiken.

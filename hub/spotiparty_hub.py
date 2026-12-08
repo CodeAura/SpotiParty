@@ -24,6 +24,7 @@ import json
 import os
 import pathlib
 import platform
+import random
 import re
 import secrets
 import socket
@@ -165,6 +166,7 @@ class Hub:
         # Skip votes and the "Raad het nummer" quiz, played from the guests' phones (/gast).
         self.party = sp_party.Party(self.cfg)
         self.party.album_n = lambda: len(self.album)   # the dashboard shows how many photos the slideshow has
+        self.party.album_days = self.album_days         # and which days, for the slideshow's day
         # The party lights, through Home Assistant (optional).
         self.lights = sp_lights.Lights(self.cfg, self._save_locked)
         self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
@@ -476,7 +478,7 @@ class Hub:
             m = self.music()
             r = self.party.round
             hidden = bool(r and self.party.quiz_on and time.time() < r["until"])
-            out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"]}
+            out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
             out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
@@ -686,6 +688,19 @@ class Hub:
             self._save_album()
         return 200, {"ok": True, "photos": len(album)}
 
+    @staticmethod
+    def photo_day(a):
+        """The day a photo came in, by the Hub's clock: "2026-12-06"."""
+        return time.strftime("%Y-%m-%d", time.localtime(a.get("at") or 0))
+
+    def album_days(self):
+        """[{day, n}], newest day first: for the dashboard's day choice."""
+        days = {}
+        for a in self.album:
+            d = self.photo_day(a)
+            days[d] = days.get(d, 0) + 1
+        return [{"day": d, "n": n} for d, n in sorted(days.items(), reverse=True)]
+
     def slideshow(self):
         """The album on the screens: by hand from the dashboard, or (when the dashboard says so) while the music is
         paused or a break runs. None otherwise."""
@@ -697,7 +712,15 @@ class Hub:
                 return None
             if not (self.music_paused() or (self.brk and not self.brk.get("resumed"))):
                 return None
-        return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in self.album[:60]],
+        # One day chosen in the dashboard: that day's photos in a random order (the same order on every screen),
+        # with the date on the screens. A day without photos (deleted since): all of them.
+        day = self.cfg.get("album_day", "")
+        pick = [a for a in self.album if self.photo_day(a) == day] if day else []
+        if pick:
+            pick = random.Random(day).sample(pick, min(60, len(pick)))
+        else:
+            day, pick = "", self.album[:60]
+        return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in pick], "day": day,
                 "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
 
     def music_paused(self):
@@ -1057,6 +1080,9 @@ class Hub:
                     self.party.set_messages(bool(b.get("on")))
                 if "photos" in b:
                     self.cfg["photos_on"] = bool(b["photos"])
+                if "album_day" in b:   # "" is every day
+                    day = str(b["album_day"])
+                    self.cfg["album_day"] = day if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else ""
                 if b.get("album_show") in ("off", "pause"):
                     self.cfg["album_show"] = b["album_show"]
                 if "album_now" in b:

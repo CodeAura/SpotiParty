@@ -390,7 +390,7 @@ const Hub = (() => {
 
   /** The photo album as a slideshow, when the dashboard puts it on the screens: a new photo every 7 seconds, each
    *  flying in its own way. (Downloading them all is on the guest page.) */
-  let album = null, slideAt = 0, slideI = -1, slideTimer = 0;
+  let album = null, albumDay = "", slideAt = 0, slideI = -1, slideTimer = 0;
   // Photos that would not load from the Hub: skipped. When none of them loads, no black slideshow: the normal screen
   // (with its pause sign) stays, a minute later it tries again, and the screen tells the dashboard why
   // (photoErr: "404", "net" for no connection, "img" for a photo the browser can't show, "" when they are fine).
@@ -410,6 +410,8 @@ const Hub = (() => {
     }
     const first = box.hidden;
     album = photos;
+    albumDay = a.day && /^\d{4}-\d{2}-\d{2}$/.test(a.day)   // one day chosen in the dashboard: its date on the screen
+      ? new Date(a.day + "T12:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }) : "";
     if (first) {
       box.hidden = false;
       slideI = -1;
@@ -448,7 +450,7 @@ const Hub = (() => {
     f.querySelector("span").textContent = p.text ? ": " + p.text : "";
     box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
     const count = box.querySelector(".count");
-    count.textContent = `Fotoalbum · ${slideI + 1} van ${album.length}`;
+    count.textContent = `Fotoalbum${albumDay ? " · " + albumDay : ""} · ${slideI + 1} van ${album.length}`;
     box.insertBefore(f, box.querySelector(".head"));
     if (Motion) slideIn(f, count);
   }
