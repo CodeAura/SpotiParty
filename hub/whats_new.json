@@ -1,21 +1,31 @@
 {
-  "version": "3.21.0",
-  "title": "Nieuw in SpotiParty 3.21.0",
+  "version": "4.0.0",
+  "title": "Nieuw in SpotiParty 4.0.0",
   "items": [
     [
-      "party-popper",
-      "Afsluiten met een bedankscherm",
-      "Na het laatste nummer komt op alle schermen een bedankscherm met de winnaar, de cijfers van de avond en QR-codes naar de foto's en de afspeellijst. Rustig afronden of direct, en gasten kunnen op het laatste nummer stemmen."
-    ],
-    [
-      "coffee",
-      "Grote feestpauze",
-      "Gaan jullie even weg? De schermen tonen \"Feest gepauzeerd\" met je eigen tekst, de tijd dat het verdergaat, de tussenstand en de foto's. Het feest gaat alleen verder als jij dat zegt."
+      "list-music",
+      "Verzoeknummers",
+      "Gasten zoeken op de gastenpagina een nummer en vragen het aan, zonder Spotify-account. Jij keurt het goed en de Hub zet het in de wachtrij."
     ],
     [
       "hourglass",
-      "Eindtijd als voorstel",
-      "Stel een eindtijd in: dan vraagt het dashboard of je wilt afsluiten of een grote pauze plannen. Het gebeurt nooit vanzelf."
+      "Raad het jaar",
+      "Gasten schatten uit welk jaar het nummer komt. Wie er het dichtst bij zit, krijgt de meeste punten."
+    ],
+    [
+      "rocket",
+      "Snelle ronde",
+      "Na tien seconden drukt de eerste gast op de buzzer en zegt de titel hardop. Jij keurt het goed in het dashboard."
+    ],
+    [
+      "images",
+      "Fotoalbum per dag",
+      "Bekijk de foto's per dag, en laat de slideshow willekeurige foto's van één dag tonen, met de datum erbij. Gasten bewaren een nummer met Dit nummer opslaan in Spotify."
+    ],
+    [
+      "download",
+      "Back-up van je Hub",
+      "Bewaar je instellingen, wifi en foto's in één bestand en zet ze terug op een nieuwe Hub (bij Hub in het dashboard)."
     ]
   ]
 }

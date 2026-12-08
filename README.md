@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.21.0](../../releases/tag/v3.21.0)** (nieuwste) | **Afsluiten en grote pauze:** rond het feest af met een bedankscherm op alle schermen (de winnaar, de cijfers van de avond en QR-codes naar de foto's en de afspeellijst), rustig of direct, met het laatste nummer gekozen door de gasten. Of zet het feest langer stil met "Feest gepauzeerd", tot jij het weer aanzet. Zie [Afsluiten en grote pauze](docs/hub/hub-dashboard.md#afsluiten-en-grote-pauze). |
+| **[4.0.0](../../releases/tag/v4.0.0)** (nieuwste) | **SpotiParty 4:** gasten vragen zonder Spotify-account een nummer aan (jij keurt goed), twee nieuwe spellen (**Raad het jaar** en de **Snelle ronde** met een buzzer), **Dit nummer opslaan in Spotify** op de gastenpagina, het **fotoalbum per dag** met een slideshow van één dag, en een **back-up** van je Hub in één bestand. Zie [Feestspellen](docs/hub/feestspellen.md) en [Hub-dashboard](docs/hub/hub-dashboard.md). |
+| [3.21.0](../../releases/tag/v3.21.0) | **Afsluiten en grote pauze:** rond het feest af met een bedankscherm op alle schermen (de winnaar, de cijfers van de avond en QR-codes naar de foto's en de afspeellijst), rustig of direct, met het laatste nummer gekozen door de gasten. Of zet het feest langer stil met "Feest gepauzeerd", tot jij het weer aanzet. Zie [Afsluiten en grote pauze](docs/hub/hub-dashboard.md#afsluiten-en-grote-pauze). |
 | [3.20.3](../../releases/tag/v3.20.3) | **Bijwerken weer via git:** een Hub op een Linux-server, in Docker, op Proxmox of op een Raspberry Pi werkt zich weer bij met git, zoals vóór 3.20.1. Een Hub op 3.20.1 of 3.20.2 stapt vanzelf over. |
 | [3.20.2](../../releases/tag/v3.20.2) | **Onderhoud:** de website en de logo-bestanden staan niet meer in deze repository. In de apps en de Hub verandert er niets. |
 | [3.20.1](../../releases/tag/v3.20.1) | **Bijwerken zonder git:** een Hub op een Linux-server, in Docker, op Proxmox of op een Raspberry Pi haalt updates nu als één klein bestand (`spotiparty-hub.tar.gz`) bij de release op. Installeren gaat ook zo, zie [Linux-server](docs/hub/linux-server.md). |
@@ -311,11 +312,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.21.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (4.0.0)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.21.0.exe`](../../releases/download/v3.21.0/SpotiParty-Setup-3.21.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-4.0.0.exe`](../../releases/download/v4.0.0/SpotiParty-Setup-4.0.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder
