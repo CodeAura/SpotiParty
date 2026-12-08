@@ -222,6 +222,9 @@ class SpotiPartyHubCard extends HTMLElement {
       ${left ? `<div class="live">${hubEsc(b.title || "Pauze")}: nog ${left} min <button class="chip" data-a="break-extend">+5 min</button><button class="chip" data-a="break-clear">Stoppen</button></div>`
         : `<div class="chips">${[5, 10, 15, 30].map((m) => `<button class="chip" data-a="break" data-min="${m}">${m} min</button>`).join("")}</div>`}
 
+      <h4>Afsluiten en grote pauze</h4>
+      ${this._end(s)}
+
       <h4>Feestspellen</h4>
       <div class="chips">
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
@@ -241,6 +244,35 @@ class SpotiPartyHubCard extends HTMLElement {
       <a class="dash" href="${hubEsc(this._hub)}/" target="_blank" rel="noopener">Open het hele dashboard</a>`;
   }
 
+  /** Afsluiten (a thank-you screen after the last song) and the big pause ("Feest gepauzeerd", only resumed by hand). */
+  _end(s) {
+    const e = s.end;
+    if (e) {
+      const live = (text, buttons) => `<div class="live">${text} ${buttons}</div>`;
+      if (e.kind === "pause") return live(`Feest gepauzeerd${e.resume ? `, verder om ${hubEsc(e.resume)}` : ""}.`,
+        `<button class="go" data-a="end-clear" data-done="Het feest gaat weer verder.">Feest gaat verder</button>`);
+      if (e.phase === "thanks") return live(`Het bedankscherm staat op de schermen.`,
+        `<button class="chip" data-a="end-clear" data-done="Het bedankscherm is weg.">Weghalen</button>`);
+      return live(e.phase === "vote" ? "De gasten stemmen op het laatste nummer." : "Het laatste nummer speelt.",
+        `<button class="chip" data-a="end-now">Nu bedanken</button><button class="chip" data-a="end-clear" data-done="Afsluiten is gestopt.">Stoppen</button>`);
+    }
+    const prof = (s.end_cfg && s.end_cfg.profile) || "rustig";
+    return `${s.end_due ? `<p class="ok" style="margin:0 0 8px">Het is ${hubEsc(s.end_due)}: tijd om af te ronden?</p>` : ""}
+      <div class="row">
+        <select name="last" aria-label="Laatste nummer">
+          <option value="now">Dit nummer is het laatste</option><option value="vote">Gasten stemmen op het laatste</option><option value="none">Meteen bedanken</option>
+        </select>
+        <button class="chip ${prof === "rustig" ? "on" : ""}" data-a="end" data-profile="rustig">Rustig afronden</button>
+        <button class="chip ${prof === "direct" ? "on" : ""}" data-a="end" data-profile="direct">Direct afsluiten</button>
+      </div>
+      <form class="row" data-f="bigpause" style="margin-top:8px">
+        <input name="title" maxlength="80" placeholder="Titel, bijv. We zijn bij het Veerhuys" aria-label="Titel">
+        <input name="text" maxlength="160" placeholder="Tweede tekst" aria-label="Tweede tekst">
+        <input name="resume" type="time" aria-label="Feest gaat verder om" title="Feest gaat verder om">
+        <button class="go" type="submit">Grote pauze</button>
+      </form>`;
+  }
+
   async _submit(f) {
     const d = Object.fromEntries(new FormData(f));
     if (f.dataset.f === "pin") {
@@ -253,6 +285,9 @@ class SpotiPartyHubCard extends HTMLElement {
         this._err = this._note = "";
         this._render(true);
       } catch (e) { if (e.message) this._lock(e.message); }
+    } else if (f.dataset.f === "bigpause") {
+      await this._do("bigpause", { title: d.title, text: d.text, resume: d.resume, music: true },
+        "Het feest is gepauzeerd. Het gaat alleen verder als je op Feest gaat verder drukt.");
     } else if (f.dataset.f === "notice") {
       if (!String(d.text || "").trim()) return;
       await this._do("notice", { text: d.text, style: d.style, seconds: 30 }, "De melding staat 30 seconden op de schermen.");
@@ -269,6 +304,14 @@ class SpotiPartyHubCard extends HTMLElement {
     if (a === "break") return this._do("break", { minutes: +b.dataset.min }, `Pauze van ${b.dataset.min} minuten gestart.`);
     if (a === "break-extend") return this._do("break-extend", { minutes: 5 }, "De pauze duurt 5 minuten langer.");
     if (a === "break-clear") return this._do("break-clear", {}, "De pauze is gestopt.");
+    if (a === "end") {
+      const last = this.shadowRoot.querySelector("select[name=last]").value;
+      if (!confirm(last === "none" ? "Nu afsluiten? Het bedankscherm komt meteen op alle schermen." : "Afsluiten? Na het laatste nummer komt het bedankscherm.")) return;
+      return this._do("end", { profile: b.dataset.profile, last }, last === "none" ? "Het bedankscherm staat op de schermen."
+        : last === "vote" ? "De gasten stemmen nu op het laatste nummer." : "Na dit nummer komt het bedankscherm.");
+    }
+    if (a === "end-now") return this._do("end-now", {}, "Het bedankscherm staat op de schermen.");
+    if (a === "end-clear") return this._do("end-clear", {}, b.dataset.done);
     if (a === "quiz" || a === "next" || a === "bingo") return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
     if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
@@ -327,7 +370,7 @@ if (!customElements.get("spotiparty-hub-card")) {
   window.customCards.push({
     type: "spotiparty-hub-card",
     name: "SpotiParty Hub",
-    description: "Bedien je SpotiParty Hub: muziek, meldingen, pauze, feestspellen, slideshow en lampen. Beveiligd met de PIN van de Hub.",
+    description: "Bedien je SpotiParty Hub: muziek, meldingen, pauze, afsluiten, grote pauze, feestspellen, slideshow en lampen. Beveiligd met de PIN van de Hub.",
     preview: false,
   });
 }

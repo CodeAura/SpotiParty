@@ -37,8 +37,14 @@ pauze en laten knipperen bij bingo, de winnaar, middernacht en meldingen. Zie [L
 ## De Hub bedienen vanuit Home Assistant
 
 Met de kaart **SpotiParty Hub** bedien je de Hub vanuit je Home Assistant-dashboard: de muziek (vorige, pauze, volgende,
-harder en zachter), een melding op de schermen, een korte pauze, de feestspellen, de tussenstand en de winnaar, de
-slideshow en je lampen. De kaart zit in hetzelfde bestand als de SpotiParty-kaart: je hoeft niets extra te installeren.
+harder en zachter), een melding op de schermen, een korte pauze, afsluiten en de grote feestpauze, de feestspellen, de
+tussenstand en de winnaar, de slideshow en je lampen. De kaart zit in hetzelfde bestand als de SpotiParty-kaart: je hoeft
+niets extra te installeren.
+
+Bij **Afsluiten en grote pauze** kies je het laatste nummer (dit nummer, de gasten stemmen, of meteen bedanken) en tik je
+op **Rustig afronden** of **Direct afsluiten**. Een grote pauze start je met een titel, een tweede tekst en de tijd dat
+het feest verdergaat; met **Feest gaat verder** zet je het feest weer aan. Zie
+[Afsluiten en grote pauze](../hub/hub-dashboard.md#afsluiten-en-grote-pauze).
 
 ```yaml
 type: custom:spotiparty-hub-card
