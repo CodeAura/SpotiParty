@@ -297,6 +297,7 @@ class Hub:
                 if won:
                     self._queue(won)
             self._end_tick()
+            self._ha_events()
             with self.lock:
                 self.party.sample()
             time.sleep(1)
@@ -377,6 +378,61 @@ class Hub:
             elif e["phase"] == "thanks" and not e.get("done") and time.time() >= e["at"] + e["delay"] * 60:
                 e["done"] = True
                 self._lights_back()
+
+    def _ha_state(self):
+        """Under the lock. What Home Assistant hears about, as a snapshot: a change is an event."""
+        e, p, b, n = self.end, self.party, self.brk, self.notice
+        show = p.bingo and p.bingo.get("show")
+        ny = self.newyear()
+        return {"end": (e["kind"], e["phase"]) if e else None, "brk": (b["id"], bool(b.get("resumed"))) if b else None,
+                "bingo": show["until"] if show else 0, "winner": p.winner_until,
+                "ny": ny["year"] if ny and 0 <= self.now_ms() - ny["at"] < 15000 else 0,
+                "notice": n["id"] if n else "", "song": p.song}
+
+    def _ha_events(self):
+        """Every second: what changed since the last time goes to Home Assistant as an event (spotiparty, with a
+        type), for the host's own automations. Nothing on the first look: then nothing is new."""
+        out = []
+        with self.lock:
+            now, was = self._ha_state(), getattr(self, "ha_prev", None)
+            self.ha_prev = now
+            if was is None:
+                return
+            e, p = self.end, self.party
+            if now["end"] != was["end"]:
+                if now["end"]:
+                    kind, phase = now["end"]
+                    title = e.get("title", "") if kind == "pause" else ""
+                    out.append(({("pause", "soon"): "party_break_gepland", ("pause", "vote"): "party_break_stemmen",
+                                 ("pause", "last"): "party_break_laatste_nummer", ("pause", "on"): "party_break_begint",
+                                 ("end", "vote"): "afsluiten_stemmen", ("end", "last"): "afsluiten_laatste_nummer",
+                                 ("end", "thanks"): "bedankscherm"}[(kind, phase)],
+                                {"title": title, "resume": e.get("resume", ""),
+                                 "at": datetime.datetime.fromtimestamp(e["until"]).strftime("%H:%M")}
+                                if kind == "pause" else {}))
+                elif was["end"][0] == "pause":
+                    out.append(("party_break_voorbij" if was["end"][1] == "on" else "party_break_gestopt", {}))
+                else:
+                    out.append(("afsluiten_klaar" if was["end"][1] == "thanks" else "afsluiten_gestopt", {}))
+            if now["brk"] != was["brk"]:
+                if now["brk"] and (not was["brk"] or was["brk"][0] != now["brk"][0]):
+                    out.append(("pauze_begint", {"title": self.brk.get("title", ""), "minutes": self.brk.get("minutes", 0)}))
+                if was["brk"] and not was["brk"][1] and (not now["brk"] or now["brk"][1]):
+                    out.append(("pauze_voorbij", {}))
+            if now["bingo"] and now["bingo"] != was["bingo"]:
+                out.append(("bingo", {"name": p.bingo["show"]["name"], "rank": p.bingo["show"]["rank"]}))
+            if now["winner"] > time.time() and now["winner"] != was["winner"]:
+                top = p.top()
+                out.append(("winnaar" if p.winner_kind == "winner" else "tussenstand", {"name": top[0][0] if top else ""}))
+            if now["ny"] and now["ny"] != was["ny"]:
+                out.append(("nieuwjaar", {"year": now["ny"]}))
+            if now["notice"] and now["notice"] != was["notice"]:
+                out.append(("melding", {"text": self.notice["text"], "style": self.notice["style"]}))
+            if now["song"] and now["song"] != was["song"]:
+                pl = self.spotify.player or {}
+                out.append(("nummer", {"title": pl.get("title", ""), "artist": pl.get("artist", "")}))
+        for kind, data in out:   # outside the lock: Home Assistant is called in the background
+            self.lights.fire(kind, data)
 
     def pause_start(self, b):
         """Under the lock. The Party Break, wound down like Afsluiten. It never starts by itself. The host starts it now,
@@ -1147,6 +1203,13 @@ class Hub:
         except sp_spotify.SpotifyError as e:
             return 400, {"error": str(e)}
         # The party lights: Home Assistant is called outside the lock.
+        if action == "ha-test":   # the dashboard's "Test sturen": one event, also with events off
+            with self.lock:
+                self.lights.configure(b)
+            if not self.lights.c["url"] or not self.lights.c["token"]:
+                return 400, {"error": "Vul eerst het adres van Home Assistant en een token in."}
+            self.lights.fire("test", {"hub": self.cfg["name"]}, test=True)
+            return 200, {"lights": self.lights.admin()}
         if action in ("lights", "lights-fetch"):
             try:
                 with self.lock:

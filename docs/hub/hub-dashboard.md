@@ -172,6 +172,50 @@ Zo stel je het in:
 De Hub bewaart de token op de Hub zelf en laat hem nergens anders zien. Lampen die geen kleur kunnen, doen mee met de helderheid.
 De kleur komt van de schermen: er moet dus minstens één scherm aan staan.
 
+### Events voor je eigen automatiseringen
+
+Met hetzelfde adres en dezelfde token vertelt de Hub Home Assistant wat er op het feest gebeurt. Dat werkt ook als je geen lampen laat meedoen. Je zet het aan of uit met **Vertel Home Assistant wat er op het feest gebeurt** in de kaart **Lampen**. Met **Test sturen** stuur je één test-event.
+
+De Hub stuurt het event `spotiparty`. In de data staat bij `type` wat er gebeurde:
+
+| `type` | Wanneer | Extra data |
+|---|---|---|
+| `nummer` | Er begint een nieuw nummer | `title`, `artist` |
+| `melding` | Er komt een melding op de schermen | `text`, `style` |
+| `pauze_begint` / `pauze_voorbij` | Een korte pauze begint of is voorbij | `title`, `minutes` |
+| `party_break_gepland` | Je plant een Party Break | `title`, `at`, `resume` |
+| `party_break_stemmen` / `party_break_laatste_nummer` | De afronding voor de Party Break | `title`, `at`, `resume` |
+| `party_break_begint` | De Party Break begint | `title`, `at`, `resume` |
+| `party_break_voorbij` / `party_break_gestopt` | Feest gaat verder, of je stopt de geplande Party Break | |
+| `afsluiten_stemmen` / `afsluiten_laatste_nummer` | De afronding van het feest | |
+| `bedankscherm` | Het bedankscherm komt op de schermen | |
+| `afsluiten_klaar` / `afsluiten_gestopt` | Het bedankscherm is weg, of je stopt het afsluiten | |
+| `bingo` | Iemand heeft bingo | `name`, `rank` |
+| `tussenstand` / `winnaar` | De tussenstand of de winnaar op de schermen | `name` (de nummer 1) |
+| `nieuwjaar` | Middernacht op oudejaarsavond (met de versiering Oud en nieuw) | `year` |
+
+Een voorbeeld: de discobal (een slimme stekker) gaat 30 seconden aan bij de winnaar.
+
+```yaml
+alias: Discobal bij de winnaar
+triggers:
+  - trigger: event
+    event_type: spotiparty
+    event_data:
+      type: winnaar
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.discobal
+  - delay: "00:00:30"
+  - action: switch.turn_off
+    target:
+      entity_id: switch.discobal
+mode: single
+```
+
+Wat de Hub stuurt zie je in Home Assistant bij **Ontwikkelhulpmiddelen → Events**: vul bij **Luisteren naar events** `spotiparty` in.
+
 ## Back-up
 
 Onder **Hub** bewaar je alles van je Hub in één bestand, en zet je het terug op dezelfde of op een nieuwe Hub (een nieuwe pc, een andere Raspberry Pi).

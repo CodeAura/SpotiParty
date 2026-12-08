@@ -652,6 +652,11 @@
     <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Voor ledstrips die achterlopen: ze knipperen dan rustiger, en krijgen pas 5 seconden na het knipperen hun kleur terug.</p>
     <div class="row"><button class="go" id="l-on">Aan</button><button id="l-off">Uit</button></div>
     <div class="msg" id="l-msg"></div>
+    <label style="margin-top:18px">Events voor je eigen automatiseringen</label>
+    <label class="check"><input type="checkbox" id="l-events"> Vertel Home Assistant wat er op het feest gebeurt</label>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De Hub stuurt het event <code>spotiparty</code> met een <code>type</code>, zoals <code>party_break_begint</code>, <code>bingo</code>, <code>winnaar</code> of <code>nummer</code>. Daarmee maak je in Home Assistant je eigen automatiseringen, bijvoorbeeld een discobal aan bij de winnaar. Werkt met hetzelfde adres en dezelfde token, ook zonder lampen. <span id="l-ev-last"></span></p>
+    <div class="row"><button id="l-ev-test">Test sturen</button></div>
+    <div class="msg" id="l-ev-msg"></div>
   </section>
   <section id="s-break">
     <h2><i data-icon="coffee"></i>Korte pauze</h2>
@@ -1255,6 +1260,7 @@ function render() {
     $("l-url").value = s.lights.url;
     $("l-bright").value = s.lights.bright;
     $("l-slow").checked = !!s.lights.slow;
+    $("l-events").checked = s.lights.events !== false;
     paintWifi();
   }
 }
@@ -1276,6 +1282,8 @@ function renderLights(l) {
   if ($("l-list").dataset.html !== html) { $("l-list").innerHTML = html; $("l-list").dataset.html = html; }
   lightsShow(l.found);
   if (l.error && l.on) msg("l-msg", l.error, true);
+  $("l-ev-last").textContent = l.ev_err ? "" : l.ev_last ? `Laatste event: ${l.ev_last}.` : "";
+  if (l.ev_err) msg("l-ev-msg", l.ev_err, true);
 }
 /** The ticks, and the dropdown's closed line: the names of the lights that join. */
 function lightsShow(found) {
@@ -1307,6 +1315,21 @@ $("l-slow").onchange = async e => {
     renderLights(r.lights);
     msg("l-msg", e.target.checked ? "Trage lampen: ze knipperen rustiger, met 5 seconden ertussen." : "De lampen knipperen weer op normale snelheid.");
   } catch (err) { msg("l-msg", err.message, true); }
+};
+$("l-events").onchange = async e => {
+  try {
+    const r = await api("lights", { events: e.target.checked });
+    renderLights(r.lights);
+    msg("l-ev-msg", e.target.checked ? "Home Assistant hoort voortaan wat er op het feest gebeurt." : "Er gaan geen events meer naar Home Assistant.");
+  } catch (err) { msg("l-ev-msg", err.message, true); }
+};
+$("l-ev-test").onclick = async () => {
+  try {
+    await api("ha-test", { url: $("l-url").value, token: $("l-token").value });
+    $("l-token").value = "";
+    msg("l-ev-msg", "Verstuurd: het event spotiparty met type test. Kijk in Home Assistant bij Ontwikkelhulpmiddelen, Events.");
+    setTimeout(refresh, 1500);
+  } catch (err) { msg("l-ev-msg", err.message, true); }
 };
 $("l-fetch").onclick = async () => {
   try {

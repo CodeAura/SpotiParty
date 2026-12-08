@@ -6,6 +6,10 @@ lights are on they follow the colour of the album cover (the screens report it),
 during a break, and flash on a bingo, the winner of the evening and midnight on New Year's Eve. A notice on the
 screens makes them blink twice; an important one (Belangrijk) for 8 seconds.
 
+Events: with the same address and token the Hub tells Home Assistant what happens at the party (the event
+"spotiparty", with a "type" such as party_break_begint, bingo or winnaar), so the host can make their own
+automations: a disco ball on for the winner, the blinds down when the Party Break starts. That works without lights.
+
 Every call to Home Assistant runs in the background or outside the Hub's lock: a slow Home Assistant never slows the
 screens. The token stays in hub.json and never goes back to the dashboard.
 """
@@ -17,6 +21,7 @@ import time
 import urllib.error
 import urllib.request
 
+EVENT = "spotiparty"        # the event type in Home Assistant; what happened is in its data: {"type": ...}
 SCENE = "spotiparty_voor"   # the lights as they were before the party: "Uit" puts them back
 DIM = 0.25                  # paused or a break: a quarter of the brightness
 MIN_GAP_S = 4               # at most one colour change every 4 seconds (Zigbee lights don't like more)
@@ -57,7 +62,8 @@ class Lights:
     def __init__(self, cfg, save):
         self.save = save
         self.c = cfg.setdefault("lights", {})
-        for k, v in (("url", ""), ("token", ""), ("ids", []), ("found", []), ("bright", 80), ("on", False), ("slow", False)):
+        for k, v in (("url", ""), ("token", ""), ("ids", []), ("found", []), ("bright", 80), ("on", False), ("slow", False),
+                     ("events", True)):
             self.c.setdefault(k, v)
         self.color = ""          # rrggbb: the cover's colour, as the screens report it
         self.sent = None         # (colour, brightness) last sent to Home Assistant
@@ -66,11 +72,14 @@ class Lights:
         self.err = ""
         self.busy = False
         self.quiet_until = 0.0   # after a flash: no colour until then (slow lights are still flashing)
+        self.ev_last = ""        # the last event sent, for the dashboard: "bingo om 21:30"
+        self.ev_err = ""
 
     def admin(self):
         c = self.c
         return {"url": c["url"], "token": bool(c["token"]), "ids": c["ids"], "found": c["found"],
-                "bright": c["bright"], "on": c["on"], "slow": c["slow"], "color": self.color, "error": self.err}
+                "bright": c["bright"], "on": c["on"], "slow": c["slow"], "color": self.color, "error": self.err,
+                "events": c["events"], "ev_last": self.ev_last, "ev_err": self.ev_err}
 
     def configure(self, b):
         """The dashboard's fields. An empty token keeps the one saved: the dashboard never sees it."""
@@ -88,6 +97,8 @@ class Lights:
             c["bright"] = max(5, min(100, int(b["bright"])))
         if "slow" in b:
             c["slow"] = bool(b["slow"])
+        if "events" in b:
+            c["events"] = bool(b["events"])
         self.sent = None   # a new brightness or other lights: send again
         self.save()
 
@@ -108,6 +119,22 @@ class Lights:
             raise LightsError(f"Home Assistant gaf fout {e.code}.")
         except (OSError, ValueError):
             raise LightsError("Home Assistant is niet bereikbaar op dat adres.")
+
+    def fire(self, kind, data=None, test=False):
+        """Tell Home Assistant what happened (in the background: never slows the Hub). Only with an address and a
+        token, and the events switched on (a test always goes)."""
+        c = self.c
+        if not c["url"] or not c["token"] or not (c["events"] or test):
+            return
+        body = {"type": kind, **(data or {})}
+
+        def run():
+            try:
+                self._call("POST", f"/api/events/{EVENT}", body)
+                self.ev_last, self.ev_err = f"{kind} om {time.strftime('%H:%M')}", ""
+            except LightsError as e:
+                self.ev_err = str(e)
+        threading.Thread(target=run, daemon=True, name="hub-ha-event").start()
 
     def fetch(self):
         """Every colour light (RGB/RGBW) in Home Assistant: [{id, name}], by name. White-only lights can't follow

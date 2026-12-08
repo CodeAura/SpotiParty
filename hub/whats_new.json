@@ -1,7 +1,12 @@
 {
-  "version": "4.5.2",
-  "title": "Nieuw in SpotiParty 4.5.2",
+  "version": "4.6.0",
+  "title": "Nieuw in SpotiParty 4.6.0",
   "items": [
+    [
+      "lightbulb",
+      "Events naar Home Assistant",
+      "De Hub vertelt Home Assistant wat er op het feest gebeurt: een nieuw nummer, een melding, de Party Break, bingo, de winnaar. Maak er je eigen automatiseringen mee, bijvoorbeeld een discobal bij de winnaar. Aan te zetten onder Sfeer, bij Lampen."
+    ],
     [
       "message-square-text",
       "Bericht van de host",
@@ -31,11 +36,6 @@
       "party-popper",
       "Bedankt namens de host",
       "Heb je een naam voor de host ingevuld, dan staat op het bedankscherm aan het eind Bedankt namens die naam."
-    ],
-    [
-      "users",
-      "Naam van de host",
-      "Vul op de pagina Hub je eigen naam in. Gasten zien dan Feest bij die naam op hun telefoon en in het fotoalbum, in plaats van de naam van de computer."
     ]
   ]
 }
