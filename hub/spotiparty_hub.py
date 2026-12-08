@@ -608,6 +608,84 @@ class Hub:
                 z.writestr(f"{i:03d} {name}.{ext}", raw)
         return buf.getvalue()
 
+    # ---------- back-up ----------
+    BACKUP_MAX = 200 * 1024 * 1024   # bytes: a full album of guest photos (about 200 KB each) fits many times
+
+    def backup_zip(self):
+        """Under the lock. hub.json (with the Spotify and Home Assistant tokens: the file is secret) without the PIN,
+        and the album (fotos/album.json and the photos). The PIN stays with each Hub: the one you restore on keeps its own."""
+        import io
+        import zipfile
+        cfg = {k: v for k, v in self.cfg.items() if k not in ("pin", "pin_chosen")}
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("hub.json", json.dumps(cfg, indent=2, ensure_ascii=False))
+            album = [a for a in self.album if (self.photo_dir / (a["id"] + ".jpg")).is_file()]
+            z.writestr("fotos/album.json", json.dumps(album, ensure_ascii=False))
+            for a in album:
+                z.write(self.photo_dir / (a["id"] + ".jpg"), "fotos/" + a["id"] + ".jpg", zipfile.ZIP_STORED)
+        return buf.getvalue()
+
+    def restore_zip(self, raw):
+        """A back-up from backup_zip back on this Hub: its settings and album replace these; the PIN stays this Hub's.
+        Only hub.json, fotos/album.json and fotos/<id>.jpg are taken, each within its size, and nothing is written
+        before the whole file checks out. (code, obj)."""
+        import io
+        import zipfile
+        bad = (400, {"error": "Dit is geen back-up van een SpotiParty Hub."})
+        try:
+            z = zipfile.ZipFile(io.BytesIO(raw))
+            infos = z.infolist()
+        except (zipfile.BadZipFile, ValueError):
+            return bad
+        names = {i.filename for i in infos}
+        if "hub.json" not in names or "fotos/album.json" not in names or len(names) != len(infos):
+            return bad
+        photos, total = {}, 0
+        for i in infos:
+            n = i.filename
+            pid = n[len("fotos/"):-len(".jpg")] if n.startswith("fotos/") and n.endswith(".jpg") else ""
+            if n not in ("hub.json", "fotos/album.json") and not self.photo_id_ok(pid):
+                return 400, {"error": f"Onbekend bestand in de back-up: {n[:60]}"}
+            limit = self.PHOTO_MAX if pid else 4 * 1024 * 1024
+            total += i.file_size
+            if i.file_size > limit or total > self.BACKUP_MAX:
+                return 400, {"error": "De back-up is te groot."}
+        try:
+            cfg = json.loads(z.read("hub.json"))
+            album = json.loads(z.read("fotos/album.json"))
+            for i in infos:
+                if i.filename.endswith(".jpg"):
+                    data = z.read(i)
+                    if len(data) > self.PHOTO_MAX:   # file_size is what the zip says; this is what it holds
+                        return bad
+                    photos[i.filename[len("fotos/"):-len(".jpg")]] = data
+        except (zipfile.BadZipFile, ValueError, KeyError, OSError, RuntimeError, EOFError):
+            return bad
+        if not (isinstance(cfg, dict) and isinstance(album, list)
+                and all(isinstance(a, dict) and a.get("id") in photos for a in album)):
+            return bad
+        with self.lock:
+            for k in ("pin", "pin_chosen"):
+                cfg.pop(k, None)
+                if k in self.cfg:
+                    cfg[k] = self.cfg[k]
+            self.cfg.clear()            # in place: Spotify and the games hold this very dict
+            self.cfg.update(cfg)
+            self.lights = sp_lights.Lights(self.cfg, self._save_locked)   # it holds cfg["lights"] itself
+            self.jam, self.jam_acct, self.jam_note = self.cfg.get("jam", ""), self.cfg.get("jam_acct"), ""
+            self.cfg.setdefault("album_key", secrets.token_urlsafe(12))
+            self._save()
+            self.photo_dir.mkdir(parents=True, exist_ok=True)
+            for pid, data in photos.items():
+                (self.photo_dir / (pid + ".jpg")).write_bytes(data)
+            for a in self.album:        # this Hub's own photos that are not in the back-up
+                if a.get("id") not in photos:
+                    (self.photo_dir / (a["id"] + ".jpg")).unlink(missing_ok=True)
+            self.album = album
+            self._save_album()
+        return 200, {"ok": True, "photos": len(album)}
+
     def slideshow(self):
         """The album on the screens: by hand from the dashboard, or (when the dashboard says so) while the music is
         paused or a break runs. None otherwise."""
@@ -1424,6 +1502,14 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(401, {"error": "PIN klopt niet."})
             self.hub.admin_seen = time.time()
             return self._send(200, self.hub.admin_state())
+        if url.path == "/api/admin/backup.zip":
+            if self.hub.needs_pin() or not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
+                return self._send(401, {"error": "PIN klopt niet."})
+            with self.hub.lock:
+                raw = self.hub.backup_zip()
+            day = datetime.date.today().isoformat()
+            return self._send(200, raw=raw, ctype="application/zip",
+                              headers={"Content-Disposition": f'attachment; filename="SpotiParty-back-up-{day}.zip"'})
         if url.path in self.STATIC:
             name, ctype = self.STATIC[url.path]
             path = (self.hub.web_dir if name in ("qr.js", "icons.js", "gsap.min.js", "lenis.min.js", "decor.js") else self.hub.static_dir) / name
@@ -1462,6 +1548,11 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
             return self._send(401, {"error": "Kies eerst een PIN.", "setup": True})
         if not self.hub.pin_ok(self.headers.get("X-SpotiParty-Pin", ""), self.client_address[0]):
             return self._send(401, {"error": "PIN klopt niet."})
+        if url.path == "/api/admin/restore":   # the back-up itself (a zip), not JSON
+            n = self.headers.get("Content-Length", "")
+            if not n.isdigit() or int(n) > self.hub.BACKUP_MAX:
+                return self._send(413, {"error": "De back-up is te groot."})
+            return self._send(*self.hub.restore_zip(self.rfile.read(int(n))))
         cap = 5 * 1024 * 1024 if url.path == "/api/admin/photo-add" else 64 * 1024   # a photo from the dashboard
         body = self._body(cap)
         if body is None:

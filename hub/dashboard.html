@@ -616,6 +616,11 @@
     <label class="check"><input type="checkbox" id="h-news"> Laat na een update zien wat er nieuw is</label>
     <div class="row" id="up-line" hidden><span id="up-cur" style="color:var(--muted)"></span><button id="up-check">Controleren op updates</button></div>
     <div class="msg" id="up-check-msg"></div>
+    <label>Back-up</label>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Eén bestand met je instellingen, de gasten-wifi, je Spotify-accounts, de lampen en alle foto's. Zet het terug op deze of een nieuwe Hub. De PIN zit er niet in: elke Hub houdt zijn eigen PIN. <b>Houd het bestand geheim</b>: met de wachtwoorden en sleutels erin kan iemand je Spotify en je lampen bedienen.</p>
+    <div class="row"><button id="bk-down">Back-up downloaden</button><button id="bk-up">Back-up terugzetten</button></div>
+    <input type="file" id="bk-file" accept=".zip,application/zip" hidden>
+    <div class="msg" id="bk-msg"></div>
   </section>
   </div>
   </div>
@@ -1851,6 +1856,31 @@ $("h-save").onclick = async () => {
     msg("h-msg", "Opgeslagen.");
     refresh();
   } catch (e) { msg("h-msg", e.message, true); }
+};
+
+$("bk-down").onclick = async () => {
+  try {
+    const r = await fetch("/api/admin/backup.zip", { headers: { "X-SpotiParty-Pin": pin } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Er ging iets mis (" + r.status + ").");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "SpotiParty-back-up.zip";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    msg("bk-msg", "Back-up gedownload. Bewaar hem op een veilige plek: hij is geheim.");
+  } catch (e) { msg("bk-msg", e.message, true); }
+};
+$("bk-up").onclick = () => { $("bk-file").value = ""; $("bk-file").click(); };
+$("bk-file").onchange = async () => {
+  const f = $("bk-file").files[0];
+  if (!f || !confirm(`${f.name} terugzetten? De instellingen en foto's van deze Hub worden vervangen door die uit de back-up. De PIN blijft dezelfde.`)) return;
+  try {
+    msg("bk-msg", "Bezig met terugzetten…");
+    const r = await fetch("/api/admin/restore", { method: "POST", headers: { "X-SpotiParty-Pin": pin, "Content-Type": "application/zip" }, body: f });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Er ging iets mis (" + r.status + ").");
+    msg("bk-msg", `Teruggezet: je instellingen en ${d.photos} foto's staan weer op de Hub.`);
+    formsFilled = false; refresh();
+  } catch (e) { msg("bk-msg", e.message, true); }
 };
 
 setInterval(() => { if (pin && !$("login").classList.contains("open")) refresh().catch(() => {}); }, 2000);

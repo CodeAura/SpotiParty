@@ -104,7 +104,7 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
 * **⏳ Afsluiten en grote pauze**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en grote pauze](#afsluiten-en-grote-pauze).
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
-* **⚙️ Hub**: de naam van de Hub en een eigen PIN.
+* **⚙️ Hub**: de naam van de Hub, een eigen PIN en een [back-up](#back-up).
 
 ## Afsluiten en grote pauze
 
@@ -156,6 +156,15 @@ Zo stel je het in:
 
 De Hub bewaart de token op de Hub zelf en laat hem nergens anders zien. Lampen die geen kleur kunnen, doen mee met de helderheid.
 De kleur komt van de schermen: er moet dus minstens één scherm aan staan.
+
+## Back-up
+
+Onder **Hub** bewaar je alles van je Hub in één bestand, en zet je het terug op dezelfde of op een nieuwe Hub (een nieuwe pc, een andere Raspberry Pi).
+
+* **Back-up downloaden** geeft een zip met je instellingen (`hub.json`: de naam, de gasten-wifi, je Spotify-accounts, de lampen en de spelinstellingen) en het fotoalbum (`fotos/`).
+* **De PIN zit er niet in.** Elke Hub houdt zijn eigen PIN: kies op een nieuwe Hub eerst een PIN, log in en zet dan de back-up terug.
+* **Houd het bestand geheim.** De sleutels van je Spotify-accounts en de token van Home Assistant staan erin, zodat je ze niet opnieuw hoeft te koppelen. Met het bestand kan iemand je Spotify en je lampen bedienen. Deel het dus niet en bewaar het niet op een gedeelde plek.
+* **Back-up terugzetten**: kies het bestand en bevestig. De instellingen en foto's van deze Hub worden dan vervangen door die uit de back-up. De Hub neemt alleen een echte back-up aan: alleen `hub.json`, `fotos/album.json` en de foto's, elk niet te groot (alles samen hoogstens 200 MB), en niets buiten de map van de Hub. Klopt er iets niet, dan verandert er niets.
 
 ## Veiligheid
 
