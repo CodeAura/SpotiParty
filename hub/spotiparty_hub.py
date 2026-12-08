@@ -44,6 +44,8 @@ PORT = 8770
 DISCOVERY_PORT = 8771
 HERE = pathlib.Path(__file__).resolve().parent
 ONLINE_S = 8            # a screen that polled in the last 8 s is online
+PAUSE_PILL_S = 15 * 60  # the screens show "Party Break om 21:30" only in the last 15 minutes before it
+PAUSE_SET_S = 15        # before that, once set (or the time changed): "Party Break ingesteld om 21:30" this long
 AFTER_BREAK_S = 15      # "we gaan weer verder" stays this long after a break
 SCREEN_KINDS = {"web", "tv", "pi", "ha"}
 MEDIA_CMDS = {"play", "pause", "next", "previous", "volume_up", "volume_down"}
@@ -363,9 +365,7 @@ class Hub:
             e = self.end
             if not e or e.get("phase") == "on":
                 return
-            if e["phase"] == "soon":   # the big pause's countdown is over: now the last song
-                if time.time() >= e["until"]:
-                    self._pause_last(e)
+            if e["phase"] == "soon":   # the Party Break's time is a guess: only the host starts the last song
                 return
             p = self.spotify.player or {}
             song = p.get("id", "") if p.get("title") else ""
@@ -379,9 +379,10 @@ class Hub:
                 self._lights_back()
 
     def pause_start(self, b):
-        """Under the lock. The Party Break, wound down like Afsluiten. It never starts by itself: the host starts it,
-        now, or at a time ("start", HH:MM, which the host can still change: the screens say "Party Break om 21:30 ·
-        nog 15 min"). Then the last song (the one playing then, one the guests vote for, or none), then the break."""
+        """Under the lock. The Party Break, wound down like Afsluiten. It never starts by itself. The host starts it now,
+        or sets about when it will be: in so many minutes ("in", the slider) or at a time ("start", HH:MM). That time
+        is a guess, so the screens say "Party Break rond 21:30" and nothing happens when it comes: the host starts the
+        last song (the one playing then, one the guests vote for, or none) or the break from the dashboard."""
         resume = str(b.get("resume", "")).strip()
         if resume and not re.fullmatch(r"\d{1,2}:\d{2}", resume):
             return "Vul de tijd in als 14:30."
@@ -389,17 +390,22 @@ class Hub:
         if last == "vote" and not self.spotify.linked():
             return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
         start = str(b.get("start", "")).strip()
-        until = self._next_time(start) if start else time.time()
+        try:
+            mins = max(0, min(120, int(b.get("in") or 0)))   # the slider: in so many minutes (0: now)
+        except (TypeError, ValueError):
+            mins = 0
+        until = self._next_time(start) if start else time.time() + mins * 60
         if until is None:
             return "Vul de begintijd in als 21:30."
         self.cfg["pause_last"] = last
+        self.cfg["pause_in"] = mins
         self._save()
-        e = {"id": secrets.token_hex(4), "kind": "pause", "phase": "soon", "at": time.time(), "until": until,
+        e = {"id": secrets.token_hex(4), "kind": "pause", "phase": "soon", "at": time.time(), "set_at": time.time(), "until": until,
              "last": last, "last_id": "", "resume": resume, "music": bool(b.get("music", True)),
              "title": sp_party._clean(b.get("title", ""), 80) or "Feest gepauzeerd",
              "text": sp_party._clean(b.get("text", ""), 160)}
         self.end = e
-        if not start:
+        if not start and not mins:
             self._pause_last(e)
         return ""
 
@@ -498,6 +504,13 @@ class Hub:
             # (the countdown), and the kind starts with "p-".
             out = {"id": e["id"], "kind": ("p-" if e["kind"] == "pause" else "") + kind}
             if kind == "soon":
+                left = e["until"] - time.time()
+                if left > PAUSE_PILL_S:   # the countdown only in the last 15 minutes
+                    if time.time() - e.get("set_at", 0) > PAUSE_SET_S:
+                        return None
+                    kind = out["kind"] = "p-set"              # just set: "Party Break ingesteld om 21:30", briefly
+                elif left <= 0:
+                    kind = out["kind"] = "p-due"              # the time has come; the host decides when
                 out["mins"] = max(1, math.ceil((e["until"] - time.time()) / 60))
                 out["at"] = datetime.datetime.fromtimestamp(e["until"]).strftime("%H:%M")   # the Hub's clock
             if e["kind"] == "pause" and e["title"] != "Feest gepauzeerd":
@@ -1055,7 +1068,8 @@ class Hub:
                     "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
                     "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
                                 "at": self.cfg.get("end_at", ""),
-                                "pause_last": self.cfg.get("pause_last", "now")}, "end_due": self.end_due(),
+                                "pause_last": self.cfg.get("pause_last", "now"),
+                                "pause_in": self.cfg.get("pause_in", 15)}, "end_due": self.end_due(),
                     "photos": len(self.album), "update": self.update_state(),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
@@ -1373,6 +1387,12 @@ class Hub:
                 if why:
                     return 400, {"error": why}
                 return 200, {"phase": self.end["phase"]}
+            if action == "bigpause-go":   # the host: now the last song before the Party Break
+                e = self.end
+                if not e or e["kind"] != "pause" or e["phase"] != "soon":
+                    return 400, {"error": "Er wacht geen Party Break."}
+                self._pause_last(e)
+                return 200, {"phase": e["phase"]}
             if action == "bigpause-at":   # the host changes the Party Break's start time while it waits
                 e = self.end
                 if not e or e["kind"] != "pause" or e["phase"] != "soon":
@@ -1380,7 +1400,7 @@ class Hub:
                 until = self._next_time(str(b.get("start", "")).strip())
                 if until is None:
                     return 400, {"error": "Vul de begintijd in als 21:30."}
-                e["until"] = until
+                e["until"], e["set_at"] = until, time.time()   # the screens say so again, briefly
                 return 200, {}
             if action == "end-clear":
                 self.end_clear()

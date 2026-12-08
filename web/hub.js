@@ -356,11 +356,16 @@ const Hub = (() => {
     const PILL = { vote: ["Stem op het laatste nummer van de avond", "Scan de QR-code en kies op je telefoon"],
       chosen: ["Het laatste nummer komt hierna", "Gekozen door de gasten"],
       last: ["Dit is het laatste nummer van de avond", "Daarna gaan we langzaam afronden"],
-      "p-soon": [`Party Break om ${e && e.at} · nog ${e && e.mins} min`, e && e.title ? "Reden: " + e.title : "Nog even genieten"],
+      "p-set": [`Party Break ingesteld om ${e && e.at}`, e && e.title ? "Reden: " + e.title : "Nog even genieten"],
+      "p-soon": [`Party Break rond ${e && e.at} · nog ongeveer ${e && e.mins} min`, e && e.title ? "Reden: " + e.title : "Nog even genieten"],
+      "p-due": ["De Party Break komt eraan", e && e.title ? "Reden: " + e.title : "Nog even genieten"],
       "p-vote": ["Stem op het laatste nummer voor de Party Break", "Scan de QR-code en kies op je telefoon"],
       "p-chosen": ["Het laatste nummer voor de Party Break komt hierna", e && e.title ? "Reden: " + e.title : "Gekozen door de gasten"],
       "p-last": ["Dit is het laatste nummer voor de Party Break", e && e.title ? "Reden: " + e.title : "Daarna begint de Party Break"] };
+    const was = pill.hidden;
     pill.hidden = !(e && PILL[e.kind]);
+    if (!pill.hidden && was && e.kind === "p-set" && Motion)   // slides in like "Nieuw op de gastenpagina"
+      Motion.fromTo(pill, { y: "-8cqh", opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "back.out(1.6)" });
     if (!pill.hidden) {
       pill.querySelector(".t").textContent = PILL[e.kind][0];
       pill.querySelector("small").textContent = PILL[e.kind][1];

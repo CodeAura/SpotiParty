@@ -142,7 +142,7 @@ Voor een pauze van langer dan een uur, bijvoorbeeld als iedereen even naar het c
 
 Net als bij afsluiten komt er eerst een **afronding**:
 
-* **Party Break begint om**: de Party Break begint nooit vanzelf. Laat je dit leeg, dan begint hij als jij op **Party Break starten** drukt. Vul je een tijd in, dan begint hij pas op die tijd; bovenaan de schermen staat dan "Party Break om 21:30 · nog 15 min", met daaronder "Reden:" en je titel. Tot die tijd pas je hem in het dashboard aan met **Tijd aanpassen**.
+* **Party Break begint over** (schuif) **of begint om** (tijd): een schatting van wanneer jullie ongeveer gaan. De Party Break begint nooit vanzelf, ook niet als die tijd voorbij is: het kan altijd later worden. Op 0 begint hij meteen als je op **Party Break starten** drukt. Anders staat 15 seconden lang "Party Break ingesteld om 21:30" met "Reden:" en je titel bovenaan de schermen. In de laatste 15 minuten staat er "Party Break rond 21:30 · nog ongeveer 10 min" en daarna "De Party Break komt eraan". In het dashboard pas je de tijd aan met **Tijd aanpassen**. Je start hem met **Laatste nummer**, of met **Nu Party Break** om het laatste nummer over te slaan.
 * **Laatste nummer voor de Party Break**: het nummer dat speelt als de tijd om is, een nummer waar de gasten op stemmen, of geen (dan pauzeert het meteen). Op de schermen staat "Dit is het laatste nummer voor de Party Break".
 * Wil je niet wachten, klik dan in het dashboard op **Nu Party Break**. **Stoppen** zet de pauze af voordat hij begint.
 

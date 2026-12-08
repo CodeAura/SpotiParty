@@ -1,16 +1,16 @@
 {
-  "version": "4.5.0",
-  "title": "Nieuw in SpotiParty 4.5.0",
+  "version": "4.5.1",
+  "title": "Nieuw in SpotiParty 4.5.1",
   "items": [
     [
       "coffee",
-      "Party Break",
-      "De grote pauze heet nu Party Break. Hij begint nooit vanzelf: jij drukt op Party Break starten, of je kiest een begintijd die je tot dan nog kunt aanpassen."
+      "Party Break op jouw teken",
+      "De tijd van de Party Break is een schatting: hij begint nooit vanzelf, ook niet als het later wordt. Stel hem in met de schuif of een tijd, en start hem zelf met Laatste nummer of Nu Party Break."
     ],
     [
       "monitor",
-      "Tijd en reden op de schermen",
-      "Bovenaan de schermen staat hoe laat de Party Break begint, hoeveel minuten nog, en de reden (de titel die je invult)."
+      "Rustiger op de schermen",
+      "Na het instellen staat even Party Break ingesteld om (tijd) met de reden bovenaan. Daarna pas weer in de laatste 15 minuten, en als de tijd voorbij is: De Party Break komt eraan."
     ],
     [
       "list-music",
