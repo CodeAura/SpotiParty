@@ -16,6 +16,7 @@ De **SpotiParty Hub** is het hart van SpotiParty. Hij draait op je pc of Raspber
 | **Feestspellen**                 | Komende nummers, stemmen om over te slaan en _Raad het nummer_. Zie [Feestspellen](feestspellen.md).                     |
 | **Meldingen**                    | Typ een bericht ("De pizza's zijn er!") en het verschijnt groot op de schermen die je kiest.                                |
 | **Korte pauze**                  | Een grote aftelklok; als je wilt pauzeert de Hub ook de muziek en zet hem na afloop weer aan.                                  |
+| **Afsluiten en grote pauze**     | Een bedankscherm met de cijfers van de avond, of "Feest gepauzeerd" tot jij het feest weer aanzet.                             |
 | **Gasten-wifi**                  | Een QR-code naast de Jam-code: gasten scannen en zijn verbonden met je gastennetwerk.                                         |
 | **Gastenpagina**                 | `http://<hub>:8770/gast`: Jam, Skip en de quiz op de telefoon van je gasten.                                                   |
 

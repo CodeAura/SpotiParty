@@ -200,9 +200,10 @@ class Lights:
                 self.busy = False
         threading.Thread(target=run, daemon=True, name="hub-lights").start()
 
-    def tick(self, color, dim, moment):
+    def tick(self, color, dim, moment, warm=False):
         """On every screen poll (under the Hub's lock: no network here). color: rrggbb or ""; dim: paused or a
-        break; moment: a key for a bingo, the winner or midnight, "" otherwise."""
+        break; moment: a key for a bingo, the winner or midnight, "" otherwise; warm: the party is ending or on a big
+        pause, so soft warm white instead of the cover's colour."""
         if re.fullmatch(r"[0-9a-f]{6}", color or ""):
             self.color = color
         c = self.c
@@ -218,6 +219,6 @@ class Lights:
             else:
                 self._bg("", 100, 0, flash=True, rest=True)
             return
-        want = (self.color, round(c["bright"] * (DIM if dim else 1)))
+        want = ("808080", c["bright"]) if warm else (self.color, round(c["bright"] * (DIM if dim else 1)))   # grey: warm white
         if want != self.sent and time.time() - self.sent_at >= MIN_GAP_S:
             self._bg(want[0], want[1], 3)

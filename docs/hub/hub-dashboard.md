@@ -102,8 +102,38 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
+* **⏳ Afsluiten en grote pauze**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en grote pauze](#afsluiten-en-grote-pauze).
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
 * **⚙️ Hub**: de naam van de Hub en een eigen PIN.
+
+## Afsluiten en grote pauze
+
+### Afsluiten
+
+Kies in de kaart **Afsluiten en grote pauze** hoe het feest eindigt:
+
+* **Rustig afronden**: na het laatste nummer fadet de muziek in 20 seconden uit (via je Spotify-account, als het apparaat dat toestaat) en gaan de lampen naar warm wit. Na de **Vertraging na afloop** (0 tot 60 minuten, met de schuif) gaan de lampen terug naar hoe ze voor het feest waren.
+* **Direct afsluiten**: na het laatste nummer stopt de muziek meteen en gaan de lampen meteen terug.
+
+Bij **Laatste nummer** kies je:
+
+* **Het nummer dat nu speelt is het laatste**: bovenaan de schermen staat "Dit is het laatste nummer van de avond". Begint er een ander nummer of is het afgelopen, dan komt het bedankscherm.
+* **Gasten stemmen op het laatste nummer**: dit gebruikt _Stem het volgende nummer_ (je hebt een afspeellijst voor de spellen nodig, en Raad het nummer moet uit staan). De winnaar komt in de wachtrij; na dat nummer komt het bedankscherm.
+* **Geen**: meteen het bedankscherm.
+
+Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste nummer over, met **Stoppen** zet je het afsluiten stop.
+
+Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
+
+**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een grote pauze plannen. Het is alleen een voorstel: SpotiParty doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
+
+### Grote feestpauze
+
+Voor een pauze van langer dan een uur, bijvoorbeeld als iedereen even naar het café gaat. Vul een **Titel** in (bijvoorbeeld "We zijn bij het Veerhuys, tot half 3"), een **Tweede tekst** en de tijd bij **Feest gaat verder om**, en klik **Grote pauze starten**.
+
+De schermen tonen "Feest gepauzeerd" met jouw teksten, "Feest gaat verder om: …", het aantal gespeelde nummers, de tussenstand van de spellen en een QR-code naar de foto's. De muziek fadet uit en pauzeert, de lampen gaan naar warm wit.
+
+Het feest gaat **alleen** weer verder als jij op **Feest gaat verder** klikt, ook als de tijd al voorbij is. De muziek speelt dan weer en de lampen krijgen weer de kleur van de albumhoes.
 
 ## Lampen via Home Assistant
 
@@ -111,6 +141,7 @@ Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampe
 
 * ze krijgen **de kleur van de albumhoes** van het nummer dat speelt (de belangrijkste kleur; bij een witte hoes koel wit, bij een zwarte of grijze hoes zacht warm wit), en gaan rustig over bij elk nieuw nummer;
 * ze **dimmen** als de muziek gepauzeerd is of tijdens een **Korte pauze**;
+* ze gaan naar **warm wit** bij het bedankscherm (Rustig afronden) en tijdens een **grote pauze**;
 * ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond;
 * bij een nieuwe **melding op het scherm** knipperen ze 2 keer, bij een melding op **Belangrijk** 8 seconden lang.
 

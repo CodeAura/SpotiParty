@@ -83,6 +83,11 @@ class FakeSpotify:
                            next=self.upnext[0]["title"] + " · " + self.upnext[0]["artist"])
 
     def control(self, cmd):
+        if cmd in ("play", "pause"):   # Afsluiten and the big pause stop the demo music; "Feest gaat verder" plays it
+            self.playing = cmd == "play"
+            self.refresh()
+
+    def set_volume(self, vol):
         pass
 
     def queue(self, uri):
@@ -126,6 +131,7 @@ def set_scene(hub, scene):
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
         p.names = {v: n for v, n, _ in GUESTS}
+        p.songs, p.artists, p.msg_count = 47, {"De Voorbeelden": 9, "Stadslichten": 6}, 23   # the evening in numbers
         sp = hub.spotify
         if scene == "next":
             sp.song, sp.art, sp.upnext, sp.position = SONG2, NEON, UPNEXT2, 28500
@@ -135,6 +141,7 @@ def set_scene(hub, scene):
         sp.refresh()
         p.song = sp.song["id"]
         p.set_pool("Feestje!", pool_tracks())
+        hub.cfg["pool_url"] = "https://open.spotify.com/playlist/0DemoFeestje0000000000"   # the thank-you screen's QR
         if scene == "games":
             hub.cfg.update(vote_on=True, msg_on=True)
             p.msg_now = {"id": "m1", "name": "Sanne", "text": "Gefeliciteerd Tim! Op naar de 30!", "until": now + 3600}

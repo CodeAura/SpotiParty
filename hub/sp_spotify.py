@@ -323,6 +323,14 @@ class Spotify:
             return   # already playing / already paused: nothing to do
         raise SpotifyError(f"Spotify zei {st}" + (f" ({message})" if message else "") + ".")
 
+    def set_volume(self, vol: int) -> None:
+        """The account's volume (0 to 100), for fading out at the end of the party. Errors are ignored: not every
+        device lets its volume be set, and then the music just stops."""
+        try:
+            self._call("PUT", f"/me/player/volume?volume_percent={max(0, min(100, int(vol)))}")
+        except SpotifyError:
+            pass
+
     def _wake(self, cmd: str) -> bool:
         """After a few minutes on pause Spotify forgets the device ("no active device"). Wake the last one the account
         played on (playback moves back to it), then skip if that was asked. False when there is none to wake."""
@@ -480,7 +488,10 @@ class Spotify:
                        "progress": int(p.get("progress_ms") or 0), "progress_at": int((t0 + t1) / 2 * 1000),
                        # the same song keeps its queue until a fresh one comes in (also when that request fails)
                        "next": prev.get("next", "") if same else "",
-                       "upnext": prev.get("upnext", []) if same else []}
+                       "upnext": prev.get("upnext", []) if same else [],
+                       # the playlist it plays from, for the QR code on the thank-you screen ("" for an album or radio)
+                       "playlist": ((p.get("context") or {}).get("external_urls") or {}).get("spotify", "")
+                       if (p.get("context") or {}).get("type") == "playlist" else ""}
         if with_queue or not same:
             try:
                 st, q = self._call("GET", "/me/player/queue")

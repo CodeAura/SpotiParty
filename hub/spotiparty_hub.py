@@ -46,6 +46,8 @@ AFTER_BREAK_S = 15      # "we gaan weer verder" stays this long after a break
 SCREEN_KINDS = {"web", "tv", "pi", "ha"}
 MEDIA_CMDS = {"play", "pause", "next", "previous", "volume_up", "volume_down"}
 CMD_TTL_S = 20          # a command a screen hasn't picked up in 20 s is dropped (the moment has passed)
+FADE_S, FADE_STEPS = 20, 10   # "Rustig afronden" and the big pause: the music fades out over 20 s, then pauses
+SUGGEST_H = 6           # the end time stays a suggestion in the dashboard for 6 hours (or until you answer it)
 
 
 def is_spotify_link(s: str) -> bool:
@@ -184,6 +186,9 @@ class Hub:
         self.screens = {}       # id -> {name, kind, ip, seen, song}
         self.notice = None      # {id, text, style, until (ms or 0 = until removed), targets}
         self.brk = None         # {id, title, minutes, until (ms), targets}
+        # Afsluiten or the big pause (Feest gepauzeerd): {id, kind "end" or "pause", ...}. See end_start().
+        self.end = None
+        self.end_dismissed = ""  # the end time the host said "Later" to: not suggested again tonight
         self.held = False       # the last song Spotify reported was paused (it may report none after a while)
         self._latest_tag, self._latest_at = "", 0.0   # the newest release on GitHub (servers: "Nu bijwerken")
         self.ident = {}         # screen id -> until (ms)
@@ -261,7 +266,7 @@ class Hub:
                 last_jam_test = t
                 threading.Thread(target=self._jam_test, daemon=True, name="hub-jam").start()
             screens_on = any(t - s["seen"] < ONLINE_S for s in list(self.screens.values()))
-            busy = t - self.admin_seen < 90 or bool(self.brk) or screens_on
+            busy = t - self.admin_seen < 90 or bool(self.brk) or bool(self.end) or screens_on
             p = self.spotify.player
             if busy and self.spotify.linked() and (not p or t - p["at"] >= 4):
                 queue = t - last_queue >= 20
@@ -278,8 +283,12 @@ class Hub:
                 pos = p.get("progress", 0) + ((time.time() * 1000 - p.get("progress_at", 0)) if p.get("playing") else 0)
                 with self.lock:
                     won = self.party.next_due((p["duration"] - pos) / 1000)
+                    if won and self.end and self.end.get("phase") == "vote":
+                        self.end["last_id"] = won["id"]   # the guests chose the last song: no new vote after it
+                        self.party.next_on, self.party.next = False, None
                 if won:
                     self._queue(won)
+            self._end_tick()
             time.sleep(1)
 
     def _queue(self, track):
@@ -292,6 +301,137 @@ class Hub:
             except sp_spotify.SpotifyError as e:
                 self.spotify.player_err = "Stem het volgende nummer: " + str(e)
         threading.Thread(target=run, daemon=True, name="hub-queue").start()
+
+    # ---------- Afsluiten and the big pause ----------
+    def _music_stop(self, fade):
+        """Stop the music for the end of the party or the big pause: on the account (faded out first, then the volume
+        back for next time) or on the screens that play it themselves. Returns those screens (to play again)."""
+        if not self.spotify.linked():
+            sids = self._resolve([])
+            self._enqueue(sids, "pause")
+            return sids
+        sp = self.spotify
+
+        def run():
+            vol = (sp.player or {}).get("volume")
+            try:
+                if fade and vol:
+                    for i in range(1, FADE_STEPS + 1):
+                        sp.set_volume(vol * (FADE_STEPS - i) // FADE_STEPS)
+                        time.sleep(FADE_S / FADE_STEPS)
+                sp.control("pause")
+            except sp_spotify.SpotifyError as e:
+                sp.player_err = "Afsluiten: " + str(e)
+            finally:
+                if fade and vol:
+                    sp.set_volume(vol)
+        threading.Thread(target=run, daemon=True, name="hub-fade").start()
+        return []
+
+    def _lights_back(self):
+        """The lights back as they were before the party (the snapshot "Aan" made), in the background."""
+        def run():
+            try:
+                self.lights.switch(False)
+            except sp_lights.LightsError as e:
+                self.lights.err = str(e)
+        threading.Thread(target=run, daemon=True, name="hub-lights-back").start()
+
+    def _thanks(self, e):
+        """Under the lock. The last song is over: the thank-you screen, then the music and the lights. Direct
+        afsluiten: everything back now. Rustig afronden: the music fades out, the lights go warm white, and after
+        the delay (end_delay minutes) they go back too."""
+        e.update(phase="thanks", at=time.time())
+        self.brk = None
+        direct = e["profile"] == "direct"
+        self._music_stop(fade=not direct)
+        if direct or not e["delay"]:
+            e["done"] = True
+            self._lights_back()
+
+    def _end_tick(self):
+        """Every second: has the last song started, or ended? Is it time to put everything back?"""
+        with self.lock:
+            e = self.end
+            if not e or e["kind"] != "end":
+                return
+            p = self.spotify.player or {}
+            song = p.get("id", "") if p.get("title") else ""
+            out = not p.get("playing") and p.get("duration") and p.get("progress", 0) >= p["duration"] - 5000
+            if e["phase"] == "vote" and e.get("last_id") and song == e["last_id"]:
+                e["phase"] = "last"
+            elif e["phase"] == "last" and (song != e["last_id"] or out):
+                self._thanks(e)
+            elif e["phase"] == "thanks" and not e.get("done") and time.time() >= e["at"] + e["delay"] * 60:
+                e["done"] = True
+                self._lights_back()
+
+    def end_start(self, b):
+        """Under the lock. Afsluiten: the last song is the one playing now ("now"), one the guests vote for ("vote"),
+        or none: the thank-you screen right away ("none")."""
+        last = b.get("last") if b.get("last") in ("now", "vote", "none") else "now"
+        profile = "direct" if b.get("profile") == "direct" else "rustig"
+        self.cfg["end_profile"] = profile
+        self._save()
+        p = self.spotify.player or {}
+        playing = self.spotify.linked() and p.get("title") and p.get("playing")
+        e = {"id": secrets.token_hex(4), "kind": "end", "profile": profile, "delay": int(self.cfg.get("end_delay", 10)),
+             "last": last, "phase": "last", "last_id": self.party.song, "at": time.time()}
+        if last == "vote":
+            if not self.spotify.linked():
+                return "Koppel eerst Spotify bij Muziek bedienen: de Hub zet het gekozen nummer in de wachtrij."
+            was = self.party.next_on
+            why = self.party.set_next(True)
+            if why:
+                return why
+            e.update(phase="vote", last_id="", next_was=was)
+        self.end = e
+        if last == "none" or (last == "now" and not playing):
+            self._thanks(e)
+        return ""
+
+    def end_clear(self):
+        """Under the lock. The big pause is over (the music plays again, the lights get their colour back), or
+        Afsluiten is called off or done: the thank-you screen goes, and whatever is still to go back, goes back."""
+        e, self.end = self.end, None
+        if not e:
+            return
+        if e["kind"] == "pause":
+            if e.get("acct"):
+                self._account("play")
+            self._enqueue(e.get("paused", []), "play")
+        elif e["phase"] == "vote":
+            self.party.next_on = e.get("next_was", False)
+        elif e["phase"] == "thanks" and not e.get("done"):
+            self._lights_back()
+
+    def end_due(self):
+        """The end time the host set has come (in the last 6 hours, and not answered yet): "HH:MM", else ""."""
+        at = self.cfg.get("end_at", "")
+        if not re.fullmatch(r"\d{2}:\d{2}", at) or self.end:
+            return ""
+        now = datetime.datetime.now()
+        t = now.replace(hour=int(at[:2]), minute=int(at[3:]), second=0, microsecond=0)
+        if t > now:
+            t -= datetime.timedelta(days=1)   # 01:00 on the night that started the day before
+        key = t.isoformat(timespec="minutes")
+        return at if now - t < datetime.timedelta(hours=SUGGEST_H) and key != self.end_dismissed else ""
+
+    def end_screen(self):
+        """What the screens show for Afsluiten or the big pause: a pill for the last song, or the whole screen."""
+        e = self.end
+        if not e:
+            return None
+        if e["kind"] == "end" and e["phase"] != "thanks":
+            kind = "chosen" if e["phase"] == "vote" and e.get("last_id") else e["phase"]
+            return {"id": e["id"], "kind": kind}   # "vote", "chosen" (the guests chose it) or "last": a pill at the top
+        out = dict(self.party.stats(), id=e["id"], kind="thanks" if e["kind"] == "end" else "pause", photos=len(self.album))
+        show = self.album and self.cfg.get("photos_on", True)
+        out["album"] = f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}" if show else ""
+        out["playlist"] = (self.spotify.player or {}).get("playlist") or self.cfg.get("pool_url", "")
+        if e["kind"] == "pause":
+            out.update(title=e["title"], text=e["text"], resume=e["resume"])
+        return out
 
     def guest_page_on(self):
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
@@ -578,7 +718,7 @@ class Hub:
                    "name": self.cfg["names"].get(sid) or self.screens[sid]["name"],
                    "jam": "" if self.party.quiz_on else self.jam, "cmds": [{"id": c["id"], "cmd": c["cmd"]} for c in self.queue.pop(sid, [])]}
             w = self.cfg["wifi"]
-            out.update(notice=self._for(self.notice, sid), brk=self._for(self.brk, sid),
+            out.update(notice=self._for(self.notice, sid), brk=self._for(self.brk, sid), end=self.end_screen(),
                        wifi={"ssid": w["ssid"], "password": "" if w["security"] == "nopass" else w["password"],
                              "qr": wifi_qr(w)} if w.get("show") and w.get("ssid") else None,
                        ident=sid in self.ident,
@@ -598,7 +738,9 @@ class Hub:
                                   "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
                                   "next": bool(self.party.next_on), "bingo": bool(self.party.bingo)})
-            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]))
+            e = self.end
+            warm = bool(e and (e["kind"] == "pause" or e["phase"] == "thanks") and not e.get("done"))
+            self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
             for k in ("notice", "brk"):
                 if out[k]:
                     out[k] = {x: y for x, y in out[k].items() if x not in ("targets", "paused", "resumed", "music")}
@@ -689,6 +831,9 @@ class Hub:
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
+                    "end": {k: v for k, v in self.end.items() if k != "paused"} if self.end else None,
+                    "end_cfg": {"profile": self.cfg.get("end_profile", "rustig"), "delay": self.cfg.get("end_delay", 10),
+                                "at": self.cfg.get("end_at", "")}, "end_due": self.end_due(),
                     "photos": len(self.album), "update": self.update_state(),
                     "urls": [f"http://{a}:{self.port}/" for a in lan_addresses()]}
 
@@ -737,6 +882,9 @@ class Hub:
                     return 400, {"error": "Die afspeellijst heeft geen nummers die de Hub kan gebruiken."}
                 with self.lock:
                     self.party.set_pool(name, tracks)
+                    pid = sp_spotify.playlist_id(str(b.get("playlist", "")))
+                    self.cfg["pool_url"] = f"https://open.spotify.com/playlist/{pid}" if pid else ""   # the thank-you screen's QR
+                    self._save()
                     return 200, self.party.admin()
             if action == "media":
                 cmd = str(b.get("cmd", ""))
@@ -927,6 +1075,54 @@ class Hub:
                     if self.brk.get("acct"):
                         self._account("play")
                 self.brk = None
+                return 200, {}
+            if action == "end-settings":
+                if b.get("profile") in ("rustig", "direct"):
+                    self.cfg["end_profile"] = b["profile"]
+                if "delay" in b:
+                    self.cfg["end_delay"] = max(0, min(120, int(b["delay"])))
+                if "at" in b:
+                    at = str(b["at"]).strip()
+                    if at and not (re.fullmatch(r"\d{2}:\d{2}", at) and int(at[:2]) < 24 and int(at[3:]) < 60):
+                        return 400, {"error": "Vul een tijd in als 01:00."}
+                    self.cfg["end_at"] = at
+                self._save()
+                return 200, {}
+            if action == "end-later":   # the end time's suggestion: not again tonight
+                now = datetime.datetime.now()
+                at = self.cfg.get("end_at", "00:00")
+                t = now.replace(hour=int(at[:2]), minute=int(at[3:]), second=0, microsecond=0)
+                self.end_dismissed = (t - datetime.timedelta(days=1) if t > now else t).isoformat(timespec="minutes")
+                return 200, {}
+            if action == "end":
+                if self.end:
+                    return 400, {"error": "Afsluiten of de grote pauze loopt al. Stop die eerst."}
+                why = self.end_start(b)
+                if why:
+                    return 400, {"error": why}
+                return 200, {"phase": self.end["phase"]}
+            if action == "end-now":   # the thank-you screen now, without waiting for the last song
+                if self.end and self.end["kind"] == "end" and self.end["phase"] != "thanks":
+                    if self.end["phase"] == "vote":
+                        self.party.next_on, self.party.next = False, None
+                    self._thanks(self.end)
+                return 200, {}
+            if action == "bigpause":
+                if self.end:
+                    return 400, {"error": "Afsluiten of de grote pauze loopt al. Stop die eerst."}
+                resume = str(b.get("resume", "")).strip()
+                if resume and not re.fullmatch(r"\d{1,2}:\d{2}", resume):
+                    return 400, {"error": "Vul de tijd in als 14:30."}
+                self.brk = None
+                music = bool(b.get("music", True))
+                acct = music and self.spotify.linked()
+                self.end = {"id": secrets.token_hex(4), "kind": "pause", "at": time.time(), "resume": resume,
+                            "title": sp_party._clean(b.get("title", ""), 80) or "Feest gepauzeerd",
+                            "text": sp_party._clean(b.get("text", ""), 160), "acct": acct,
+                            "paused": self._music_stop(fade=True) if music else []}
+                return 200, {}
+            if action == "end-clear":
+                self.end_clear()
                 return 200, {}
             if action == "wifi":
                 sec = b.get("security") if b.get("security") in ("WPA", "WEP", "nopass") else "WPA"

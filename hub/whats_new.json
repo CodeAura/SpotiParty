@@ -1,31 +1,21 @@
 {
-  "version": "3.20.3",
-  "title": "Nieuw in SpotiParty 3.20.3",
+  "version": "3.21.0",
+  "title": "Nieuw in SpotiParty 3.21.0",
   "items": [
     [
-      "download",
-      "Bijwerken weer via git",
-      "Een Hub op een server, in Docker, op Proxmox of op een Raspberry Pi werkt zich weer bij met git, zoals vóór 3.20.1. Dat gaat vanzelf."
+      "party-popper",
+      "Afsluiten met een bedankscherm",
+      "Na het laatste nummer komt op alle schermen een bedankscherm met de winnaar, de cijfers van de avond en QR-codes naar de foto's en de afspeellijst. Rustig afronden of direct, en gasten kunnen op het laatste nummer stemmen."
     ],
     [
-      "house",
-      "Hub-kaart voor Home Assistant",
-      "Bedien de Hub vanuit Home Assistant: muziek, meldingen, pauzes, spellen, slideshow en lampen. De kaart vraagt eerst je PIN."
+      "coffee",
+      "Grote feestpauze",
+      "Gaan jullie even weg? De schermen tonen \"Feest gepauzeerd\" met je eigen tekst, de tijd dat het verdergaat, de tussenstand en de foto's. Het feest gaat alleen verder als jij dat zegt."
     ],
     [
-      "images",
-      "Slideshow bij pauze",
-      "Het fotoalbum komt in beeld als de muziek gepauzeerd is of tijdens een pauze. Ook als je Spotify alleen op het scherm hebt gekoppeld."
-    ],
-    [
-      "images",
-      "Slideshow nu tonen",
-      "Wil je de foto's op een ander moment laten zien, klik dan bij Berichten op Slideshow nu tonen."
-    ],
-    [
-      "lightbulb",
-      "Trage lampen",
-      "Lopen je ledstrips achter, vink dan Trage lampen aan: ze knipperen rustiger, met 5 seconden ertussen."
+      "hourglass",
+      "Eindtijd als voorstel",
+      "Stel een eindtijd in: dan vraagt het dashboard of je wilt afsluiten of een grote pauze plannen. Het gebeurt nooit vanzelf."
     ]
   ]
 }

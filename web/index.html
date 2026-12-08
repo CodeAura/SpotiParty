@@ -213,6 +213,35 @@
   #pause .ring > div { height: 100%; background: var(--accent); transition: width .5s linear; }
   #pause.done .clock { animation: pulse 1s ease-in-out infinite alternate; }
   @keyframes pulse { to { transform: scale(1.06); } }
+  /* Afsluiten (Bedankt voor een geweldige avond!) and the big pause (Feest gepauzeerd): the whole screen, with the
+     evening in numbers and QR codes. Over the slideshow and the break; a notice still goes on top. */
+  #ending { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
+    padding: 5cqh 5cqw; animation: fade .8s; }
+  #ending[hidden] { display: none; }
+  #ending .card { width: min(92cqw, 170cqh); padding: 5cqh 5cqw; border-radius: 5cqh; text-align: center;
+    animation: pop .7s cubic-bezier(.2, 1.4, .4, 1); }
+  #ending .kind { display: inline-flex; align-items: center; gap: .5em; font-size: clamp(13px, 3.4cqh, 40px); font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  #ending .title { margin: 1.6cqh 0 0; font-size: clamp(24px, 8.5cqh, 110px); font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; }
+  #ending .text { margin: 1.6cqh 0 0; font-size: clamp(14px, 3.6cqh, 44px); color: #fffd; overflow-wrap: anywhere; }
+  #ending .text:empty, #ending .resume:empty { display: none; }
+  #ending .resume { display: inline-block; margin-top: 2.6cqh; padding: .45em 1.2em; border-radius: 99px; font-size: clamp(14px, 4cqh, 48px);
+    font-weight: 800; color: #000; background: var(--accent); }
+  #ending .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4cqh 4cqw; margin-top: 4cqh; }
+  #ending ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 1.6cqh 3cqw; text-align: left; }
+  #ending li { display: flex; align-items: center; gap: 1.4cqh; font-size: clamp(12px, 2.8cqh, 32px); color: #fffc; min-width: 0; }
+  #ending li .ic { width: 2.2em; height: 2.2em; padding: .5em; border-radius: 50%; flex: none; background: rgb(255 255 255 / .1); color: var(--accent); }
+  #ending li b { display: block; color: #fff; font-size: 1.35em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14em; }
+  #ending li.wide { grid-column: 1 / -1; }
+  #ending li.wide b { max-width: 30em; white-space: normal; }
+  #ending .qrs { display: flex; gap: 2cqw; }
+  #ending .qrs[hidden], #ending ul:empty { display: none; }
+  #ending figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1.2cqh; font-size: clamp(11px, 2.3cqh, 26px); font-weight: 700; }
+  #ending figure canvas { width: clamp(70px, 20cqh, 240px); height: auto; aspect-ratio: 1; border-radius: 1.4cqh; background: #fff; }
+  /* The last song: a pill at the top while it plays (or while the guests vote for it). */
+  #lastpill { left: 0; right: 0; width: fit-content; margin: 0 auto; }
+  #lastpill .ic { color: var(--accent); }
+  #lastpill small { display: block; font-weight: 500; font-size: .7em; opacity: .9; }
   #ident { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
     background: var(--accent); color: #000; font-weight: 800; font-size: clamp(28px, 14cqh, 180px); text-align: center; padding: 5cqw; }
   #ident[hidden] { display: none; }
@@ -505,6 +534,15 @@
   </aside>
 </div>
 
+<div id="ending" class="coverbg" hidden>
+  <div class="card glass">
+    <div class="kind"><i></i><span></span></div>
+    <div class="title"></div>
+    <div class="text"></div>
+    <div class="resume"></div>
+    <div class="row"><ul></ul><div class="qrs"></div></div>
+  </div>
+</div>
 <div id="notice" class="coverbg" hidden>
   <div class="card glass">
     <div class="badge"></div>
@@ -532,6 +570,7 @@
 </div>
 <div id="ident" hidden></div>
 <div id="newpill" class="pilltop glass" hidden><span class="dot"></span><i data-icon="sparkles"></i><div><span class="t"></span><small>Scan de QR-code en doe mee op je telefoon</small></div></div>
+<div id="lastpill" class="pilltop glass" hidden><i data-icon="music"></i><div><span class="t"></span><small></small></div></div>
 <div id="hubdown" class="pilltop glass" hidden><span class="dot"></span><i data-icon="wifi-off"></i><div>Hub niet verbonden<small></small></div></div>
 
 <div id="tools">

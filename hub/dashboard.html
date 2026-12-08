@@ -24,10 +24,10 @@
   .side { display: contents; }   /* on a PC: one column of its own (see below) */
   @media (min-width: 760px) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas: "music jam" "notice break" "party party" "msgs screen" "msgs skip" "decor wifi" "lights hub"; }
+      grid-template-areas: "music jam" "notice break" "party party" "msgs screen" "msgs skip" "decor wifi" "lights hub" "end end"; }
     #s-music { grid-area: music; } #s-jam { grid-area: jam; } #s-notice { grid-area: notice; }
     #s-party { grid-area: party; } #s-break { grid-area: break; } #s-decor { grid-area: decor; }
-    #s-msgs { grid-area: msgs; } #s-screen { grid-area: screen; } #s-skip { grid-area: skip; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; } #s-lights { grid-area: lights; }
+    #s-msgs { grid-area: msgs; } #s-screen { grid-area: screen; } #s-skip { grid-area: skip; } #s-wifi { grid-area: wifi; } #s-hub { grid-area: hub; } #s-lights { grid-area: lights; } #s-end { grid-area: end; }
     /* Spellen is two columns wide; its parts flow over two columns inside it. */
     .party-body { columns: 2; column-gap: 32px; }
     .party-body > div { break-inside: avoid; }
@@ -281,12 +281,13 @@
   <h1><i data-icon="sliders-horizontal"></i>SpotiParty Hub <span id="hubname" style="color:var(--muted);font-weight:400"></span></h1>
   <nav aria-label="Naar een onderdeel">
     <a href="#s-screens">Schermen</a><a href="#s-music">Muziek</a><a href="#s-jam">Jam</a><a href="#s-notice">Melding</a>
-    <a href="#s-party">Spellen</a><a href="#s-msgs">Berichten</a><a href="#s-screen">Songtekst</a><a href="#s-skip">Skippen</a><a href="#s-decor">Decoratie</a><a href="#s-lights">Lampen</a><a href="#s-break">Pauze</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
+    <a href="#s-party">Spellen</a><a href="#s-msgs">Berichten</a><a href="#s-screen">Songtekst</a><a href="#s-skip">Skippen</a><a href="#s-decor">Decoratie</a><a href="#s-lights">Lampen</a><a href="#s-break">Pauze</a><a href="#s-end">Afsluiten</a><a href="#s-wifi">Wifi</a><a href="#s-hub">Hub</a>
   </nav>
   <button class="help" id="tour-open" title="Laat zien hoe alles werkt"><i data-icon="circle-help"></i>Uitleg</button>
 </header>
 
 <main>
+  <div id="end-due"></div>
   <div class="kpis" id="kpis">
     <div class="kpi now"><img id="k-art" alt="" hidden><div class="t"><span>Nu speelt</span><b id="k-song">…</b><span id="k-artist"></span></div></div>
     <div class="kpi"><div class="n" id="k-screens">0</div><div class="l"><i data-icon="monitor"></i>Schermen online</div></div>
@@ -547,6 +548,39 @@
     <div class="targets" id="b-targets"></div>
     <div class="row"><button class="go" id="b-start">Pauze starten</button></div>
     <div class="msg" id="b-msg"></div>
+  </section>
+  <section id="s-end">
+    <h2><i data-icon="hourglass"></i>Afsluiten en grote pauze</h2>
+    <div id="end-live"></div>
+    <label>Afsluiten</label>
+    <div class="chips" id="e-profile">
+      <button data-v="rustig" class="on">Rustig afronden</button><button data-v="direct">Direct afsluiten</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px" id="e-profile-help"></p>
+    <label for="e-delay">Vertraging na afloop <b id="e-delay-v"></b></label>
+    <input id="e-delay" type="range" min="0" max="60" step="5" value="10" style="padding:0;border:0;background:none;accent-color:var(--accent)">
+    <label for="e-last">Laatste nummer</label>
+    <select id="e-last">
+      <option value="now">Het nummer dat nu speelt is het laatste</option>
+      <option value="vote">Gasten stemmen op het laatste nummer</option>
+      <option value="none">Geen: meteen het bedankscherm</option>
+    </select>
+    <label for="e-at">Automatische eindtijd</label>
+    <input id="e-at" type="time">
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Op die tijd stelt het dashboard voor om af te sluiten of een grote pauze te plannen. Het gebeurt nooit vanzelf.</p>
+    <div class="row"><button class="go" id="e-start">Afsluiten</button><button id="e-save">Opslaan</button></div>
+    <div class="msg" id="e-msg"></div>
+    <label style="margin-top:18px">Grote feestpauze (langer dan een uur)</label>
+    <label for="g-title">Titel</label>
+    <input id="g-title" maxlength="80" placeholder="We zijn bij het Veerhuys, tot half 3">
+    <label for="g-text">Tweede tekst</label>
+    <input id="g-text" maxlength="160" placeholder="Neem je jas mee!">
+    <label for="g-resume">Feest gaat verder om</label>
+    <input id="g-resume" type="time">
+    <label class="check"><input type="checkbox" id="g-music" checked> Muziek uitfaden en pauzeren</label>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De schermen tonen "Feest gepauzeerd" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
+    <div class="row"><button class="go" id="g-start">Grote pauze starten</button></div>
+    <div class="msg" id="g-msg"></div>
   </section>
   <section id="s-wifi">
     <h2><i data-icon="wifi"></i>Gasten-wifi</h2>
@@ -955,6 +989,7 @@ function render() {
       <button class="bad" id="n-clear">Weghalen</button></div>` : "";
   if (n) $("n-clear").onclick = () => api("notice-clear", {}).then(refresh).catch(e => msg("n-msg", e.message, true));
   renderBreak();
+  renderEnd(s);
 
   targetsBox("n-targets");
   targetsBox("b-targets");
@@ -1455,6 +1490,80 @@ $("q-reset").onclick = async () => {
   catch (e) { msg("sc-msg", e.message, true); }
 };
 
+/** Afsluiten and the big pause: what runs now, the end time's suggestion, and (once) the saved settings. */
+let endFilled = false;
+const END_HELP = { rustig: "De muziek fadet uit, de lampen gaan naar warm wit en na de vertraging gaat alles terug naar hoe het was.",
+  direct: "Na het laatste nummer stopt de muziek meteen en gaan de lampen meteen terug naar hoe ze waren." };
+function endProfile() { return $("e-profile").querySelector("button.on").dataset.v; }
+function endHelp() {
+  $("e-profile-help").textContent = END_HELP[endProfile()];
+  $("e-delay-v").textContent = `${$("e-delay").value} min`;
+  $("e-delay").disabled = endProfile() === "direct";
+}
+function renderEnd(s) {
+  if (!endFilled) {
+    endFilled = true;
+    const c = s.end_cfg || {};
+    $("e-profile").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (c.profile || "rustig")));
+    $("e-delay").value = c.delay ?? 10;
+    $("e-at").value = c.at || "";
+    endHelp();
+  }
+  const e = s.end, live = $("end-live");
+  const key = e ? e.kind + (e.phase || "") + (e.done ? "d" : "") : "";
+  if (live.dataset.key !== key) {
+    live.dataset.key = key;
+    const box = (title, text, buttons) => `<div class="live"><div><b>${title}</b>${text}</div>${buttons}</div>`;
+    const stop = label => `<button class="bad" id="e-clear">${label}</button>`, now = `<button id="e-now">Nu bedanken</button>`;
+    live.innerHTML = !e ? "" : e.kind === "pause"
+      ? box("Feest gepauzeerd", e.resume ? `Gaat verder om ${esc(e.resume)}` : "", `<button class="go" id="e-clear">Feest gaat verder</button>`)
+      : e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
+      : e.phase === "last" ? box("Het laatste nummer speelt", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
+      : box("Bedankscherm staat op de schermen", e.done ? "Muziek en lampen zijn terug." : `Over ${e.delay} min gaan de lampen terug.`, stop("Weghalen"));
+    if ($("e-clear")) $("e-clear").onclick = () => api("end-clear", {}).then(refresh).catch(x => msg("e-msg", x.message, true));
+    if ($("e-now")) $("e-now").onclick = () => api("end-now", {}).then(refresh).catch(x => msg("e-msg", x.message, true));
+  }
+  // The end time has come: only a suggestion, nothing happens by itself.
+  const due = $("end-due");
+  if (due.dataset.at !== (s.end_due || "")) {
+    due.dataset.at = s.end_due || "";
+    due.innerHTML = s.end_due ? `<div class="live"><div><b>Het is ${esc(s.end_due)}: tijd om af te ronden?</b>Sluit het feest af of plan een grote pauze.</div>
+      <button class="go" id="due-end">Afsluiten…</button><button id="due-pause">Grote pauze…</button><button id="due-later">Later</button></div>` : "";
+    if (s.end_due) {
+      $("due-end").onclick = () => $("s-end").scrollIntoView({ behavior: "smooth" });
+      $("due-pause").onclick = () => { $("g-title").scrollIntoView({ behavior: "smooth" }); $("g-title").focus(); };
+      $("due-later").onclick = () => api("end-later", {}).then(refresh);
+    }
+  }
+}
+$("e-profile").onclick = ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  $("e-profile").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  endHelp();
+};
+$("e-delay").oninput = endHelp;
+const endSettings = () => api("end-settings", { profile: endProfile(), delay: +$("e-delay").value, at: $("e-at").value });
+$("e-save").onclick = () => endSettings().then(() => { msg("e-msg", "Opgeslagen."); refresh(); }).catch(x => msg("e-msg", x.message, true));
+$("e-start").onclick = async () => {
+  const last = $("e-last").value;
+  if (!confirm(last === "none" ? "Nu afsluiten? Het bedankscherm komt meteen op alle schermen." : "Afsluiten? Na het laatste nummer komt het bedankscherm op alle schermen.")) return;
+  try {
+    await endSettings();
+    const r = await api("end", { profile: endProfile(), last });
+    msg("e-msg", r.phase === "thanks" ? "Het bedankscherm staat op de schermen." : r.phase === "vote"
+      ? "De gasten stemmen nu op het laatste nummer." : "Dit is het laatste nummer. Daarna komt het bedankscherm.");
+    refresh();
+  } catch (x) { msg("e-msg", x.message, true); }
+};
+$("g-start").onclick = async () => {
+  try {
+    await api("bigpause", { title: $("g-title").value, text: $("g-text").value, resume: $("g-resume").value, music: $("g-music").checked });
+    msg("g-msg", "Het feest is gepauzeerd. Druk op Feest gaat verder als iedereen terug is.");
+    refresh();
+  } catch (x) { msg("g-msg", x.message, true); }
+};
+
 function renderBreak() {
   const b = state && state.brk;
   if (!b) { $("break-live").innerHTML = ""; return; }
@@ -1585,6 +1694,8 @@ const Tour = (() => {
         <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
+    { el: "s-end", title: "Afsluiten en grote pauze", icon: "hourglass",
+      text: `<p>Rond het feest af met een bedankscherm op alle schermen, of zet het feest langer stil (bijvoorbeeld als iedereen naar het café gaat). Een eindtijd is alleen een voorstel: het gebeurt nooit vanzelf.</p>` },
     { el: "s-wifi", title: "Gasten-wifi", icon: "wifi",
       text: `<p>Vul je wifi in en zet <b>QR-code op de schermen tonen</b> aan: gasten verbinden dan met één scan. Gebruik liefst een apart gastennetwerk.</p>` },
     { el: "s-hub", title: "De Hub", icon: "settings",

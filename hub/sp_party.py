@@ -110,6 +110,8 @@ class Party:
         # Muziekbingo
         self.bingo = None                    # {id, played{id}, played_titles{norm}, cards{voter: [pool index]},
         #                                       winners[{voter, name}], show {name, rank, until}}
+        # The evening in numbers, for the thank-you screen and the big pause: songs played, by artist, messages sent.
+        self.songs, self.artists, self.msg_count = 0, {}, 0
 
     # ---------- songs ----------
     def on_song(self, song_id: str, title: str, artist: str):
@@ -118,6 +120,11 @@ class Party:
             return
         self.song = song_id
         self.voters = set()
+        if title:
+            self.songs += 1
+            a = (artist or "").split(",")[0].strip()
+            if a:
+                self.artists[a] = self.artists.get(a, 0) + 1
         if self.quiz_on and title:
             now = time.time()
             self.round = {"id": secrets.token_hex(4), "title": title, "artist": artist, "start": now,
@@ -161,11 +168,20 @@ class Party:
         """Every score back to zero (the quiz, bingo and next-song points)."""
         self.scores = {}
         self.winner_until = 0.0
+        self.songs, self.artists, self.msg_count = 0, {}, 0
         if self.bingo:
             self.bingo["winners"] = []
 
     def reset_scores(self):   # the dashboard's older "Scores wissen"
         self.new_party()
+
+    def stats(self) -> dict:
+        """The evening in numbers: songs played, the artist heard most, messages, the winner and the best bingo player."""
+        top = self.top(3)
+        bingo = max(self.scores.values(), key=lambda s: s.get("bingo", 0), default=None)
+        return {"songs": self.songs, "artist": max(self.artists, key=self.artists.get) if self.artists else "",
+                "msgs": self.msg_count, "top": top, "winner": top[0][0] if top else "",
+                "bingo": bingo["name"] if bingo and bingo.get("bingo") else ""}
 
     # ---------- skip votes ----------
     GUEST_ACTIVE_S = 30    # a guest page that asked within this long counts as open
@@ -255,6 +271,7 @@ class Party:
             return {"ok": False, "msg": f"Even wachten: over {int(wait) + 1} seconden kun je weer een bericht sturen."}
         self.names[voter] = name
         self.msg_last[voter] = now
+        self.msg_count += 1
         m = {"id": secrets.token_hex(4), "voter": voter, "name": name, "text": text, "photo": photo, "at": now}
         if self.cfg.get("msg_auto"):
             self.shown.append({k: m[k] for k in ("id", "voter", "name", "text", "photo")})

@@ -292,6 +292,7 @@ const Hub = (() => {
     }
     applyParty(d && d.party);
     applyAlbum(d && d.album);
+    applyEnd(d && d.end);
     last = d && d.pro ? d : null;
     const n = last && last.notice;
     const box = $("notice");
@@ -322,6 +323,69 @@ const Hub = (() => {
     id.hidden = !(last && last.ident);
     if (!id.hidden) id.textContent = last.name;
     tick();
+  }
+
+  /** Afsluiten and the big pause, from the Hub: a pill while the last song plays (or the guests vote for it), then
+   *  the whole screen: "Bedankt voor een geweldige avond!" or "Feest gepauzeerd", with the evening in numbers. */
+  let endKey = "";
+  function applyEnd(e) {
+    const box = $("ending"), pill = $("lastpill");
+    const PILL = { vote: ["Stem op het laatste nummer van de avond", "Scan de QR-code en kies op je telefoon"],
+      chosen: ["Het laatste nummer komt hierna", "Gekozen door de gasten"],
+      last: ["Dit is het laatste nummer van de avond", "Daarna gaan we langzaam afronden"] };
+    pill.hidden = !(e && PILL[e.kind]);
+    if (!pill.hidden) {
+      pill.querySelector(".t").textContent = PILL[e.kind][0];
+      pill.querySelector("small").textContent = PILL[e.kind][1];
+    }
+    const full = e && (e.kind === "thanks" || e.kind === "pause");
+    if (!full) { box.hidden = true; endKey = ""; return; }
+    const key = JSON.stringify(e);
+    if (key === endKey && !box.hidden) return;
+    endKey = key;
+    const pause = e.kind === "pause", card = box.querySelector(".card");
+    card.querySelector(".kind > :first-child").outerHTML = Icon.svg(pause ? "coffee" : "party-popper");
+    card.querySelector(".kind span").textContent = pause ? "Feest gepauzeerd" : "Bedankt voor een geweldige avond!";
+    card.querySelector(".title").textContent = pause ? e.title : "We gaan langzaam afronden.";
+    card.querySelector(".text").textContent = pause ? e.text || "" : "";
+    card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";
+    const stats = [];
+    const add = (icon, big, small, wide) => stats.push([icon, big, small, wide]);
+    if (!pause && e.winner) add("crown", e.winner, "winnaar van de avond", true);
+    add("music", e.songs, e.songs === 1 ? "nummer gespeeld" : "nummers gespeeld");
+    if (e.artist) add("mic-vocal", e.artist, "meest gespeelde artiest");
+    if (pause && e.top && e.top.length)
+      add("trophy", e.top.map(([n, pts], i) => `${i + 1}. ${n} ${pts}`).join(" · "), "tussenstand van de spellen", true);
+    if (!pause) {
+      add("message-square-text", e.msgs, e.msgs === 1 ? "bericht" : "berichten");
+      add("camera", e.photos, e.photos === 1 ? "foto" : "foto's");
+      if (e.bingo) add("grid-3x3", e.bingo, "beste bingospeler");
+    }
+    card.querySelector("ul").replaceChildren(...stats.map(([icon, big, small, wide]) => {
+      const li = document.createElement("li"), d = document.createElement("div"), b = document.createElement("b");
+      if (wide) li.className = "wide";
+      li.innerHTML = Icon.svg(icon);
+      b.textContent = big;
+      d.append(b, small);
+      li.append(d);
+      return li;
+    }));
+    // QR codes: the photo album (download them all) and, at the end, the playlist.
+    const codes = [[e.album, "Foto's van vanavond"]];
+    if (!pause) codes.push([e.playlist, "De afspeellijst"]);
+    const qrs = card.querySelector(".qrs");
+    qrs.replaceChildren(...codes.filter(([u]) => /^https?:\/\//.test(u || "")).map(([u, label]) => {
+      const f = document.createElement("figure"), c = document.createElement("canvas");
+      c.width = c.height = 340;
+      Qr.paint(c, u);
+      f.append(c, label);
+      return f;
+    }));
+    qrs.hidden = !qrs.children.length;
+    if (box.hidden) {
+      box.hidden = false;
+      if (Motion) Motion.from(card.querySelectorAll("li, figure"), { y: 30, opacity: 0, duration: .7, ease: "power3.out", stagger: .1, delay: .4 });
+    }
   }
 
   /** The photo album as a slideshow, when the dashboard puts it on the screens: a new photo every 7 seconds, each
