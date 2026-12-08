@@ -338,12 +338,12 @@
   @media (prefers-reduced-motion: reduce) { #slides * { animation: none !important; } }
 
   /* Muziekbingo: a pill under Hierna, like Hierna's own pill. */
-  #bingo { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; align-items: center; gap: .6em;
+  #bingo, #yeargame { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; align-items: center; gap: .6em;
     margin-top: 1.2cqh; padding: .55em 1.1em .55em .7em; border-radius: 99px; font-size: clamp(11px, 2.1cqh, 22px); }
-  #bingo[hidden] { display: none; }
-  #bingo .ic { color: var(--accent); flex: none; }
-  #bingo .lbl { flex: none; font-size: .78em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fffb; }
-  #bingo .stat { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bingo[hidden], #yeargame[hidden] { display: none; }
+  #bingo .ic, #yeargame .ic { color: var(--accent); flex: none; }
+  #bingo .lbl, #yeargame .lbl { flex: none; font-size: .78em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fffb; }
+  #bingo .stat, #yeargame .stat { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Party games: "Stem het volgende nummer" under Hierna, as wide as the song column.
      While it shows, the cover is a little smaller so everything still fits on the screen. */
@@ -425,7 +425,7 @@
     .qrcard { padding: 1cqh; }
     .qrcard canvas { width: clamp(56px, 14cqh, 150px); }
     .qrcard > div { display: none; }
-    .game, #bingo { display: none; }
+    .game, #bingo, #yeargame { display: none; }
     #shout { align-self: center; margin-bottom: 1.5cqh; }
     /* Standing up: the message may wrap, so nothing sticks out of its box. With a photo: the photo on top, the
        words and "nog 3 in de wachtrij" underneath. */
@@ -444,7 +444,7 @@
   }
   @container (max-height: 260px) {
     #lyrics .l0, #lyrics .l2, #lyrics .l3 { display: none; }
-    #corner, #next, #bingo { display: none; }
+    #corner, #next, #bingo, #yeargame { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     #song.swap *, #notice, #notice .card, #quiz .card, #splash * { animation: none !important; }
@@ -506,6 +506,7 @@
     <div id="bar"><div></div></div>
     <div id="next" hidden></div>
     <div id="bingo" class="glass" hidden><i data-icon="grid-3x3"></i><span class="lbl">Bingo</span><span class="stat"></span></div>
+    <div id="yeargame" class="glass" hidden><i data-icon="hourglass"></i><span class="lbl">Raad het jaar</span><span class="stat"></span></div>
     <aside id="nextvote" class="game glass" hidden>
       <b><i data-icon="vote"></i><em>Stem het volgende nummer</em><span class="left"></span></b>
       <ol></ol>

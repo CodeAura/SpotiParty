@@ -3,6 +3,9 @@
   * Skip votes: enough guests tap Skip and the song is skipped.
   * "Raad het nummer": title and cover stay hidden for a while; guests guess, the fastest get the most points.
   * "Stem het volgende nummer": three songs from a playlist; the winner goes into the queue before this song ends.
+  * "Raad het jaar": guests guess the year the song came out; the closer, the more points.
+  * "Snelle ronde": 10 seconds into a song the guests get a buzzer; the first says the title out loud and the host
+    says right (points) or wrong (the buzzer opens again for the others).
   * Muziekbingo: every guest gets a 4x4 card of titles from a playlist; played songs are marked; a full line wins.
   * Berichten: guests send a short message (and a photo); the host approves it, or not when that is off; the screens
     show it above the lyrics, one every 10 seconds. Photos also go in the evening's photo album (/album).
@@ -29,6 +32,15 @@ NEXT_OPTIONS = 3       # "Stem het volgende nummer": this many songs to choose f
 NEXT_VOTE_S = 20       # how long guests can vote; then the winner goes into the queue
 NEXT_QUEUE_LEFT_S = 25  # a short song: the vote closes at the latest when this much of it is left
 NEXT_POINTS = 10       # for every guest who voted for the winner
+
+YEAR_GUESS_S = 20      # "Raad het jaar": guessing this long after a song starts
+YEAR_REVEAL_S = 8      # then the year and who was closest
+YEAR_POINTS = 100      # the right year; 10 less for every year off
+
+BUZZ_AFTER_S = 10      # "Snelle ronde": the buzzer opens this long after a song starts
+BUZZ_OPEN_S = 30       # then it stays open this long; nobody right: the title comes into view
+BUZZ_POINTS = 50       # the host says the title was right
+BUZZ_SHOW_S = 6        # "Goed!" on the screens
 
 BINGO_SIZE = 4         # a 4 x 4 card
 BINGO_POINTS = (150, 100, 50)   # first, second, the rest
@@ -89,6 +101,11 @@ class Party:
         self.song = ""                       # Spotify id of the song the votes and the round are about
         self.voters = set()
         self.quiz_on = False
+        self.year_on = False
+        self.yround = None                   # {id, year, until, reveal_until, guesses{voter: year}, done}
+        self.buzz_on = False
+        self.buzz = None                     # {id, title, open_at, close_at, who {voter, name} or None, out{voter},
+        #                                       ok {name, until} or None}
         self.round = None                    # {id, title, artist, start, until, reveal_until, guesses{voter: {...}}}
         self.scores = {}                     # voter -> {"name", "pts", "quiz", "bingo", "next"}
         self.names = {}                      # voter -> name
@@ -114,7 +131,7 @@ class Party:
         self.songs, self.artists, self.msg_count = 0, {}, 0
 
     # ---------- songs ----------
-    def on_song(self, song_id: str, title: str, artist: str):
+    def on_song(self, song_id: str, title: str, artist: str, year: int = 0):
         """A new song on the account: votes start over, a quiz round starts, bingo marks it, a next-song vote opens."""
         if song_id == self.song:
             return
@@ -132,6 +149,8 @@ class Party:
                           "guesses": {}}
         else:
             self.round = None
+        self.set_year(self.year_on, title, year)
+        self.set_buzz(self.buzz_on, title)
         if self.bingo is not None and song_id:
             self.bingo["played"].add(song_id)
             if title:
@@ -141,7 +160,7 @@ class Party:
 
     # ---------- the evening's scoreboard ----------
     def add_points(self, voter: str, name: str, pts: int, game: str):
-        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0})
+        s = self.scores.setdefault(voter, {"name": name or "Gast", "pts": 0, "quiz": 0, "bingo": 0, "next": 0, "year": 0, "buzz": 0})
         if name:
             s["name"] = name
         s["pts"] += pts
@@ -250,6 +269,94 @@ class Party:
         total = self.add_points(voter, name, gained, "quiz")
         return {"ok": True, "pts": total,
                 "msg": f"Goed! +{gained} punten" + ("" if part == "title" else " voor de artiest. Weet je de titel ook?")}
+
+    # ---------- "Raad het jaar" ----------
+    def set_year(self, on: bool, title: str = "", year: int = 0):
+        """On or off; with the song playing: a round on it (the dashboard switching it on, or a new song)."""
+        now = time.time()
+        self.year_on = bool(on)
+        self.yround = {"id": secrets.token_hex(4), "year": int(year or 0), "until": now + YEAR_GUESS_S,
+                       "reveal_until": now + YEAR_GUESS_S + YEAR_REVEAL_S, "guesses": {}, "done": False} \
+            if on and title and year else None
+
+    def year_guess(self, voter: str, name: str, year) -> dict:
+        r = self.yround
+        if not self.year_on or not r or time.time() > r["until"]:
+            return {"ok": False, "msg": "Er loopt nu geen ronde. Wacht op het volgende nummer."}
+        try:
+            year = int(year)
+        except (TypeError, ValueError):
+            year = 0
+        if not 1900 <= year <= 2100:
+            return {"ok": False, "msg": "Vul een jaartal in, zoals 1985."}
+        self.names[voter] = _clean(name, 24) or self.names.get(voter) or "Gast"
+        r["guesses"][voter] = year
+        return {"ok": True, "msg": f"Je zegt {year}. Je kunt het nog veranderen tot de tijd om is."}
+
+    def _year_close(self, now):
+        """The time is up: points for every guess, once. 100 for the right year, 10 less for every year off."""
+        r = self.yround
+        if r and not r["done"] and now >= r["until"]:
+            r["done"] = True
+            for voter, y in r["guesses"].items():
+                pts = max(0, YEAR_POINTS - 10 * abs(y - r["year"]))
+                if pts:
+                    self.add_points(voter, self.names.get(voter, ""), pts, "year")
+
+    def _year_best(self):
+        r = self.yround
+        order = sorted(r["guesses"].items(), key=lambda g: abs(g[1] - r["year"]))[:5]
+        return [[self.names.get(v, "Gast"), y] for v, y in order]
+
+    # ---------- "Snelle ronde" ----------
+    def set_buzz(self, on: bool, title: str = ""):
+        """On or off; with the song playing: a round on it (the dashboard switching it on, or a new song)."""
+        now = time.time()
+        self.buzz_on = bool(on)
+        self.buzz = {"id": secrets.token_hex(4), "title": title, "open_at": now + BUZZ_AFTER_S,
+                     "close_at": now + BUZZ_AFTER_S + BUZZ_OPEN_S, "who": None, "out": set(), "ok": None} \
+            if on and title else None
+
+    def buzz_live(self, now=None) -> bool:
+        """The snelle ronde of this song is still on (the title stays hidden): nobody right yet, within its time or
+        waiting for the host's verdict."""
+        z, now = self.buzz, now or time.time()
+        return bool(self.buzz_on and z and not z["ok"] and (z["who"] or now < z["close_at"]))
+
+    def hides_song(self, now=None) -> bool:
+        """Guessing the title (the quiz or the snelle ronde): the song stays hidden."""
+        r, now = self.round, now or time.time()
+        return bool(self.quiz_on and r and now < r["until"]) or self.buzz_live(now)
+
+    def buzzer(self, voter: str, name: str) -> dict:
+        z, now = self.buzz, time.time()
+        if not self.buzz_live(now):
+            return {"ok": False, "msg": "Er is nu geen snelle ronde. Wacht op het volgende nummer."}
+        if now < z["open_at"]:
+            return {"ok": False, "msg": f"Nog even: over {int(z['open_at'] - now) + 1} seconden mag je drukken."}
+        if voter in z["out"]:
+            return {"ok": False, "msg": "Jij had het al fout bij dit nummer. Bij het volgende mag je weer."}
+        if z["who"]:
+            return {"ok": False, "msg": ("Jij was de eerste! Zeg de titel hardop." if z["who"]["voter"] == voter
+                                         else z["who"]["name"] + " was je voor.")}
+        name = _clean(name, 24) or self.names.get(voter) or "Gast"
+        self.names[voter] = name
+        z["who"] = {"voter": voter, "name": name}
+        return {"ok": True, "msg": "Jij was de eerste! Zeg de titel hardop."}
+
+    def buzz_verdict(self, ok: bool) -> bool:
+        """The host: right (points, done for this song) or wrong (the buzzer opens again for the others)."""
+        z = self.buzz
+        if not z or not z["who"] or z["ok"]:
+            return False
+        w = z["who"]
+        if ok:
+            self.add_points(w["voter"], w["name"], BUZZ_POINTS, "buzz")
+            z["ok"] = {"name": w["name"], "until": time.time() + BUZZ_SHOW_S}
+        else:
+            z["out"].add(w["voter"])
+        z["who"] = None
+        return True
 
     # ---------- messages ----------
     def set_messages(self, on: bool):
@@ -443,6 +550,22 @@ class Party:
             elif now < r["reveal_until"]:
                 out["quiz"] = {"phase": "reveal", "until": int(r["reveal_until"] * 1000), "id": r["id"],
                                "title": r["title"], "artist": r["artist"], "top": self.top()}
+        y = self.yround
+        if self.year_on and y:
+            self._year_close(now)
+            if now < y["until"]:
+                out["year"] = {"phase": "guess", "id": y["id"], "until": int(y["until"] * 1000), "n": len(y["guesses"])}
+            elif now < y["reveal_until"]:
+                out["year"] = {"phase": "reveal", "id": y["id"], "until": int(y["reveal_until"] * 1000),
+                               "year": y["year"], "best": self._year_best()}
+        z = self.buzz
+        if self.buzz_on and z:
+            if z["ok"] and now < z["ok"]["until"]:
+                out["buzz"] = {"id": z["id"], "phase": "ok", "name": z["ok"]["name"], "title": z["title"], "pts": BUZZ_POINTS}
+            elif self.buzz_live(now):
+                out["buzz"] = {"id": z["id"], "phase": "who" if z["who"] else "open" if now >= z["open_at"] else "wait",
+                               "name": z["who"]["name"] if z["who"] else "", "open_at": int(z["open_at"] * 1000),
+                               "until": int(z["close_at"] * 1000)}
         m = self._message_now(time.time())
         if m:
             out["msg"] = {"id": m["id"], "name": m["name"], "text": m["text"], "photo": m.get("photo", ""),
@@ -476,6 +599,17 @@ class Party:
                "score": self.scores.get(voter, {}).get("pts", 0), "rank": self.rank(voter), "top": self.top(10),
                "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                "photos_on": bool(self.cfg.get("photos_on", True)), "msg_queue": self.msg_queue(voter)}
+        y = self.yround
+        if self.year_on and y:
+            self._year_close(now)
+            out["year"] = {"id": y["id"], "open": now < y["until"], "left": max(0, int(y["until"] - now + 0.99)),
+                           "mine": y["guesses"].get(voter), "year": y["year"] if now >= y["until"] else None}
+        z = self.buzz
+        if self.buzz_on and z:
+            out["buzz"] = {"id": z["id"], "wait": max(0, int(z["open_at"] - now + 0.99)), "done": not self.buzz_live(now),
+                           "who": z["who"]["name"] if z["who"] else "", "me": bool(z["who"] and z["who"]["voter"] == voter),
+                           "out": voter in z["out"]}
+        out["year_on"], out["buzz_on"] = self.year_on, self.buzz_on
         n = self.next
         if self.next_on and n:
             out["next"] = {"id": n["id"], "queued": n["queued"], "closed": bool(n.get("closed")), "mine": n["votes"].get(voter),
@@ -496,8 +630,12 @@ class Party:
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
                 "quiz_on": self.quiz_on, "top": self.top(20),
+                "year_on": self.year_on, "buzz_on": self.buzz_on,
+                "buzz": {"who": self.buzz["who"]["name"] if self.buzz["who"] else "", "ok": bool(self.buzz["ok"]),
+                         "open": time.time() >= self.buzz["open_at"], "live": self.buzz_live()}
+                if self.buzz_on and self.buzz else None,
                 "scores": [{"name": s["name"], "pts": s["pts"], "quiz": s.get("quiz", 0), "bingo": s.get("bingo", 0),
-                            "next": s.get("next", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
+                            "next": s.get("next", 0), "year": s.get("year", 0), "buzz": s.get("buzz", 0)} for s in sorted(self.scores.values(), key=lambda s: -s["pts"])[:20]],
                 "winner_showing": time.time() < self.winner_until, "winner_kind": self.winner_kind,
                 "msg_on": bool(self.cfg.get("msg_on")), "msg_auto": bool(self.cfg.get("msg_auto")),
                 "photos_on": bool(self.cfg.get("photos_on", True)), "album_show": self.cfg.get("album_show", "off"),

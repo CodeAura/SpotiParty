@@ -177,6 +177,10 @@ const Hub = (() => {
     if (b) bc.querySelector(".stat").textContent =
       `${b.played} ${b.played === 1 ? "nummer" : "nummers"} · ${b.players} ${b.players === 1 ? "speler" : "spelers"}` +
       (b.winners ? ` · ${b.winners}× bingo` : "");
+    // Raad het jaar: while guests guess, a pill like bingo's (the song stays in view: the year is the question).
+    const y = p && p.year, yc = $("yeargame");
+    yc.hidden = !(y && y.phase === "guess");
+    if (!yc.hidden) yc.querySelector(".stat").textContent = y.n ? `${y.n} ${y.n === 1 ? "gast raadt" : "gasten raden"}` : "raad op je telefoon";
   }
 
 
@@ -184,6 +188,8 @@ const Hub = (() => {
   function overlay(p) {
     if (!p) return null;
     if (p.quiz) return p.quiz;
+    if (p.year && p.year.phase === "reveal") return { ...p.year, phase: "year", top: p.year.best };   // 8 s, then the buzzer
+    if (p.buzz) return { ...p.buzz, phase: "buzz-" + p.buzz.phase, id: p.buzz.id + p.buzz.name };
     if (p.bingo && p.bingo.show) return { phase: "bingo", id: "b" + p.bingo.show.name + p.bingo.show.rank, ...p.bingo.show };
     if (p.winner) return { phase: "winner", id: "w" + p.winner.until + (p.winner.kind || ""), ...p.winner };
     return null;
@@ -201,7 +207,8 @@ const Hub = (() => {
       vb.querySelector(".meter > i").style.width = `${Math.min(100, v[0] / Math.max(1, v[1]) * 100)}%`;
     }
     const q = overlay(party), box = $("quiz");
-    document.body.classList.toggle("quiz", !!(q && q.phase === "guess"));
+    // The song stays hidden while guests guess it: the quiz, or the snelle ronde (also under the year's answer).
+    document.body.classList.toggle("quiz", !!(q && q.phase === "guess" || party && party.buzz && party.buzz.phase !== "ok"));
     document.body.classList.toggle("reveal", !!(q && q.phase === "reveal"));
     box.hidden = !q;
     if (!q) { quizKey = ""; return; }
@@ -222,6 +229,13 @@ const Hub = (() => {
       add("clock", "");
       add("sub", "Scan de QR-code en raad op je telefoon", "scan-line");
       add("sub right", "");
+    } else if (q.phase.startsWith("buzz-")) {
+      // Snelle ronde: the title and cover stay hidden until someone says it right (or the time is up).
+      add("q", "Snelle ronde", "rocket");
+      if (q.phase === "buzz-wait") { add("clock", ""); add("sub", "Luister goed: zo mag je drukken", "timer"); }
+      else if (q.phase === "buzz-open") { add("big", "Buzz!"); add("sub", "Weet je de titel? Druk op je telefoon", "scan-line"); }
+      else if (q.phase === "buzz-who") { add("big", q.name); add("sub", "was het snelst: zeg de titel hardop!", "mic-vocal"); }
+      else { add("big", q.name); add("sub", `had het goed: ${q.title} · +${q.pts} punten`, "circle-check"); }
     } else if (q.phase === "bingo") {
       add("q", q.rank === 1 ? "Bingo!" : `Bingo nummer ${q.rank}`, "grid-3x3");
       add("big", q.name);
@@ -238,6 +252,9 @@ const Hub = (() => {
         const pts = q.top && q.top.length ? q.top[0][1] : 0, el = card.lastElementChild, t = document.createElement("span");
         el.append(t);
         countTo(t, Motion ? 0 : null, pts, n => `${n} punten`);
+      } else if (q.phase === "year") {
+        add("q", "Het jaar was", "hourglass");
+        add("big", String(q.year));
       } else {
         add("q", "Het was", "music");
         add("big", q.title);
@@ -251,7 +268,8 @@ const Hub = (() => {
           s.textContent = n;
           li.append(s, b);
           ol.append(li);
-          if (Motion) Motion.delayedCall(.4 + i * .12, () => countTo(b, 0, pts)); else b.textContent = pts;
+          if (q.phase === "year") b.textContent = pts;   // the year they said, not points
+          else if (Motion) Motion.delayedCall(.4 + i * .12, () => countTo(b, 0, pts)); else b.textContent = pts;
         });
         card.append(ol);
         if (Motion) Motion.from(ol.children, { x: -40, opacity: 0, duration: .6, ease: "power3.out", stagger: .12, delay: .2 });
@@ -260,6 +278,11 @@ const Hub = (() => {
     tickQuiz();
   }
   function tickQuiz() {
+    const z = party && party.buzz;
+    if (z && z.phase === "wait") {
+      const c = $("quiz").querySelector(".clock");
+      if (c) c.textContent = String(Math.max(0, Math.ceil((z.open_at - (Date.now() + offset)) / 1000)));
+    }
     const q = party && party.quiz;
     if (!q || q.phase !== "guess") return;
     const card = $("quiz").querySelector(".card"), clock = card.querySelector(".clock"), r = card.querySelector(".right");
@@ -480,7 +503,8 @@ const Hub = (() => {
   /** The host switched something on for the guests: a pill at the top says what, for 15 seconds. Not when the screen
    *  just started (then nothing is "new"), and never over "Hub niet verbonden". */
   const GUEST_NAMES = { jam: "de Spotify Jam", skip: "Overslaan", quiz: "Raad het nummer", msg: "Berichten sturen",
-    photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo" };
+    photos: "Foto's sturen", next: "Stem het volgende nummer", bingo: "Muziekbingo",
+    year: "Raad het jaar", buzz: "Snelle ronde" };
   let guestHasSeen = null, newTimer = 0;
   function newOnGuestPage(has) {
     if (!has) return;

@@ -1,5 +1,5 @@
 ---
-description: Komende nummers, overslaan, Raad het nummer, het volgende nummer kiezen, muziekbingo, berichten en de stand van de avond.
+description: Komende nummers, overslaan, Raad het nummer, Raad het jaar, de snelle ronde, het volgende nummer kiezen, muziekbingo, berichten en de stand van de avond.
 icon: party-horn
 ---
 
@@ -70,6 +70,30 @@ Tijdens de quiz verdwijnen *Hierna* en de Jam van de schermen en de gastenpagina
 
 SpotiParty is mild met spelling: hoofdletters, "(Remix)", "feat. …" en een lidwoord als _The_ tellen niet mee, en een kleine typefout mag. De punten tellen mee in de [stand van de avond](#stand-van-de-avond).
 
+## ⏳ Raad het jaar
+
+Klik bij **Raad het jaar** op **Starten**. Bij elk nieuw nummer hebben gasten **20 seconden** om op hun telefoon te raden uit welk jaar het komt. Ze kunnen hun jaartal veranderen tot de tijd om is. Titel en hoes blijven gewoon in beeld: het jaar is de vraag. Daarna staan het jaar en de vijf gasten die het dichtst bij zaten op het scherm.
+
+| Geraden                | Punten                          |
+| ---------------------- | ------------------------------- |
+| Precies het goede jaar | **100**                         |
+| Ernaast                | 10 minder per jaar (vanaf 10 jaar ernaast: 0) |
+
+Het jaar is het jaar waarin het album van het nummer op Spotify uitkwam. Bij een verzamelalbum of een remaster is dat soms later dan het origineel. Weet Spotify geen jaar, dan is er bij dat nummer geen ronde.
+
+## 🚀 Snelle ronde
+
+Klik bij **Snelle ronde** op **Starten**. Bij elk nieuw nummer blijven de titel, de hoes en de songtekst verborgen. Na **10 seconden** krijgen gasten op de gastenpagina een grote **Buzz!**-knop. Wie het eerst drukt, staat groot op de schermen en zegt de titel hardop. Jij hoort het antwoord en klikt in het dashboard op:
+
+- **Goed**: de gast krijgt **50 punten** en de schermen laten de naam en de titel zien;
+- **Fout**: die gast is voor dit nummer af en de anderen mogen weer drukken.
+
+Heeft niemand het nummer binnen **30 seconden** nadat de buzzer openging geraden, dan komen titel en hoes gewoon in beeld.
+
+{% hint style="info" %}
+**Wie zette dit op?** (raden wie een nummer in de Jam heeft gezet) zit er niet in: Spotify vertelt apps niet wie een nummer aan een Jam heeft toegevoegd.
+{% endhint %}
+
 ## Afspeellijst voor de spellen
 
 **Stem het volgende nummer** en **Muziekbingo** kiezen hun nummers uit één afspeellijst. Kies hem bij **Afspeellijst voor de spellen**: klik **Ophalen** en kies een van je eigen afspeellijsten, of plak een link (`https://open.spotify.com/playlist/...`), en klik **Deze afspeellijst gebruiken**.
@@ -112,7 +136,7 @@ Gasten kunnen een **foto** meesturen, tenzij je **Gasten mogen een foto meesture
 
 ## Stand van de avond
 
-Alle punten van **Raad het nummer**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
+Alle punten van **Raad het nummer**, **Raad het jaar**, de **Snelle ronde**, **Muziekbingo** en **Stem het volgende nummer** tellen op in één stand. In het dashboard zie je per gast de punten van elk spel; op de gastenpagina ziet iedereen zijn eigen punten en plek. Halverwege laat **Tussenstand tonen** de stand tot nu toe 30 seconden op alle schermen zien. Aan het eind van het feest klik je op **Winnaar tonen**: dan staat de winnaar van de avond met de top 5 **30 seconden** groot op alle schermen. Met **Nieuw feest** zet je alle punten weer op nul.
 
 De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 

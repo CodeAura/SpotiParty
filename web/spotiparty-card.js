@@ -227,6 +227,8 @@ class SpotiPartyHubCard extends HTMLElement {
         ${toggle("quiz", "Raad het nummer", pa.quiz_on)}
         ${toggle("next", "Stem het volgende nummer", pa.next_on)}
         ${toggle("bingo", "Muziekbingo", !!pa.bingo)}
+        ${toggle("year", "Raad het jaar", pa.year_on)}
+        ${toggle("buzz", "Snelle ronde", pa.buzz_on)}
         <button class="chip" data-a="winner" data-kind="stand">Tussenstand</button>
         <button class="chip" data-a="winner" data-kind="winner">Winnaar tonen</button>
       </div>
@@ -269,7 +271,7 @@ class SpotiPartyHubCard extends HTMLElement {
     if (a === "break") return this._do("break", { minutes: +b.dataset.min }, `Pauze van ${b.dataset.min} minuten gestart.`);
     if (a === "break-extend") return this._do("break-extend", { minutes: 5 }, "De pauze duurt 5 minuten langer.");
     if (a === "break-clear") return this._do("break-clear", {}, "De pauze is gestopt.");
-    if (a === "quiz" || a === "next" || a === "bingo") return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
+    if (["quiz", "next", "bingo", "year", "buzz"].includes(a)) return this._do(a, { on }, on ? "Staat aan." : "Staat uit.");
     if (a === "winner") return this._do("winner", { kind: b.dataset.kind }, "Staat 30 seconden op alle schermen.");
     if (a === "slides") return this._do("messages", { album_now: on }, on ? "De slideshow staat op de schermen." : "De slideshow is gestopt.");
     if (a === "lights") return this._do("lights", { on }, on ? "De lampen doen mee." : "De lampen staan weer zoals voor het feest.");

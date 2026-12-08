@@ -388,6 +388,25 @@
     </div>
 
     <div class="gm">
+    <h2><i data-icon="hourglass"></i>Raad het jaar</h2>
+    <p>Bij elk nummer hebben gasten 20 seconden om te raden uit welk jaar het komt (het jaar van het album op Spotify).
+      Het goede jaar is 100 punten, elk jaar ernaast 10 minder. Daarna staan het jaar en wie het dichtst bij zat op de schermen.</p>
+    <div class="row"><button class="go" id="yr-toggle">Starten</button></div>
+    <div class="msg" id="yr-msg"></div>
+    </div>
+
+    <div class="gm">
+    <h2><i data-icon="rocket"></i>Snelle ronde</h2>
+    <p>Tien seconden na het begin van een nummer krijgen gasten een buzzer. Wie het eerst drukt, staat op de schermen en zegt
+      de titel hardop. Jij zegt hier of het goed is (50 punten) of fout (dan mogen de anderen weer drukken).
+      Tot iemand hem goed heeft staan titel en hoes niet op de schermen; na 30 seconden zonder goed antwoord komen ze in beeld.</p>
+    <div class="live-box" id="bz-live"></div>
+    <div class="row"><button class="go" id="bz-toggle">Starten</button>
+      <button class="go" id="bz-ok" hidden>Goed</button><button class="bad" id="bz-no" hidden>Fout</button></div>
+    <div class="msg" id="bz-msg"></div>
+    </div>
+
+    <div class="gm">
       <h2><i data-icon="list-music"></i>Afspeellijst voor de spellen <small id="pl-now"></small></h2>
       <p>Stem het volgende nummer en Muziekbingo kiezen hun nummers uit deze afspeellijst. Speel hem in Spotify op
         shuffle, dan komen de bingo-nummers langs.</p>
@@ -1235,12 +1254,21 @@ function renderParty() {
     $("guest-link").href = state.guest;
     $("guest-link").textContent = state.guest;
   }
-  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
+  $("p-live").textContent = [pa.quiz_on ? "quiz" : "", pa.year_on ? "jaar" : "", pa.buzz_on ? "snelle ronde" : "", pa.next_on ? "stemmen" : "", pa.bingo ? "bingo" : ""]
     .filter(Boolean).join(" · ");
   $("v-live").textContent = pa.vote_on ? `${pa.votes || 0}/${pa.vote_need ?? pa.vote_needed} stemmen` : "";
   $("d-live").textContent = DECOR_NAMES[state.decor_now] ? "nu: " + DECOR_NAMES[state.decor_now] : "";
   $("q-toggle").textContent = pa.quiz_on ? "Quiz stoppen" : "Quiz starten";
   $("q-toggle").className = pa.quiz_on ? "bad" : "go";
+  $("yr-toggle").textContent = pa.year_on ? "Stoppen" : "Starten";
+  $("yr-toggle").className = pa.year_on ? "bad" : "go";
+  $("bz-toggle").textContent = pa.buzz_on ? "Stoppen" : "Starten";
+  $("bz-toggle").className = pa.buzz_on ? "bad" : "go";
+  const bz = pa.buzz;
+  $("bz-live").innerHTML = !bz ? "" : bz.who ? `<b>${esc(bz.who)}</b> drukte als eerste. Is de titel goed?`
+    : bz.ok ? "Goed geraden. Bij het volgende nummer weer." : !bz.live ? "Niemand had hem. Bij het volgende nummer weer."
+    : bz.open ? "De buzzer staat open." : "De buzzer gaat zo open.";
+  $("bz-ok").hidden = $("bz-no").hidden = !(bz && bz.who);
 
   const pool = pa.pool || {};
   $("pl-now").textContent = pool.size ? `${pool.name} · ${pool.size} nummers` : "";
@@ -1279,8 +1307,8 @@ function renderParty() {
   }
 
   const sc = pa.scores || [];
-  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Bingo</th><th>Stemmen</th><th>Totaal</th></tr>` +
-    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.bingo}</td><td>${s.next}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
+  $("sc-board").innerHTML = sc.length ? `<table class="board"><tr><th>Naam</th><th>Quiz</th><th>Jaar</th><th>Snel</th><th>Bingo</th><th>Stemmen</th><th>Totaal</th></tr>` +
+    sc.map(s => `<tr><td>${esc(s.name)}</td><td>${s.quiz}</td><td>${s.year || 0}</td><td>${s.buzz || 0}</td><td>${s.bingo}</td><td>${s.next}</td><td class="tot">${s.pts}</td></tr>`).join("") + "</table>"
     : "<p>Nog geen punten.</p>";
   $("sc-show").textContent = pa.winner_showing && pa.winner_kind !== "stand" ? "Staat op het scherm" : "Winnaar tonen";
   $("sc-stand").textContent = pa.winner_showing && pa.winner_kind === "stand" ? "Staat op het scherm" : "Tussenstand tonen";
@@ -1484,6 +1512,22 @@ $("q-toggle").onclick = async () => {
     refresh();
   } catch (e) { msg("q-msg", e.message, true); }
 };
+for (const [btn, action, box, name] of [["yr-toggle", "year", "yr-msg", "year_on"], ["bz-toggle", "buzz", "bz-msg", "buzz_on"]]) {
+  $(btn).onclick = async () => {
+    const on = !(state.party && state.party[name]);
+    try {
+      await api(action, { on });
+      msg(box, on ? "Het spel loopt. Bij elk nieuw nummer start een ronde." : "Gestopt.");
+      refresh();
+    } catch (e) { msg(box, e.message, true); }
+  };
+}
+for (const ok of [true, false]) {
+  $(ok ? "bz-ok" : "bz-no").onclick = async () => {
+    try { await api("buzz-verdict", { ok }); msg("bz-msg", ok ? "Goed! 50 punten erbij." : "Fout: de anderen mogen weer drukken."); refresh(); }
+    catch (e) { msg("bz-msg", e.message, true); }
+  };
+}
 $("q-reset").onclick = async () => {
   if (!confirm("Nieuw feest? Alle punten van de avond gaan terug naar nul.")) return;
   try { await api("new-party", {}); msg("sc-msg", "Alle punten staan weer op nul."); refresh(); }
@@ -1604,7 +1648,7 @@ function renderStart() {
       text: "Open SpotiParty op je tv, pc of Raspberry Pi: hij meldt zich vanzelf.", go: "s-screens", btn: "Naar Schermen" },
     { done: !!s.jam, title: "Zet je Spotify Jam klaar", text: "Plak de Jam-link: alle schermen tonen dan de QR-code.",
       go: "s-jam", btn: "Naar Jam" },
-    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo),
+    { done: !!(pa.vote_on || pa.quiz_on || pa.msg_on || pa.next_on || pa.bingo || pa.year_on || pa.buzz_on),
       title: "Laat je gasten meedoen", text: "Zet een spel of berichten aan: gasten doen mee met hun telefoon.",
       go: "s-party", btn: "Naar Spellen" },
   ];
@@ -1677,7 +1721,7 @@ const Tour = (() => {
       text: `<p>Zet een bericht groot op de schermen, zoals <i>"De pizza's zijn er!"</i>. Kies een stijl, hoe lang en op welke schermen.</p>` },
     { el: "s-party", title: "Spellen", icon: "party-popper",
       text: `<p>De spellen voor je gasten. Ze doen mee op hun telefoon via de QR-code op het scherm.</p>
-        <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Stem het volgende nummer</b> en <b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
+        <ul><li><b>Raad het nummer</b>: een muziekquiz.</li><li><b>Raad het jaar</b> en <b>Snelle ronde</b>: bij elk nummer, zonder afspeellijst.</li><li><b>Stem het volgende nummer</b> en <b>Muziekbingo</b>: kies eerst een afspeellijst.</li>
         <li><b>Stand van de avond</b>: zet aan het eind de winnaar groot in beeld.</li></ul>` },
     { el: "s-msgs", title: "Berichten & foto's", icon: "message-square-text",
       text: `<p>Gasten sturen een berichtje, eventueel met een foto. Jij keurt ze goed voor ze op het scherm komen, of zet ze meteen door.</p>

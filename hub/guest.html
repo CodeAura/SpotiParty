@@ -115,6 +115,11 @@
     overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
   .card4 div.on { background: var(--accent); color: #000; font-weight: 700; border-color: transparent; }
   .bingo-btn { background: #709775; }
+  /* Snelle ronde: one big round buzzer */
+  .buzz-btn { display: block; width: 190px; height: 190px; margin: 8px auto; border-radius: 50%; font-size: 26px; font-weight: 800;
+    background: #a8392f; color: #fff; box-shadow: 0 8px 0 #6b211b; }
+  .buzz-btn:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 #6b211b; }
+  .buzz-btn:disabled { background: #3a3f3b; box-shadow: 0 8px 0 #222; }
   /* The intro after scanning the QR code: logo, name and maker, once per visit (a reload skips it). */
   #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center;
     background: radial-gradient(60% 60% at 50% 42%, #2a4130 0%, #111d13 55%, var(--bg) 100%);
@@ -232,6 +237,22 @@ function splashIntro(gs, el, logo, hold, done) {
     <div class="msg" id="quiz-msg"></div>
   </section>
 
+  <section id="year" hidden>
+    <h2><i data-icon="hourglass"></i>Raad het jaar</h2>
+    <div id="year-round"></div>
+    <label for="year-in">Uit welk jaar komt dit nummer?</label>
+    <input id="year-in" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Bijv. 1985">
+    <button class="go" id="year-btn">Raden</button>
+    <div class="msg" id="year-msg"></div>
+  </section>
+
+  <section id="buzz" hidden>
+    <h2><i data-icon="rocket"></i>Snelle ronde</h2>
+    <p id="buzz-text"></p>
+    <button class="buzz-btn" id="buzz-btn">Buzz!</button>
+    <div class="msg" id="buzz-msg"></div>
+  </section>
+
   <section id="next" hidden>
     <h2><i data-icon="vote"></i>Stem het volgende nummer</h2>
     <p id="next-text">Welk nummer komt hierna? Het nummer met de meeste stemmen gaat in de wachtrij.</p>
@@ -292,7 +313,7 @@ if (!/^[A-Za-z0-9_-]{8,40}$/.test(voter)) {
   store("voter", voter);
 }
 $("name").value = store("name");
-let state = null, roundId = "";
+let state = null, roundId = "", yearId = "", buzzId = "";
 
 function msg(id, text, err) { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!err); }
 
@@ -309,7 +330,8 @@ function render() {
   if (typeof Decor !== "undefined") Decor.set(s.decor || "");   // Christmas, New Year (decor.js)
   $("hub").textContent = s.hub ? "Feest bij " + s.hub : "";
   $("song").innerHTML = s.song ? `${esc(s.song.title)}<small>${esc(s.song.artist)}</small>`
-    : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer!" : "Er speelt nu niets";
+    : s.quiz_on && s.round && s.round.open ? "Geheim: raad het nummer!"
+    : s.buzz && !s.buzz.done ? "Geheim: snelle ronde!" : "Er speelt nu niets";
 
   $("jam").hidden = !s.jam;
   if (s.jam) $("jam-link").href = s.jam;
@@ -325,7 +347,7 @@ function render() {
 
   renderMe(s);
   $("myscore").innerHTML = s.score ? `<b>${s.score}</b> punten · plek ${s.rank}` : "Nog geen punten";
-  $("board").hidden = !(s.quiz_on || s.next || s.bingo) && !s.top.length;
+  $("board").hidden = !(s.quiz_on || s.next || s.bingo || s.year_on || s.buzz_on) && !s.top.length;
   const myName = $("name").value.trim();
   $("top").innerHTML = s.top.length ? s.top.map(([n, p]) =>
     `<li class="${n === myName ? "me" : ""}">${esc(n)} <b>${p}</b></li>`).join("") : "<p>Nog geen punten.</p>";
@@ -390,6 +412,27 @@ function render() {
     $("guess-btn").disabled = !can;
     $("answer").disabled = !can;
   }
+
+  $("year").hidden = !s.year_on;
+  if (s.year_on) {
+    const y = s.year;
+    if (y && y.id !== yearId) { yearId = y.id; $("year-in").value = ""; msg("year-msg", ""); }
+    $("year-round").innerHTML = !y ? "<p>Wacht op het volgende nummer.</p>"
+      : y.open ? `<div class="clock">0:${String(y.left).padStart(2, "0")}</div>` +
+        (y.mine ? `<p style="text-align:center">Jij zegt <b>${y.mine}</b>.</p>` : "")
+      : `<p>Het was <b>${y.year}</b>.` + (y.mine ? ` Jij zei ${y.mine}: ${y.mine === y.year ? "precies goed!" : Math.abs(y.mine - y.year) + " jaar ernaast."}` : "") + "</p>";
+    $("year-btn").disabled = $("year-in").disabled = !(y && y.open);
+  }
+
+  $("buzz").hidden = !s.buzz_on;
+  if (s.buzz_on) {
+    const z = s.buzz;
+    if (z && z.id !== buzzId) { buzzId = z.id; msg("buzz-msg", ""); }
+    $("buzz-text").textContent = !z || z.done ? "Wacht op het volgende nummer." : z.me ? "Jij was de eerste! Zeg de titel hardop."
+      : z.who ? `${z.who} drukte als eerste.` : z.out ? "Fout geraden. Bij het volgende nummer mag je weer."
+      : z.wait ? `Over ${z.wait} seconden mag je drukken.` : "Weet je de titel? Druk op de buzzer!";
+    $("buzz-btn").disabled = !z || z.done || !!z.who || z.out || z.wait > 0;
+  }
 }
 
 /** The message queue: your place in it, counted down with a little animation, and every waiting message as a dot. */
@@ -453,6 +496,9 @@ function renderTonight(s) {
   const r = s.round, n = s.next, t = [];
   if (s.quiz_on) t.push(["quiz", "mic-vocal", "Raad het nummer", r && r.open && !r.done ? `Ronde loopt · nog ${r.left} s` : r && r.done ? "Goed geraden!" : "Wacht op het volgende nummer", !!(r && r.open && !r.done)]);
   if (n) t.push(["next", "vote", "Stem het volgende nummer", n.queued !== null && n.queued !== undefined ? "Gekozen: komt hierna" : n.mine !== null && n.mine !== undefined ? `Gestemd · nog ${n.left} s` : `Stem nu · nog ${n.left} s`, !n.closed && (n.mine === null || n.mine === undefined) && (n.queued === null || n.queued === undefined)]);
+  const y = s.year, z = s.buzz;
+  if (s.year_on) t.push(["year", "hourglass", "Raad het jaar", y && y.open ? `Ronde loopt · nog ${y.left} s` : "Wacht op het volgende nummer", !!(y && y.open && !y.mine)]);
+  if (s.buzz_on) t.push(["buzz", "rocket", "Snelle ronde", z && !z.done && !z.who && !z.out && !z.wait ? "Druk nu op de buzzer!" : z && z.who ? z.who + " drukte" : "Wacht op het volgende nummer", !!(z && !z.done && !z.who && !z.out && !z.wait)]);
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo!" : "Je kaart staat klaar", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
@@ -509,6 +555,18 @@ async function guess() {
   } catch (e) { msg("quiz-msg", e.message, true); }
 }
 $("guess-btn").onclick = guess;
+$("year-btn").onclick = async () => {
+  const name = needName("year-msg"), year = $("year-in").value.trim();
+  if (!name || !year) return;
+  try { const d = await post("year", { name, year }); msg("year-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("year-msg", e.message, true); }
+};
+$("buzz-btn").onclick = async () => {
+  const name = needName("buzz-msg");
+  if (!name) return;
+  try { const d = await post("buzz", { name }); msg("buzz-msg", d.msg, !d.ok); refresh(); }
+  catch (e) { msg("buzz-msg", e.message, true); }
+};
 function needName(msgId) {
   const name = $("name").value.trim();
   if (!name) {

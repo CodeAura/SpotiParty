@@ -483,6 +483,8 @@ class Spotify:
         self.player = {"title": item.get("name", ""), "artist": artists, "playing": bool(p.get("is_playing")),
                        "device": dev.get("name", ""), "volume": dev.get("volume_percent"), "at": time.time(),
                        "id": item.get("id", ""), "album": (item.get("album") or {}).get("name", ""),
+                       # the year the album came out ("1985-06-17", "1985"), for "Raad het jaar"; 0 when unknown
+                       "year": int(y) if (y := ((item.get("album") or {}).get("release_date") or "")[:4]).isdigit() else 0,
                        "art": images[0]["url"] if images else "", "duration": int(item.get("duration_ms") or 0),
                        # where the song was at the middle of the request, in ms since the epoch (the hub's clock)
                        "progress": int(p.get("progress_ms") or 0), "progress_at": int((t0 + t1) / 2 * 1000),

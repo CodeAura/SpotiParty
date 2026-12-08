@@ -8,7 +8,8 @@ The real Hub (hub/spotiparty_hub.py) runs with a fake Spotify account: it "plays
 http://127.0.0.1:8770/scherm/?hub=127.0.0.1:8770&name=Woonkamer-pc and seed the lyrics first (see LYRICS below:
 the screen reads them from localStorage "party.lyr.v3.de voorbeelden\\nzomeravond").
 
-Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner.
+Scenes: screen, next (the next song, Neonlicht), pause (the music paused), games, notice, quiz, reveal, winner,
+year (Raad het jaar), yearreveal, buzz (Snelle ronde: Daan pressed first), buzzok.
 """
 import argparse
 import base64
@@ -25,11 +26,11 @@ import spotiparty_hub as H  # noqa: E402
 
 COVER = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover.jpg").read_bytes()).decode()
 SONG = {"id": "demo-zomeravond", "title": "Zomeravond", "artist": "De Voorbeelden", "album": "Zomeravond",
-        "duration": 214000}
+        "duration": 214000, "year": 1998}
 POSITION = 61000   # where the song stays: on "Dit is onze zomeravond"
 # The "next" scene: the next song has started (the website's 3D room shows the lamp changing colour).
 NEON = "data:image/jpeg;base64," + base64.b64encode((ROOT / "tools/demo/cover-neon.jpg").read_bytes()).decode()
-SONG2 = {"id": "demo-neonlicht", "title": "Neonlicht", "artist": "Stadslichten", "album": "Neonlicht", "duration": 198000}
+SONG2 = {"id": "demo-neonlicht", "title": "Neonlicht", "artist": "Stadslichten", "album": "Neonlicht", "duration": 198000, "year": 2019}
 UPNEXT = [{"title": "Neonlicht", "artist": "Stadslichten", "art": COVER},
           {"title": "Dansen tot de zon", "artist": "De Voorbeelden", "art": COVER},
           {"title": "Laatste ronde", "artist": "Het Vreugdeteam", "art": COVER}]
@@ -127,6 +128,7 @@ def set_scene(hub, scene):
         act = hub.spotify.active()
         hub.jam, hub.jam_acct, hub.jam_note = "https://open.spotify.com/socialsession/5ma7h1pxUeK2VZ5pDlDGqP", act and act["key"], ""
         p.quiz_on, p.round, p.next_on, p.next, p.bingo = False, None, False, None, None
+        p.year_on, p.yround, p.buzz_on, p.buzz = False, None, False, None
         p.msg_now, p.msgs, p.shown, p.voters, p.winner_until = None, [], [], set(), 0.0
         p.scores = {v: {"name": n, "pts": pts, "quiz": pts // 2, "bingo": pts // 3, "next": pts - pts // 2 - pts // 3}
                     for v, n, pts in GUESTS}
@@ -169,6 +171,19 @@ def set_scene(hub, scene):
             p.quiz_on = True
             p.round = {"id": "q1", "title": SONG["title"], "artist": SONG["artist"], "start": now - 20,
                        "until": now - 1, "reveal_until": now + 3600, "guesses": {}}
+        elif scene in ("year", "yearreveal"):
+            p.set_year(True, SONG["title"], SONG["year"])
+            p.yround["guesses"] = {GUESTS[0][0]: 1997, GUESTS[1][0]: 2004, GUESTS[2][0]: 1985, GUESTS[3][0]: 1999}
+            if scene == "year":
+                p.yround["until"], p.yround["reveal_until"] = now + 3600, now + 3700
+            else:
+                p.yround["until"], p.yround["reveal_until"] = now - 1, now + 3600
+        elif scene in ("buzz", "buzzok"):
+            p.set_buzz(True, SONG["title"])
+            p.buzz["open_at"], p.buzz["close_at"] = now - 5, now + 3600
+            p.buzz["who"] = {"voter": GUESTS[1][0], "name": "Daan"}
+            if scene == "buzzok":
+                p.buzz["ok"], p.buzz["who"] = {"name": "Daan", "until": now + 3600}, None
         elif scene == "winner":
             p.winner_until = now + 3600
 
