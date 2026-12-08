@@ -512,6 +512,7 @@ class Hub:
             out["song"] = None if not m or hidden else {"title": m["title"], "artist": m["artist"], "id": m.get("id") or ""}
             out["jam"] = "" if self.party.quiz_on else self.jam   # the Jam shows the queue: not during the quiz
             out["hub"] = self.cfg["name"]
+            out["host"] = self.cfg.get("host", "")
             out["album"] = any(a.get("voter") == voter for a in self.album)   # guests see their own photos only
             # While the host shows the album on the screens (photos on), every guest may see and download all of it.
             show = (self.cfg.get("album_show", "off") != "off" or self.cfg.get("album_now")) and \
@@ -975,7 +976,7 @@ class Hub:
             spotify = {"linked": sp.linked(), "client": self.cfg.get("sp_client", ""), "redirect": sp.redirect,
                        "relay": sp.RELAY,
                        "player": sp.player, "error": sp.player_err, "accounts": sp.accounts()}
-            return {"now": self.now_ms(), "name": self.cfg["name"], "spotify": spotify,
+            return {"now": self.now_ms(), "name": self.cfg["name"], "host": self.cfg.get("host", ""), "spotify": spotify,
                     "pin_chosen": bool(self.cfg.get("pin_chosen")),
                     "party": self.party.admin(), "decor_now": self.decor(), "lights": self.lights.admin(), "guest": self.guest_url(), "jam": self.jam, "jam_note": self.jam_note,
                     "notice": self.notice, "brk": brk, "wifi": self.cfg["wifi"], "screens": screens,
@@ -1087,6 +1088,8 @@ class Hub:
                 return 200, {}
             if action == "name":
                 self.cfg["name"] = str(b.get("name", "")).strip()[:40] or self.cfg["name"]
+                if "host" in b:   # who throws the party: guests see "Feest bij <host>" (empty: the Hub's name)
+                    self.cfg["host"] = str(b.get("host", "")).strip()[:40]
                 self._save()
                 return 200, {}
             if action == "screen":
@@ -1576,7 +1579,7 @@ class HubHandler(http.server.BaseHTTPRequestHandler):
                     return self._send(200, raw=self.hub.album_zip(), ctype="application/zip",
                                       headers={"Content-Disposition": 'attachment; filename="SpotiParty-fotos.zip"'})
                 # The key goes to the host only: with it, the album page offers the download.
-                return self._send(200, {"hub": self.hub.cfg["name"], "album": photos, "all": everything,
+                return self._send(200, {"hub": self.hub.cfg["name"], "host": self.hub.cfg.get("host", ""), "album": photos, "all": everything,
                                         "k": self.hub.cfg["album_key"] if everything else ""})
         if url.path == "/api/guest":
             if not self.hub.guest_ok(self.client_address[0]):

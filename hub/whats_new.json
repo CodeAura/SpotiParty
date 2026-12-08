@@ -1,7 +1,12 @@
 {
-  "version": "4.1.1",
-  "title": "Nieuw in SpotiParty 4.1.1",
+  "version": "4.2.0",
+  "title": "Nieuw in SpotiParty 4.2.0",
   "items": [
+    [
+      "users",
+      "Naam van de host",
+      "Vul op de pagina Hub je eigen naam in. Gasten zien dan Feest bij die naam op hun telefoon en in het fotoalbum, in plaats van de naam van de computer."
+    ],
     [
       "music",
       "Muziek op het overzicht",
@@ -31,11 +36,6 @@
       "camera",
       "Datum bij elke foto",
       "De slideshow toont bij elke foto wanneer hij in het fotoalbum kwam: de dag en de tijd."
-    ],
-    [
-      "list-music",
-      "Verzoeknummers",
-      "Gasten zoeken op de gastenpagina een nummer en vragen het aan, zonder Spotify-account. Jij keurt het goed en de Hub zet het in de wachtrij."
     ]
   ]
 }

@@ -72,8 +72,8 @@ async function load() {
   if (!d.album) return;
   if (pin && !d.all) pin = "";   // an old PIN: don't keep trying it (wrong PINs lock the dashboard)
   const n = d.album.length;
-  $("sub").textContent = d.all ? `Feest bij ${d.hub} · ${n} ${n === 1 ? "foto" : "foto's"}. Tik op een foto om hem groot te zien.`
-    : `Jouw foto's bij ${d.hub} · ${n}. Alleen jij ziet ze hier.`;
+  $("sub").textContent = d.all ? `Feest bij ${d.host || d.hub} · ${n} ${n === 1 ? "foto" : "foto's"}. Tik op een foto om hem groot te zien.`
+    : `Jouw foto's bij ${d.host || d.hub} · ${n}. Alleen jij ziet ze hier.`;
   $("dl").hidden = !(d.all && d.k && n);
   if (d.k) $("dl").href = "/api/album.zip?k=" + encodeURIComponent(d.k);
   photos = d.album; all = d.all;

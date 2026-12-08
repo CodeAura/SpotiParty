@@ -721,6 +721,9 @@
     <p id="urls"></p>
     <label for="h-name">Naam van deze hub</label>
     <input id="h-name" maxlength="40">
+    <label for="h-host">Naam van de host</label>
+    <input id="h-host" maxlength="40" placeholder="Bijv. Sanne">
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 0">Gasten zien op hun telefoon en in het fotoalbum "Feest bij" met deze naam. Leeg: de naam van de hub.</p>
     <label for="h-pin">Nieuwe PIN (4–12 cijfers)</label>
     <input id="h-pin" inputmode="numeric" maxlength="12" autocomplete="new-password" type="password">
     <label for="h-pin2">Nieuwe PIN nog een keer</label>
@@ -1048,7 +1051,7 @@ const PAGES = [
   { id: "sfeer", title: "Sfeer", icon: "lightbulb", text: "Versiering, je lampen en de gasten-wifi", els: ["s-decor", "s-lights", "s-wifi"] },
   { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de grote feestpauze en het bedankscherm",
     els: ["s-break", "s-end"] },
-  { id: "hub", title: "Hub", icon: "settings", text: "Naam, PIN, updates en de back-up", els: ["s-hub"] },
+  { id: "hub", title: "Hub", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
 ];
 const pageOf = {};
 PAGES.forEach(pg => pg.els.forEach(id => { $(id).dataset.page = pg.id; pageOf[id] = pg.id; }));
@@ -1227,6 +1230,7 @@ function render() {
     $("w-ssid").value = w.ssid; $("w-pass").value = w.password; $("w-sec").value = w.security;
     $("w-hidden").checked = w.hidden; $("w-show").checked = w.show;
     $("h-name").value = s.name;
+    $("h-host").value = s.host || "";
     $("l-url").value = s.lights.url;
     $("l-bright").value = s.lights.bright;
     $("l-slow").checked = !!s.lights.slow;
@@ -2121,7 +2125,8 @@ $("w-save").onclick = async () => {
 
 $("h-save").onclick = async () => {
   try {
-    if ($("h-name").value.trim() !== state.name) await api("name", { name: $("h-name").value });
+    if ($("h-name").value.trim() !== state.name || $("h-host").value.trim() !== (state.host || ""))
+      await api("name", { name: $("h-name").value, host: $("h-host").value });
     const np = $("h-pin").value.trim();
     if (np && np !== $("h-pin2").value.trim()) return msg("h-msg", "De twee PIN's zijn niet gelijk.", true);
     if (np) {
