@@ -763,7 +763,7 @@ class Hub:
             pick = random.Random(day).sample(pick, min(60, len(pick)))
         else:
             day, pick = "", self.album[:60]
-        return {"photos": [{k: a.get(k) for k in ("id", "name", "text")} for a in pick], "day": day,
+        return {"photos": [{k: a.get(k) for k in ("id", "name", "text", "at")} for a in pick], "day": day,
                 "url": f"http://{lan_addresses()[0]}:{self.port}/album?k={self.cfg['album_key']}"}
 
     def music_paused(self):

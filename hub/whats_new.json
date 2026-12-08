@@ -1,7 +1,12 @@
 {
-  "version": "4.0.0",
-  "title": "Nieuw in SpotiParty 4.0.0",
+  "version": "4.0.1",
+  "title": "Nieuw in SpotiParty 4.0.1",
   "items": [
+    [
+      "calendar",
+      "Datum bij elke foto",
+      "De slideshow toont bij elke foto wanneer hij in het fotoalbum kwam: de dag en de tijd."
+    ],
     [
       "list-music",
       "Verzoeknummers",

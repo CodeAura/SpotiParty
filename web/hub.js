@@ -464,11 +464,15 @@ const Hub = (() => {
     });
     const f = document.createElement("figure");
     f.className = Motion ? "g" : FLY[slideI % FLY.length];
-    f.innerHTML = `<img alt=""><figcaption class="glass"><b></b><span></span></figcaption>`;
+    f.innerHTML = `<img alt=""><figcaption class="glass"><i></i><b></b><span></span></figcaption>`;
     const img = f.querySelector("img");
     img.onload = () => { if (photoErr) photoErr = ""; };
     img.onerror = () => photoFailed(p, src, f);
     img.src = src;
+    // When the photo came in: its date (and time), first, so a long message never cuts it off.
+    const at = p.at ? new Date(p.at * 1000) : null;
+    f.querySelector("i").textContent = at ? at.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })
+      + " · " + at.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
     f.querySelector("b").textContent = p.name || "Gast";
     f.querySelector("span").textContent = p.text ? ": " + p.text : "";
     box.querySelector(".bg").style.backgroundImage = `url("${src}")`;
