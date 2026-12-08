@@ -186,8 +186,8 @@ koppel je één keer je Spotify-account en de link van je Jam, en alle schermen 
 |---|---|---|---|---|
 | **Rol** | Scherm **en** Hub | Scherm en/of Hub | Scherm | Scherm (kaart) |
 | **Toont** | Je Spotify-account, via de Hub | Je Spotify-account, via de Hub | Wat er op de tv speelt, of het account van de Hub | Elke `media_player`, of het account van de Hub |
-| **Nodig** | `SpotiParty-Setup-<versie>.exe`, of de `.dmg` op een Mac met Apple silicon | Raspberry Pi OS (64-bit) met desktop | ADB en een PC | Home Assistant, liefst met HACS |
-| **Updates** | Vanzelf (Windows vanaf 2.7.0, Mac vanaf 2.7.1) | `sudo ./pi/install.sh` opnieuw | Nieuwe APK installeren (zelden nodig) | Via HACS |
+| **Nodig** | `SpotiParty-Setup-<versie>.exe`, of de `.dmg` op een Mac met Apple silicon | Raspberry Pi OS (64-bit) met desktop | ADB en een PC om te bouwen | Home Assistant, liefst met HACS |
+| **Updates** | Vanzelf (Windows vanaf 2.7.0, Mac vanaf 2.7.1) | `sudo ./pi/install.sh` opnieuw | Opnieuw bouwen en installeren | Via HACS |
 | **Tijd** | ± 5 min | ± 10 min | ± 20 min | ± 5 min |
 
 ---
@@ -408,9 +408,19 @@ versie: de app zelf hoef je daarvoor niet opnieuw te installeren.
    **Netwerkfoutopsporing** als je tv die heeft.
 3. Noteer het IP-adres van de tv. Dat vind je onder **Instellingen → Netwerk en internet → je wifi-netwerk**.
 
-### Stap 2: De app downloaden
+### Stap 2: De apps bouwen op je PC
 
-Download [`SpotiParty-androidtv.apk`](https://github.com/CodeAura/SpotiParty/releases/latest/download/SpotiParty-androidtv.apk) en de [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) (daarin zit `adb`).
+Je hebt **JDK 17** en de **Android SDK** (platform 34) nodig. Installeer je
+[Android Studio](https://developer.android.com/studio), dan krijg je beide.
+
+```bash
+git clone https://github.com/CodeAura/SpotiParty.git
+cd SpotiParty/android/spotiparty
+./gradlew assembleRelease
+cd ../..
+```
+
+Op Windows schrijf je `gradlew.bat assembleRelease` in plaats van `./gradlew assembleRelease`.
 
 ### Stap 3: Installeren
 
@@ -422,7 +432,7 @@ Vervang `192.168.1.50` door het IP-adres van je tv. Op de tv verschijnt **"USB-f
 **Toestaan**. Installeer daarna de app:
 
 ```bash
-adb install -r SpotiParty-androidtv.apk
+adb install -r android/spotiparty/app/build/outputs/apk/release/app-release.apk
 ```
 
 Had je de oude **Lyrics**-app nog? Die is niet meer nodig: `adb uninstall io.github.cleanyourtv.lyrics`.

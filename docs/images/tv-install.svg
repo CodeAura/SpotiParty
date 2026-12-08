@@ -18,15 +18,15 @@
     <!-- 2 -->
     <rect x="318" y="65" width="265" height="200" rx="14" fill="#142016" stroke="#2f4232"/>
     <circle cx="346" cy="93" r="16" fill="#a1cca5"/><text x="346" y="99" text-anchor="middle" fill="#000" font-size="16" font-weight="700">2</text>
-    <text x="372" y="99" fill="#fff" font-size="16" font-weight="700">Downloaden</text>
+    <text x="372" y="99" fill="#fff" font-size="16" font-weight="700">Bouwen op de PC</text>
     <rect x="336" y="118" width="230" height="80" rx="8" fill="#0a110b"/>
     <g font-family="Consolas, monospace" font-size="12" fill="#a1cca5">
-      <text x="346" y="140">SpotiParty-androidtv.apk</text>
-      <text x="346" y="160">(bij de nieuwste release)</text>
-      
+      <text x="346" y="140">cd android/spotiparty</text>
+      <text x="346" y="160">./gradlew assembleRelease</text>
+      <text x="346" y="180">(idem in android/lyrics)</text>
     </g>
-    <text x="336" y="222">En ADB: de Android SDK</text>
-    <text x="336" y="242">Platform-Tools</text>
+    <text x="336" y="222">Nodig: JDK 17 + Android SDK 34</text>
+    <text x="336" y="242">(Android Studio installeert beide)</text>
     <!-- 3 -->
     <rect x="606" y="65" width="265" height="200" rx="14" fill="#142016" stroke="#2f4232"/>
     <circle cx="634" cy="93" r="16" fill="#a1cca5"/><text x="634" y="99" text-anchor="middle" fill="#000" font-size="16" font-weight="700">3</text>
@@ -34,8 +34,8 @@
     <rect x="624" y="118" width="230" height="80" rx="8" fill="#0a110b"/>
     <g font-family="Consolas, monospace" font-size="12" fill="#a1cca5">
       <text x="634" y="140">adb connect &lt;tv-ip&gt;</text>
-      <text x="634" y="160">adb install -r</text>
-      <text x="634" y="180">  SpotiParty-androidtv.apk</text>
+      <text x="634" y="160">adb install -r …party…apk</text>
+      <text x="634" y="180">adb install -r …lyrics…apk</text>
     </g>
     <text x="624" y="222">Op de tv: <tspan fill="#fff">Toestaan</tspan> kiezen bij</text>
     <text x="624" y="242">"USB-foutopsporing toestaan?"</text>

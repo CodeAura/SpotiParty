@@ -1,6 +1,6 @@
 ---
 description: >-
-  SpotiParty installeren op je Android TV of Google TV.
+  SpotiParty bouwen en installeren op je Android TV of Google TV.
 icon: tv
 ---
 
@@ -24,15 +24,16 @@ Sony, Philips, TCL en Hisense, en de NVIDIA Shield.
 |                                                |                                                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Een SpotiParty Hub**                         | Op je pc, Mac, Raspberry Pi of [server](../hub/linux-server.md): het scherm komt daarvandaan |
-| **Een PC** (Windows, Mac of Linux)             | Om de app te installeren                                                                   |
-| **ADB**                                        | Zit in de [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)                                               |
+| **Een PC** (Windows, Mac of Linux)             | Om de app te bouwen en te installeren                                                      |
+| **JDK 17** en de **Android SDK** (platform 34) | Krijg je allebei als je [Android Studio](https://developer.android.com/studio) installeert |
+| **ADB**                                        | Zit in de Android SDK (_platform-tools_)                                                   |
 | **Hetzelfde netwerk**                          | Voor de tv en de Hub                                                                       |
 
 ## Het stappenplan in één oogopslag
 
 ```mermaid
 flowchart LR
-    S1[1. Debuggen aanzetten<br/>op de tv] --> S2[2. App downloaden<br/>op je PC]
+    S1[1. Debuggen aanzetten<br/>op de tv] --> S2[2. App bouwen<br/>op je PC]
     S2 --> S3[3. Installeren<br/>met ADB]
     S3 --> S4[4. Toegang geven]
     S4 --> S5[5. Openen en<br/>verbinden met de Hub]

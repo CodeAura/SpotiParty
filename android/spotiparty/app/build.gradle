@@ -14,26 +14,13 @@ android {
         versionName '3.0'
     }
 
-    // The release APK on GitHub is signed with SpotiParty's own key (CI sets these), so a new version installs over
-    // the old one. A build of your own, without them, is signed with your debug key.
-    def ks = System.getenv('ANDROID_KEYSTORE')
-    signingConfigs {
-        if (ks) {
-            spotiparty {
-                storeFile file(ks)
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias 'spotiparty'
-                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-            }
-        }
-    }
-
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig ks ? signingConfigs.spotiparty : signingConfigs.debug
+            // Sideloaded over ADB, never published: signed with the debug key, like the launcher.
+            signingConfig signingConfigs.debug
         }
     }
 
