@@ -109,6 +109,9 @@
   .opts button.mine { outline: 2px solid var(--accent); }
   .opts button.mine .l, .opts button.win .l { background: var(--accent); color: #000; }
   /* Muziekbingo */
+  .opts button img { flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+  .reqs { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: 14px; }
+  .reqs small { color: var(--muted); }
   .card4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
   .card4 div { aspect-ratio: 1; border-radius: 10px; background: #ffffff10; border: 1px solid var(--line); display: grid;
     place-items: center; text-align: center; padding: 4px; font-size: 11px; line-height: 1.2; overflow: hidden;
@@ -238,6 +241,16 @@ function splashIntro(gs, el, logo, hold, done) {
     <p id="next-text">Welk nummer komt hierna? Het nummer met de meeste stemmen gaat in de wachtrij.</p>
     <div class="opts" id="next-opts"></div>
     <div class="msg" id="next-msg"></div>
+  </section>
+
+  <section id="req" hidden>
+    <h2><i data-icon="list-music"></i>Verzoeknummer</h2>
+    <p>Zoek een nummer en vraag het aan. Keurt de host het goed, dan komt het in de wachtrij.</p>
+    <input id="req-q" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Titel of artiest">
+    <button class="go" id="req-find">Zoeken</button>
+    <div class="opts" id="req-songs"></div>
+    <div class="msg" id="req-msg"></div>
+    <ul class="reqs" id="req-mine"></ul>
   </section>
 
   <section id="bingo" hidden>
@@ -371,6 +384,10 @@ function render() {
     $("bingo-btn").textContent = b.won ? "Je hebt bingo!" : full ? "Bingo!" : "Nog geen volle rij";
   }
 
+  $("req").hidden = !s.req_on;
+  const REQ_STATE = { wait: "wacht op de host", busy: "wacht op de host", ok: "in de wachtrij", no: "niet gekozen", err: "lukte niet" };
+  $("req-mine").innerHTML = (s.reqs || []).map(r => `<li>${esc(r.title)} <small>${esc(r.artist)}</small> · <b>${REQ_STATE[r.state] || ""}</b></li>`).join("");
+
   $("message").hidden = !s.msg_on;
   $("msg-how").textContent = s.msg_auto ? "Je bericht komt meteen op het scherm, met je foto erbij als je die meestuurt."
     : "Komt op het scherm zodra de host het goedkeurt. Een foto komt ook in het fotoalbum.";
@@ -461,6 +478,10 @@ function renderTonight(s) {
   if (s.vote_on) t.push(["vote", "skip-forward", "Overslaan", s.voted ? "Je hebt gestemd" : `${s.votes[0]} van ${s.votes[1]} stemmen`, false]);
   if (s.bingo) t.push(["bingo", "grid-3x3", "Muziekbingo", s.bingo.won ? "Je hebt bingo!" : "Je kaart staat klaar", false]);
   if (s.msg_on) t.push(["message", "message-square-text", "Berichten", (s.msg_auto ? "Meteen op het scherm" : "De host keurt ze goed") + (s.photos_on === false ? " · zonder foto's" : " · met foto"), false]);
+  if (s.req_on) {
+    const last = (s.reqs || [])[0];
+    t.push(["req", "list-music", "Verzoeknummers", last && last.state === "ok" ? "Jouw nummer staat in de wachtrij" : last && last.state === "wait" ? "De host bekijkt je verzoek" : "Vraag een nummer aan", false]);
+  }
   if (s.jam) t.push(["jam", "users", "Spotify Jam", "Zet je eigen nummers in de wachtrij", false]);
   $("tonight").hidden = !t.length;
   const html = t.map(([go, , title, sub, live]) => `<button class="chip${live ? " live" : ""}" data-go="${go}">${esc(title)}<small>${esc(sub)}</small></button>`).join("");
@@ -536,6 +557,34 @@ $("bingo-btn").onclick = async () => {
   if (!name) return;
   try { const d = await post("bingo", { name }); msg("bingo-msg", d.msg, !d.ok); refresh(); }
   catch (err) { msg("bingo-msg", err.message, true); }
+};
+let reqSongs = [];
+async function findSongs() {
+  const q = $("req-q").value.trim();
+  if (q.length < 2) return;
+  $("req-find").disabled = true;
+  try {
+    const d = await post("search", { q });
+    reqSongs = d.songs || [];
+    msg("req-msg", d.ok ? (reqSongs.length ? "Tik op een nummer om het aan te vragen." : "Niets gevonden. Probeer andere woorden.") : d.msg, !d.ok);
+    $("req-songs").innerHTML = reqSongs.map((t, i) => `<button data-i="${i}">${t.art ? `<img src="${esc(t.art)}" alt="">` : ""}
+      <span class="t">${esc(t.title)}<small>${esc(t.artist)}</small></span></button>`).join("");
+  } catch (e) { msg("req-msg", e.message, true); }
+  $("req-find").disabled = false;
+}
+$("req-find").onclick = findSongs;
+$("req-q").addEventListener("keydown", e => { if (e.key === "Enter") findSongs(); });
+$("req-songs").onclick = async e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  const name = needName("req-msg");
+  if (!name) return;
+  try {
+    const d = await post("request", { name, uri: reqSongs[+b.dataset.i].uri });
+    msg("req-msg", d.msg, !d.ok);
+    if (d.ok) { $("req-songs").innerHTML = ""; $("req-q").value = ""; reqSongs = []; }
+    refresh();
+  } catch (err) { msg("req-msg", err.message, true); }
 };
 $("msg-text").addEventListener("input", () => { $("msg-count").textContent = `${$("msg-text").value.length}/80`; });
 // A photo with the message: always 4:3, so every photo looks the same on the screens. The guest drags it and zooms

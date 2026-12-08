@@ -98,6 +98,12 @@ Klik op **Bingo starten**: elke gast krijgt op de gastenpagina een eigen kaart m
 
 De afspeellijst moet minstens 16 nummers hebben. **Bingo stoppen** haalt de kaarten weg; een nieuwe bingo geeft iedereen een nieuwe kaart.
 
+## Verzoeknummers
+
+Zet **Gasten mogen een nummer aanvragen** aan (bij **🎉 Spellen**; standaard uit). Gasten zonder Spotify-account zoeken op de gastenpagina een nummer op titel of artiest en tikken het aan. Het verzoek komt bij jou in het dashboard, en op de Hub-kaart in Home Assistant: met **In de wachtrij** zet de Hub het in de wachtrij van het gekoppelde Spotify-account, met **Nee** wijs je het af. De gast ziet op zijn telefoon of zijn nummer nog wacht, in de wachtrij staat of niet gekozen is.
+
+Een gast vraagt hoogstens één nummer per halve minuut aan en heeft er hoogstens drie tegelijk open staan. Het zoeken gaat via de Hub, met jouw Spotify-login: dezelfde zoekopdracht onthoudt de Hub 10 minuten, zodat drukke gasten Spotify niet overbelasten. Er speelt muziek nodig op het account; zonder afspeelapparaat is er geen wachtrij.
+
 ## Berichten van gasten
 
 Zet **Gasten mogen een berichtje sturen** aan. Gasten typen op de gastenpagina een kort bericht (tot 80 tekens, één per halve minuut), zoals _Gefeliciteerd Sanne!_. Het komt eerst bij jou in het dashboard: met **Op het scherm** verschijnt het **10 seconden** boven de songtekst, met **Weg** gooi je het weg. Meerdere berichten komen na elkaar, elk 10 seconden.
@@ -120,7 +126,7 @@ De stand staat alleen in het geheugen van de Hub; stopt de Hub, dan is hij weg.
 
 ## De gastenpagina
 
-Gasten doen mee via `http://<adres-van-de-hub>:8770/gast`: de Jam-link en alle spellen die aan staan op één pagina, met bovenaan hun naam en punten. Staat er een spel of berichten aan, dan leidt de QR-code op de schermen hierheen in plaats van direct naar de Jam, en zegt de kaart op het scherm wat scannen doet. In het dashboard staat dezelfde QR-code naast **🎉 Feest**.
+Gasten doen mee via `http://<adres-van-de-hub>:8770/gast`: de Jam-link en alle spellen die aan staan op één pagina, met bovenaan hun naam en punten. Staat er een spel, verzoeknummers of berichten aan, dan leidt de QR-code op de schermen hierheen in plaats van direct naar de Jam, en zegt de kaart op het scherm wat scannen doet. In het dashboard staat dezelfde QR-code naast **🎉 Feest**.
 
 Bij **Nu speelt** staat **Dit nummer opslaan in Spotify**: dat opent het nummer in Spotify, waar de gast het met het hartje bewaart.
 

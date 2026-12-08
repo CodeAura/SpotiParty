@@ -416,6 +416,15 @@
       <div class="msg" id="bg-msg"></div>
     </div>
 
+    <div class="gm">
+      <h2><i data-icon="list-music"></i>Verzoeknummers</h2>
+      <label class="check"><input type="checkbox" id="rq-on"> Gasten mogen een nummer aanvragen</label>
+      <p>Gasten zonder Spotify zoeken op de gastenpagina een nummer en vragen het aan. Keur je het goed, dan zet de Hub het
+        in de wachtrij van het gekoppelde account.</p>
+      <div class="msgs" id="rq-list"></div>
+      <div class="msg" id="rq-msg"></div>
+    </div>
+
 
     <div class="gm">
       <h2><i data-icon="trophy"></i>Stand van de avond</h2>
@@ -1265,6 +1274,15 @@ function renderParty() {
   $("bg-live").innerHTML = !bg ? "" : `<b>${bg.players}</b> ${bg.players === 1 ? "speler" : "spelers"} · <b>${bg.played}</b> nummers gespeeld` +
     (bg.winners.length ? ` · bingo: ${bg.winners.map(esc).join(", ")}` : "");
 
+  $("rq-on").checked = !!pa.req_on;
+  const reqs = pa.reqs || [], rkey = JSON.stringify(reqs.map(r => r.id));
+  if ($("rq-list").dataset.key !== rkey) {
+    $("rq-list").dataset.key = rkey;
+    $("rq-list").innerHTML = reqs.map(r => `<div class="m"><div><b>${esc(r.title)}</b> <small>${esc(r.artist)}</small><br><small>van ${esc(r.name)}</small></div>
+      <button class="go" data-ok="1" data-id="${esc(r.id)}">In de wachtrij</button><button data-ok="0" data-id="${esc(r.id)}">Nee</button></div>`).join("")
+      || (pa.req_on ? "<p>Nog geen verzoeken.</p>" : "");
+  }
+
   $("ms-on").checked = !!pa.msg_on;
   $("ms-auto").checked = !!pa.msg_auto;
   $("ms-photos").checked = pa.photos_on !== false;
@@ -1368,6 +1386,18 @@ $("ms-now").onclick = async () => {
     msg("ms-msg", on ? "De slideshow staat nu op de schermen." : "De slideshow is gestopt.");
     refresh();
   } catch (err) { msg("ms-msg", err.message, true); }
+};
+$("rq-on").onchange = async e => {
+  try { await api("requests", { on: e.target.checked }); msg("rq-msg", e.target.checked ? "Gasten kunnen nu nummers aanvragen." : ""); refresh(); }
+  catch (err) { msg("rq-msg", err.message, true); }
+};
+$("rq-list").onclick = async e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  b.disabled = true;
+  try { await api("request", { id: b.dataset.id, ok: b.dataset.ok === "1" }); msg("rq-msg", b.dataset.ok === "1" ? "Staat in de wachtrij." : ""); }
+  catch (err) { msg("rq-msg", err.message, true); }
+  refresh();
 };
 $("ms-list").onclick = async e => {
   const b = e.target.closest("button[data-id]");

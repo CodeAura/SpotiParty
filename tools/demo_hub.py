@@ -91,7 +91,12 @@ class FakeSpotify:
         pass
 
     def queue(self, uri):
-        pass
+        print("FakeSpotify.queue", uri, flush=True)   # proof for verzoeknummers and "Stem het volgende nummer"
+
+    def search(self, text, n=8):
+        words = text.lower().split()
+        return [dict(t, art="") for t in pool_tracks()
+                if all(w in (t["title"] + " " + t["artist"]).lower() for w in words)][:n]
 
     def use(self, key):
         self.active_key = key

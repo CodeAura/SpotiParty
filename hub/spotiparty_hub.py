@@ -170,6 +170,9 @@ class Hub:
         # The party lights, through Home Assistant (optional).
         self.lights = sp_lights.Lights(self.cfg, self._save_locked)
         self.guest_hits = {}    # ip -> [count, window start]: a phone can't flood the hub
+        self.found = {}         # search text -> (when, songs): the same search doesn't ask Spotify again for 10 minutes
+        self.found_uris = {}    # uri -> song, from those searches: a guest can only ask for a song the Hub found
+        self.searched_at = 0    # when a search last went to Spotify
         # The photo album: photos guests send with a message, kept in <data>/fotos until the host deletes them.
         self.photo_dir = self.data_dir / "fotos"
         try:
@@ -438,7 +441,8 @@ class Hub:
     def guest_page_on(self):
         """Is there anything for guests to do? Then the screens' QR code leads to the guest page."""
         p = self.party
-        return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo)
+        return bool(self.cfg.get("vote_on") or p.quiz_on or self.cfg.get("msg_on") or p.next_on or p.bingo
+                    or self.cfg.get("req_on"))
 
     def music(self):
         """The linked account's song for the screens, or None (no account, nothing playing, or not fresh)."""
@@ -470,6 +474,32 @@ class Hub:
                 n, start = 0, time.time()
             self.guest_hits[ip] = [n + 1, start]
             return n < 40
+
+    def search(self, text):
+        """Songs for a guest's search, for verzoeknummers. With the Hub's own Spotify login; the same search is
+        remembered for 10 minutes and at most one search a second goes to Spotify, so phones don't use up its limit."""
+        text = " ".join(text.split())[:60].lower()
+        if not self.cfg.get("req_on"):
+            return 200, {"ok": False, "msg": "Verzoeknummers staan nu uit."}
+        if len(text) < 2:
+            return 200, {"ok": False, "msg": "Typ een titel of artiest."}
+        with self.lock:
+            hit = self.found.get(text)
+            if hit and time.time() - hit[0] < 600:
+                return 200, {"ok": True, "songs": hit[1]}
+            if time.time() - self.searched_at < 1:
+                return 200, {"ok": False, "msg": "Het is even druk. Probeer het zo nog eens."}
+            self.searched_at = time.time()
+        try:
+            songs = self.spotify.search(text)
+        except sp_spotify.SpotifyError as e:
+            return 200, {"ok": False, "msg": str(e)}
+        with self.lock:
+            if len(self.found) > 300:
+                self.found, self.found_uris = {}, {}
+            self.found[text] = (time.time(), songs)
+            self.found_uris.update((s["uri"], s) for s in songs)
+        return 200, {"ok": True, "songs": songs}
 
     def guest_state(self, voter):
         with self.lock:
@@ -556,6 +586,14 @@ class Hub:
                 i = -1
             with self.lock:
                 return 200, self.party.next_vote(voter, str(b.get("name", "")), i)
+        if action == "search":
+            return self.search(str(b.get("q", "")))
+        if action == "request":
+            with self.lock:
+                song = self.found_uris.get(str(b.get("uri", "")))
+                if not song:
+                    return 200, {"ok": False, "msg": "Zoek het nummer eerst opnieuw."}
+                return 200, self.party.request(voter, str(b.get("name", "")), song)
         if action == "bingo":
             with self.lock:
                 return 200, self.party.bingo_claim(voter, str(b.get("name", "")))
@@ -838,7 +876,8 @@ class Hub:
                        guest_has={"jam": bool(self.jam), "skip": bool(self.cfg.get("vote_on")),
                                   "quiz": bool(self.party.quiz_on), "msg": bool(self.cfg.get("msg_on")),
                                   "photos": bool(self.cfg.get("msg_on") and self.cfg.get("photos_on", True)),
-                                  "next": bool(self.party.next_on), "bingo": bool(self.party.bingo)})
+                                  "next": bool(self.party.next_on), "bingo": bool(self.party.bingo),
+                                  "req": bool(self.cfg.get("req_on"))})
             e = self.end
             warm = bool(e and (e["kind"] == "pause" or e["phase"] == "thanks") and not e.get("done"))
             self.lights.tick(q.get("c", "")[:6].lower(), self._dim(), self._moment(out["newyear"]), warm)
@@ -987,6 +1026,22 @@ class Hub:
                     self.cfg["pool_url"] = f"https://open.spotify.com/playlist/{pid}" if pid else ""   # the thank-you screen's QR
                     self._save()
                     return 200, self.party.admin()
+            if action == "request":
+                # A guest's song request: approved, the Hub puts it in the account's queue (outside the lock).
+                with self.lock:
+                    r = self.party.request_take(str(b.get("id", "")))
+                    if not r:
+                        return 404, {"error": "Dat verzoek is er niet meer."}
+                    r["state"] = "busy" if b.get("ok") else "no"
+                if b.get("ok"):
+                    try:
+                        self.spotify.queue(r["uri"])
+                    except sp_spotify.SpotifyError:
+                        r["state"] = "err"
+                        raise
+                    r["state"] = "ok"
+                with self.lock:
+                    return 200, self.party.admin()
             if action == "media":
                 cmd = str(b.get("cmd", ""))
                 if cmd not in MEDIA_CMDS:
@@ -1092,6 +1147,10 @@ class Hub:
                     if on and not self.album:
                         return 400, {"error": "Er staan nog geen foto's in het album. Voeg er een toe of laat gasten er een sturen."}
                     self.cfg["album_now"] = on
+                self._save()
+                return 200, self.party.admin()
+            if action == "requests":
+                self.party.set_requests(bool(b.get("on")))
                 self._save()
                 return 200, self.party.admin()
             if action == "message":
