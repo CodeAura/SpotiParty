@@ -1,7 +1,12 @@
 {
-  "version": "4.5.1",
-  "title": "Nieuw in SpotiParty 4.5.1",
+  "version": "4.5.2",
+  "title": "Nieuw in SpotiParty 4.5.2",
   "items": [
+    [
+      "message-square-text",
+      "Bericht van de host",
+      "Bij Gasten stuur je met Bericht sturen zelf een bericht naar de schermen. Het gaat zonder goedkeuring meteen in de wachtrij, met jouw naam als host erbij, net als je eigen foto's."
+    ],
     [
       "coffee",
       "Party Break op jouw teken",
@@ -31,11 +36,6 @@
       "users",
       "Naam van de host",
       "Vul op de pagina Hub je eigen naam in. Gasten zien dan Feest bij die naam op hun telefoon en in het fotoalbum, in plaats van de naam van de computer."
-    ],
-    [
-      "music",
-      "Muziek op het overzicht",
-      "Vorige, afspelen of pauzeren en volgende staan nu bij Nu speelt op het overzicht, met de schermen er direct onder."
     ]
   ]
 }

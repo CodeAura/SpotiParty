@@ -557,6 +557,10 @@
       <div class="row"><select id="ms-day"><option value="">Alle dagen</option></select>
         <a id="ms-day-view" href="/album" target="_blank" style="color:var(--accent);align-self:center">Bekijk in het fotoalbum</a></div>
       <p style="color:var(--muted);font-size:13px;margin:4px 0 8px"><span id="ms-count"></span> De slideshow komt in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je hem hier zelf aanzet. Gasten kunnen dan op de gastenpagina ook alle foto's bekijken en downloaden. Staan foto's uit, dan is er geen slideshow.</p>
+      <label for="hm-text">Bericht van jou als host</label>
+      <div class="row"><input id="hm-text" maxlength="80" placeholder="Bijv. Over 10 minuten taart!" style="flex:1;min-width:0">
+        <button class="go" id="hm-send">Bericht sturen</button></div>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Gaat zonder goedkeuring meteen in de wachtrij, met jouw naam als host erbij.</p>
       <div class="row"><button id="ph-pick"><i data-icon="images"></i> Foto toevoegen aan het album</button>
         <input type="file" id="ph-file" accept="image/*" hidden></div>
       <div class="crop" id="ph-crop" hidden>
@@ -1689,6 +1693,17 @@ $("ph-flip").onclick = () => {   // a selfie comes out the other way round: turn
   phCrop.x = phShot.width - phSize()[0] - phCrop.x;
   phDraw();
 };
+$("hm-send").onclick = async () => {
+  const btn = $("hm-send");
+  btn.disabled = true;
+  try {
+    const d = await api("host-msg", { text: $("hm-text").value });
+    $("hm-text").value = ""; refresh();
+    msg("ms-msg", "Je bericht " + (d.wait ? `komt na ${d.wait} ${d.wait === 1 ? "bericht" : "berichten"} op de schermen.` : "staat nu op de schermen."));
+  } catch (err) { msg("ms-msg", err.message, true); }
+  btn.disabled = false;
+};
+$("hm-text").onkeydown = e => { if (e.key === "Enter") $("hm-send").click(); };
 $("ph-add").onclick = async () => {
   const btn = $("ph-add");
   btn.disabled = true;

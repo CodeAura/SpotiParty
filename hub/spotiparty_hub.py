@@ -1269,6 +1269,15 @@ class Hub:
             if action == "photo-delete":
                 self.delete_photo(str(b.get("id", "")))
                 return 200, {"album": self.album}
+            if action == "host-msg":
+                # The host's own message, without a photo: no approval, straight into the queue for the screens.
+                text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
+                if not text:
+                    return 400, {"error": "Typ eerst een bericht."}
+                wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
+                name = f"{self.cfg.get('host') or self.cfg.get('name') or 'SpotiParty'} (Host)"
+                self.party.shown.append({"id": secrets.token_hex(4), "voter": "host", "name": name, "text": text, "photo": ""})
+                return 200, {"ok": True, "wait": wait}
             if action == "photo-add":
                 # The host's own photo (from the dashboard, already cut to 4:3 there): straight into the album, and
                 # onto the screens as an approved message, after the ones already waiting.
@@ -1278,7 +1287,8 @@ class Hub:
                 if not pid:
                     return 400, {"error": "Die foto lukte niet. Probeer een andere."}
                 text = sp_party._clean(b.get("text", ""), sp_party.MSG_MAX)
-                name = f"{self.cfg.get('name') or 'SpotiParty'} (Host)"   # the hub's name, e.g. "Woonkamer-pc (Host)"
+                # The host's name if set ("Mike (Host)"), else the hub's name ("Woonkamer-pc (Host)"). Not in notices.
+                name = f"{self.cfg.get('host') or self.cfg.get('name') or 'SpotiParty'} (Host)"
                 self.album.insert(0, {"id": pid, "voter": "", "name": name, "text": text, "at": int(time.time())})
                 self._save_album()
                 wait = len(self.party.shown) + (1 if self.party.msg_now else 0)
