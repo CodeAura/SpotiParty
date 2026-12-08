@@ -356,10 +356,10 @@ const Hub = (() => {
     const PILL = { vote: ["Stem op het laatste nummer van de avond", "Scan de QR-code en kies op je telefoon"],
       chosen: ["Het laatste nummer komt hierna", "Gekozen door de gasten"],
       last: ["Dit is het laatste nummer van de avond", "Daarna gaan we langzaam afronden"],
-      "p-soon": [`Over ${e && e.mins} min grote pauze`, "Nog even genieten"],
-      "p-vote": ["Stem op het laatste nummer voor de pauze", "Scan de QR-code en kies op je telefoon"],
-      "p-chosen": ["Het laatste nummer voor de pauze komt hierna", "Gekozen door de gasten"],
-      "p-last": ["Dit is het laatste nummer voor de pauze", "Daarna gaan we even pauzeren"] };
+      "p-soon": [`Party Break om ${e && e.at} · nog ${e && e.mins} min`, e && e.title ? "Reden: " + e.title : "Nog even genieten"],
+      "p-vote": ["Stem op het laatste nummer voor de Party Break", "Scan de QR-code en kies op je telefoon"],
+      "p-chosen": ["Het laatste nummer voor de Party Break komt hierna", e && e.title ? "Reden: " + e.title : "Gekozen door de gasten"],
+      "p-last": ["Dit is het laatste nummer voor de Party Break", e && e.title ? "Reden: " + e.title : "Daarna begint de Party Break"] };
     pill.hidden = !(e && PILL[e.kind]);
     if (!pill.hidden) {
       pill.querySelector(".t").textContent = PILL[e.kind][0];
@@ -372,7 +372,7 @@ const Hub = (() => {
     endKey = key;
     const pause = e.kind === "pause", card = box.querySelector(".card");
     card.querySelector(".kind > :first-child").outerHTML = Icon.svg(pause ? "coffee" : "party-popper");
-    card.querySelector(".kind span").textContent = pause ? "Feest gepauzeerd" : "Bedankt voor een geweldige avond!";
+    card.querySelector(".kind span").textContent = pause ? "Party Break" : "Bedankt voor een geweldige avond!";
     card.querySelector(".title").textContent = pause ? e.title : "We gaan langzaam afronden.";
     card.querySelector(".text").textContent = pause ? e.text || "" : e.host ? `Bedankt namens ${e.host}` : "";
     card.querySelector(".resume").textContent = pause && e.resume ? `Feest gaat verder om: ${e.resume}` : "";

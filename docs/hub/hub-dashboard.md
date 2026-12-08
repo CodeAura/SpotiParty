@@ -47,7 +47,7 @@ Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een
 | **Spellen** | Alle feestspellen en de stand van de avond |
 | **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |
 | **Sfeer** | Decoratie, Lampen en Gasten-wifi |
-| **Pauze & afsluiten** | Korte pauze, Afsluiten en de grote feestpauze |
+| **Pauze & afsluiten** | Korte pauze, Afsluiten en de Party Break |
 | **Hub** | De naam van de hub, de naam van de host (gasten zien "Feest bij" met die naam), PIN, updates en de back-up |
 
 Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
@@ -111,15 +111,15 @@ Logt hetzelfde account nog eens in, dan krijgt het alleen een nieuwe koppeling; 
 * **💡 Lampen** (met Home Assistant): je lampen doen mee met het feest. Zie [Lampen via Home Assistant](#lampen-via-home-assistant).
 * **💬 Melding**: kies een stijl (gewoon, feest, belangrijk), hoe lang hij blijft staan en op welke schermen.
 * **⏸️ Korte pauze**: kies het aantal minuten en eventueel een eigen tekst. Met **+5 min** verleng je, met **Stoppen** haal je de klok weg. Staat **Muziek pauzeren, en na afloop weer aanzetten** aan (standaard), dan doet de Hub dat via je Spotify-account.
-* **⏳ Afsluiten en grote pauze**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en grote pauze](#afsluiten-en-grote-pauze).
+* **⏳ Afsluiten en Party Break**: rond het feest af met een bedankscherm, of zet het langer stil. Zie [Afsluiten en Party Break](#afsluiten-en-party-break).
 * **📶 Gasten-wifi**: netwerknaam en wachtwoord, en **QR-code op de schermen tonen**. Gebruik een apart gastennetwerk: iedereen die het scherm ziet, kan het wachtwoord lezen.
 * **⚙️ Hub**: de naam van de Hub, een eigen PIN en een [back-up](#back-up).
 
-## Afsluiten en grote pauze
+## Afsluiten en Party Break
 
 ### Afsluiten
 
-Kies in de kaart **Afsluiten en grote pauze** hoe het feest eindigt:
+Kies in de kaart **Afsluiten en Party Break** hoe het feest eindigt:
 
 * **Rustig afronden**: na het laatste nummer fadet de muziek in 20 seconden uit (via je Spotify-account, als het apparaat dat toestaat) en gaan de lampen naar warm wit. Na de **Vertraging na afloop** (0 tot 60 minuten, met de schuif) gaan de lampen terug naar hoe ze voor het feest waren.
 * **Direct afsluiten**: na het laatste nummer stopt de muziek meteen en gaan de lampen meteen terug.
@@ -134,19 +134,19 @@ Klik op **Afsluiten**. Met **Nu bedanken** sla je het wachten op het laatste num
 
 Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! We gaan langzaam afronden.", met "Bedankt namens" de host als je op de pagina Hub een naam voor de host hebt ingevuld, met de winnaar van de avond, het aantal gespeelde nummers, de meest gespeelde artiest, het aantal berichten en foto's, de beste bingospeler, en QR-codes naar het fotoalbum en de afspeellijst (die waar de muziek vandaan komt, of anders die van de spellen). Met **Weghalen** gaat het weg; nog niet teruggezette lampen gaan dan ook terug.
 
-**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een grote pauze plannen. Het is alleen een voorstel: SpotiParty doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
+**Automatische eindtijd**: vul een tijd in en klik **Opslaan**. Vanaf die tijd (tot 6 uur later) staat bovenaan het dashboard de vraag of je wilt afsluiten of een Party Break plannen. Het is alleen een voorstel: SpotiParty doet nooit zelf iets. **Later** verbergt de vraag voor die avond.
 
-### Grote feestpauze
+### Party Break
 
-Voor een pauze van langer dan een uur, bijvoorbeeld als iedereen even naar het café gaat. Vul een **Titel** in (bijvoorbeeld "We zijn bij het Veerhuys, tot half 3"), een **Tweede tekst** en de tijd bij **Feest gaat verder om**, en klik **Grote pauze starten**.
+Voor een pauze van langer dan een uur, bijvoorbeeld als iedereen even naar het café gaat. Vul een **Titel** in (bijvoorbeeld "We zijn bij het Veerhuys, tot half 3"), een **Tweede tekst** en de tijd bij **Feest gaat verder om**, en klik **Party Break starten**.
 
 Net als bij afsluiten komt er eerst een **afronding**:
 
-* **Pauze begint over**: met de schuif kies je hoe lang het nog duurt (standaard 15 minuten, of meteen). Bovenaan de schermen staat dan "Over 15 min grote pauze".
-* **Laatste nummer voor de pauze**: het nummer dat speelt als de tijd om is, een nummer waar de gasten op stemmen, of geen (dan pauzeert het meteen). Op de schermen staat "Dit is het laatste nummer voor de pauze".
-* Wil je niet wachten, klik dan in het dashboard op **Nu pauzeren**. **Stoppen** zet de pauze af voordat hij begint.
+* **Party Break begint om**: de Party Break begint nooit vanzelf. Laat je dit leeg, dan begint hij als jij op **Party Break starten** drukt. Vul je een tijd in, dan begint hij pas op die tijd; bovenaan de schermen staat dan "Party Break om 21:30 · nog 15 min", met daaronder "Reden:" en je titel. Tot die tijd pas je hem in het dashboard aan met **Tijd aanpassen**.
+* **Laatste nummer voor de Party Break**: het nummer dat speelt als de tijd om is, een nummer waar de gasten op stemmen, of geen (dan pauzeert het meteen). Op de schermen staat "Dit is het laatste nummer voor de Party Break".
+* Wil je niet wachten, klik dan in het dashboard op **Nu Party Break**. **Stoppen** zet de pauze af voordat hij begint.
 
-Daarna tonen de schermen "Feest gepauzeerd" met jouw teksten, "Feest gaat verder om: …", het aantal gespeelde nummers, de tussenstand van de spellen en een QR-code naar de foto's. De muziek fadet uit en pauzeert, de lampen gaan naar warm wit.
+Daarna tonen de schermen "Party Break" met jouw teksten, "Feest gaat verder om: …", het aantal gespeelde nummers, de tussenstand van de spellen en een QR-code naar de foto's. De muziek fadet uit en pauzeert, de lampen gaan naar warm wit.
 
 Het feest gaat **alleen** weer verder als jij op **Feest gaat verder** klikt, ook als de tijd al voorbij is. De muziek speelt dan weer en de lampen krijgen weer de kleur van de albumhoes.
 
@@ -156,7 +156,7 @@ Heb je [Home Assistant](https://www.home-assistant.io/)? Dan kan de Hub je lampe
 
 * ze krijgen **de kleur van de albumhoes** van het nummer dat speelt (de belangrijkste kleur; bij een witte hoes koel wit, bij een zwarte of grijze hoes zacht warm wit), en gaan rustig over bij elk nieuw nummer;
 * ze **dimmen** als de muziek gepauzeerd is of tijdens een **Korte pauze**;
-* ze gaan naar **warm wit** bij het bedankscherm (Rustig afronden) en tijdens een **grote pauze**;
+* ze gaan naar **warm wit** bij het bedankscherm (Rustig afronden) en tijdens een **Party Break**;
 * ze **knipperen** bij een bingo, bij de **winnaar van de avond** en om middernacht op oudejaarsavond;
 * bij een nieuwe **melding op het scherm** knipperen ze 2 keer, bij een melding op **Belangrijk** 8 seconden lang.
 

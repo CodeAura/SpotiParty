@@ -667,7 +667,7 @@
     <div class="msg" id="b-msg"></div>
   </section>
   <section id="s-end">
-    <h2><i data-icon="hourglass"></i>Afsluiten en grote pauze</h2>
+    <h2><i data-icon="hourglass"></i>Afsluiten en Party Break</h2>
     <div id="end-live"></div>
     <label>Afsluiten</label>
     <div class="chips" id="e-profile">
@@ -684,27 +684,28 @@
     </select>
     <label for="e-at">Automatische eindtijd</label>
     <input id="e-at" type="time">
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Op die tijd stelt het dashboard voor om af te sluiten of een grote pauze te plannen. Het gebeurt nooit vanzelf.</p>
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">Op die tijd stelt het dashboard voor om af te sluiten of een Party Break te plannen. Het gebeurt nooit vanzelf.</p>
     <div class="row"><button class="go" id="e-start">Afsluiten</button><button id="e-save">Opslaan</button></div>
     <div class="msg" id="e-msg"></div>
-    <label style="margin-top:18px">Grote feestpauze (langer dan een uur)</label>
+    <label style="margin-top:18px">Party Break (langer dan een uur)</label>
     <label for="g-title">Titel</label>
     <input id="g-title" maxlength="80" placeholder="We zijn bij het Veerhuys, tot half 3">
     <label for="g-text">Tweede tekst</label>
     <input id="g-text" maxlength="160" placeholder="Neem je jas mee!">
     <label for="g-resume">Feest gaat verder om</label>
     <input id="g-resume" type="time">
-    <label for="g-lead">Pauze begint over <b id="g-lead-v"></b></label>
-    <input id="g-lead" type="range" min="0" max="60" step="5" value="15" style="padding:0;border:0;background:none;accent-color:var(--accent)">
-    <label for="g-last">Laatste nummer voor de pauze</label>
+    <label for="g-at">Party Break begint om</label>
+    <input id="g-at" type="time">
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 0">Leeg: de Party Break begint als je hieronder op Party Break starten drukt. Met een tijd begint hij pas op die tijd; die kun je tot dan nog aanpassen.</p>
+    <label for="g-last">Laatste nummer voor de Party Break</label>
     <select id="g-last">
       <option value="now">Het nummer dat dan speelt is het laatste</option>
       <option value="vote">Gasten stemmen op het laatste nummer</option>
       <option value="none">Geen: meteen pauzeren</option>
     </select>
     <label class="check"><input type="checkbox" id="g-music" checked> Muziek uitfaden en pauzeren</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Net als bij afsluiten eerst een afronding: de schermen tellen af ("Over 15 min grote pauze"), dan komt het laatste nummer. Daarna tonen de schermen "Feest gepauzeerd" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
-    <div class="row"><button class="go" id="g-start">Grote pauze starten</button></div>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Net als bij afsluiten eerst een afronding: met een begintijd tellen de schermen af ("Party Break om 21:30 · nog 15 min"), dan komt het laatste nummer. Daarna tonen de schermen "Party Break" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
+    <div class="row"><button class="go" id="g-start">Party Break starten</button></div>
     <div class="msg" id="g-msg"></div>
   </section>
   <section id="s-wifi">
@@ -1060,7 +1061,7 @@ const PAGES = [
   { id: "gasten", title: "Gasten", icon: "message-square-text", text: "Berichten, foto's, verzoeknummers en meldingen",
     els: ["s-msgs", "s-notice"] },
   { id: "sfeer", title: "Sfeer", icon: "lightbulb", text: "Versiering, je lampen en de gasten-wifi", els: ["s-decor", "s-lights", "s-wifi"] },
-  { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de grote feestpauze en het bedankscherm",
+  { id: "pauze", title: "Pauze & afsluiten", icon: "coffee", text: "Een korte pauze, de Party Break en het bedankscherm",
     els: ["s-break", "s-end"] },
   { id: "hub", title: "Hub", icon: "settings", text: "Naam, host, PIN, updates en de back-up", els: ["s-hub"] },
 ];
@@ -1803,9 +1804,7 @@ function renderEnd(s) {
     $("e-delay").value = c.delay ?? 10;
     $("e-at").value = c.at || "";
     endHelp();
-    $("g-lead").value = c.pause_lead ?? 15;
     $("g-last").value = c.pause_last || "now";
-    leadText();
   }
   const e = s.end, live = $("end-live");
   const key = e ? e.kind + (e.phase || "") + (e.done ? "d" : "") : "";
@@ -1813,25 +1812,29 @@ function renderEnd(s) {
     live.dataset.key = key;
     const box = (title, text, buttons) => `<div class="live"><div><b>${title}</b>${text}</div>${buttons}</div>`;
     const stop = label => `<button class="bad" id="e-clear">${label}</button>`, now = `<button id="e-now">Nu bedanken</button>`;
-    const pnow = `<button id="e-now">Nu pauzeren</button>`;
+    const pnow = `<button id="e-now">Nu Party Break</button>`;
     live.innerHTML = !e ? "" : e.kind === "pause" && e.phase === "soon"
-      ? box("Grote pauze komt eraan", `Begint om ${new Date(e.until * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}, na het laatste nummer.`, pnow + stop("Stoppen"))
-      : e.kind === "pause" && e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna begint de grote pauze.", pnow + stop("Stoppen"))
-      : e.kind === "pause" && e.phase === "last" ? box("Het laatste nummer voor de pauze speelt", "Daarna begint de grote pauze.", pnow + stop("Stoppen"))
+      ? box("Party Break komt eraan", `Na het laatste nummer. Begint om <input id="e-pat" type="time" value="${new Date(e.until * 1000)
+          .toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}" style="width:auto;padding:4px 8px;margin-left:4px">`,
+        `<button id="e-pat-save">Tijd aanpassen</button>` + pnow + stop("Stoppen"))
+      : e.kind === "pause" && e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna begint de Party Break.", pnow + stop("Stoppen"))
+      : e.kind === "pause" && e.phase === "last" ? box("Het laatste nummer voor de Party Break speelt", "Daarna begint de Party Break.", pnow + stop("Stoppen"))
       : e.kind === "pause"
-      ? box("Feest gepauzeerd", e.resume ? `Gaat verder om ${esc(e.resume)}` : "", `<button class="go" id="e-clear">Feest gaat verder</button>`)
+      ? box("Party Break", e.resume ? `Gaat verder om ${esc(e.resume)}` : "", `<button class="go" id="e-clear">Feest gaat verder</button>`)
       : e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
       : e.phase === "last" ? box("Het laatste nummer speelt", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
       : box("Bedankscherm staat op de schermen", e.done ? "Muziek en lampen zijn terug." : `Over ${e.delay} min gaan de lampen terug.`, stop("Weghalen"));
     if ($("e-clear")) $("e-clear").onclick = () => api("end-clear", {}).then(refresh).catch(x => msg("e-msg", x.message, true));
+    if ($("e-pat-save")) $("e-pat-save").onclick = () => api("bigpause-at", { start: $("e-pat").value })
+      .then(() => { msg("e-msg", "De begintijd is aangepast."); live.dataset.key = ""; refresh(); }).catch(x => msg("e-msg", x.message, true));
     if ($("e-now")) $("e-now").onclick = () => api("end-now", {}).then(refresh).catch(x => msg("e-msg", x.message, true));
   }
   // The end time has come: only a suggestion, nothing happens by itself.
   const due = $("end-due");
   if (due.dataset.at !== (s.end_due || "")) {
     due.dataset.at = s.end_due || "";
-    due.innerHTML = s.end_due ? `<div class="live"><div><b>Het is ${esc(s.end_due)}: tijd om af te ronden?</b>Sluit het feest af of plan een grote pauze.</div>
-      <button class="go" id="due-end">Afsluiten…</button><button id="due-pause">Grote pauze…</button><button id="due-later">Later</button></div>` : "";
+    due.innerHTML = s.end_due ? `<div class="live"><div><b>Het is ${esc(s.end_due)}: tijd om af te ronden?</b>Sluit het feest af of plan een Party Break.</div>
+      <button class="go" id="due-end">Afsluiten…</button><button id="due-pause">Party Break…</button><button id="due-later">Later</button></div>` : "";
     if (s.end_due) {
       $("due-end").onclick = () => goTo("s-end");
       $("due-pause").onclick = () => { goTo("g-title", "center"); setTimeout(() => $("g-title").focus({ preventScroll: true }), 400); };
@@ -1846,8 +1849,6 @@ $("e-profile").onclick = ev => {
   endHelp();
 };
 $("e-delay").oninput = endHelp;
-const leadText = () => { const v = +$("g-lead").value; $("g-lead-v").textContent = v ? v + " min" : "meteen"; };
-$("g-lead").oninput = leadText;
 const endSettings = () => api("end-settings", { profile: endProfile(), delay: +$("e-delay").value, at: $("e-at").value });
 $("e-save").onclick = () => endSettings().then(() => { msg("e-msg", "Opgeslagen."); refresh(); }).catch(x => msg("e-msg", x.message, true));
 $("e-start").onclick = async () => {
@@ -1864,10 +1865,10 @@ $("e-start").onclick = async () => {
 $("g-start").onclick = async () => {
   try {
     const r = await api("bigpause", { title: $("g-title").value, text: $("g-text").value, resume: $("g-resume").value,
-      music: $("g-music").checked, lead: +$("g-lead").value, last: $("g-last").value });
-    msg("g-msg", r.phase === "on" ? "Het feest is gepauzeerd. Druk op Feest gaat verder als iedereen terug is."
-      : r.phase === "soon" ? `Over ${$("g-lead").value} minuten komt het laatste nummer, daarna de pauze.`
-      : r.phase === "vote" ? "De gasten stemmen nu op het laatste nummer voor de pauze." : "Dit is het laatste nummer voor de pauze.");
+      music: $("g-music").checked, start: $("g-at").value, last: $("g-last").value });
+    msg("g-msg", r.phase === "on" ? "De Party Break is begonnen. Druk op Feest gaat verder als iedereen terug is."
+      : r.phase === "soon" ? `Om ${$("g-at").value} komt het laatste nummer, daarna de Party Break.`
+      : r.phase === "vote" ? "De gasten stemmen nu op het laatste nummer voor de Party Break." : "Dit is het laatste nummer voor de Party Break.");
     refresh();
   } catch (x) { msg("g-msg", x.message, true); }
 };
@@ -2002,7 +2003,7 @@ const Tour = (() => {
         <p style="margin-top:8px">Met <b>Uit</b> staan ze weer precies zoals voor het feest.</p>` },
     { el: "s-break", title: "Korte pauze", icon: "coffee",
       text: `<p>Een aftelklok op de schermen, bijvoorbeeld voor een speech of het eten. De muziek kan vanzelf pauzeren en daarna weer verder gaan.</p>` },
-    { el: "s-end", title: "Afsluiten en grote pauze", icon: "hourglass",
+    { el: "s-end", title: "Afsluiten en Party Break", icon: "hourglass",
       text: `<p>Rond het feest af met een bedankscherm op alle schermen, of zet het feest langer stil (bijvoorbeeld als iedereen naar het café gaat). Een eindtijd is alleen een voorstel: het gebeurt nooit vanzelf.</p>` },
     { el: "s-wifi", title: "Gasten-wifi", icon: "wifi",
       text: `<p>Vul je wifi in en zet <b>QR-code op de schermen tonen</b> aan: gasten verbinden dan met één scan. Gebruik liefst een apart gastennetwerk.</p>` },

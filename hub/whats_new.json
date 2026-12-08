@@ -1,16 +1,21 @@
 {
-  "version": "4.4.0",
-  "title": "Nieuw in SpotiParty 4.4.0",
+  "version": "4.5.0",
+  "title": "Nieuw in SpotiParty 4.5.0",
   "items": [
     [
       "coffee",
-      "Afronding voor de grote pauze",
-      "Net als bij afsluiten: de schermen tellen af (standaard 15 minuten), dan komt het laatste nummer voor de pauze. Daarna pas Feest gepauzeerd."
+      "Party Break",
+      "De grote pauze heet nu Party Break. Hij begint nooit vanzelf: jij drukt op Party Break starten, of je kiest een begintijd die je tot dan nog kunt aanpassen."
+    ],
+    [
+      "monitor",
+      "Tijd en reden op de schermen",
+      "Bovenaan de schermen staat hoe laat de Party Break begint, hoeveel minuten nog, en de reden (de titel die je invult)."
     ],
     [
       "list-music",
-      "Laatste nummer voor de pauze",
-      "Kies het nummer dat dan speelt, laat de gasten stemmen, of pauzeer meteen. Met Nu pauzeren sla je het wachten over."
+      "Laatste nummer voor de Party Break",
+      "Kies het nummer dat dan speelt, laat de gasten stemmen, of pauzeer meteen. Met Nu Party Break sla je het wachten over."
     ],
     [
       "monitor",
@@ -31,11 +36,6 @@
       "music",
       "Muziek op het overzicht",
       "Vorige, afspelen of pauzeren en volgende staan nu bij Nu speelt op het overzicht, met de schermen er direct onder."
-    ],
-    [
-      "sliders-horizontal",
-      "Dashboard met pagina's",
-      "Links een zijbalk met Overzicht, Muziek, Spellen, Gasten, Sfeer, Pauze en Hub. Op het overzicht snelle knoppen naar elke pagina."
     ]
   ]
 }

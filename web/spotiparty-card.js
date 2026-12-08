@@ -222,7 +222,7 @@ class SpotiPartyHubCard extends HTMLElement {
       ${left ? `<div class="live">${hubEsc(b.title || "Pauze")}: nog ${left} min <button class="chip" data-a="break-extend">+5 min</button><button class="chip" data-a="break-clear">Stoppen</button></div>`
         : `<div class="chips">${[5, 10, 15, 30].map((m) => `<button class="chip" data-a="break" data-min="${m}">${m} min</button>`).join("")}</div>`}
 
-      <h4>Afsluiten en grote pauze</h4>
+      <h4>Afsluiten en Party Break</h4>
       ${this._end(s)}
 
       <h4>Feestspellen</h4>
@@ -276,7 +276,7 @@ class SpotiPartyHubCard extends HTMLElement {
         <input name="title" maxlength="80" placeholder="Titel, bijv. We zijn bij het Veerhuys" aria-label="Titel">
         <input name="text" maxlength="160" placeholder="Tweede tekst" aria-label="Tweede tekst">
         <input name="resume" type="time" aria-label="Feest gaat verder om" title="Feest gaat verder om">
-        <button class="go" type="submit">Grote pauze</button>
+        <button class="go" type="submit">Party Break</button>
       </form>`;
   }
 
@@ -379,7 +379,7 @@ if (!customElements.get("spotiparty-hub-card")) {
   window.customCards.push({
     type: "spotiparty-hub-card",
     name: "SpotiParty Hub",
-    description: "Bedien je SpotiParty Hub: muziek, meldingen, pauze, afsluiten, grote pauze, feestspellen, slideshow en lampen. Beveiligd met de PIN van de Hub.",
+    description: "Bedien je SpotiParty Hub: muziek, meldingen, pauze, afsluiten, Party Break, feestspellen, slideshow en lampen. Beveiligd met de PIN van de Hub.",
     preview: false,
   });
 }
