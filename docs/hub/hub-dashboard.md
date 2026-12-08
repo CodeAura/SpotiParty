@@ -38,10 +38,19 @@ Open daarna het dashboard op `http://<adres-van-die-computer>:8770`, ook op je t
 
 ## Hoe het dashboard is ingedeeld
 
-Bovenaan staan de **Schermen**, en **Aan de slag** zolang er nog iets te doen is. Op een PC staan daarna **Muziek bedienen**, **Spotify Jam**
-en **Melding op het scherm** naast elkaar, daaronder **Spellen** (twee kolommen breed) en **Berichten & foto's** met
-**Scherm & songtekst**. Rechts staan **Skip-stemmen**, **Decoratie**, **Lampen**, **Korte pauze**, **Gasten-wifi** en **Hub**. Op een
-tablet zijn het twee kolommen, op een telefoon één.
+Links staat een zijbalk met het logo en een knop per pagina (op een telefoon een balk met knoppen onder de titel):
+
+| Pagina | Wat erop staat |
+| --- | --- |
+| **Overzicht** | Wat er speelt, de schermen, gasten, berichten en foto's in cijfers, snelle knoppen naar elke pagina, **De avond in cijfers** (grafieken van de gasten en de gedraaide nummers per minuut, de meest gedraaide artiesten en de punten per gast), de **Schermen** en **Aan de slag** |
+| **Muziek** | Muziek bedienen, Spotify Jam, Scherm & songtekst en Skip-stemmen |
+| **Spellen** | Alle feestspellen en de stand van de avond |
+| **Gasten** | Berichten & foto's, verzoeknummers en Melding op het scherm |
+| **Sfeer** | Decoratie, Lampen en Gasten-wifi |
+| **Pauze & afsluiten** | Korte pauze, Afsluiten en de grote feestpauze |
+| **Hub** | Naam, PIN, updates en de back-up |
+
+Een groen getal bij **Gasten** zegt hoeveel berichten en verzoeken op je wachten. De grafieken vullen zich vanzelf, elke minuut een punt (tot 12 uur terug); **Nieuw feest** begint ze opnieuw.
 
 ## De eerste keer: uitleg en "Aan de slag"
 

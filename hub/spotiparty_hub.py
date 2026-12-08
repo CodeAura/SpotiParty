@@ -294,6 +294,8 @@ class Hub:
                 if won:
                     self._queue(won)
             self._end_tick()
+            with self.lock:
+                self.party.sample()
             time.sleep(1)
 
     def _queue(self, track):

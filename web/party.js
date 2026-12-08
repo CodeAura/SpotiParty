@@ -324,21 +324,19 @@ function parseLrc(stored) {
 
 const lyricEls = [...document.querySelectorAll("#lyrics p")];
 
-/** Where there are no lyrics: soft waves and rising specks in the colour of the cover, so the screen never looks
+/** Where there are no lyrics: soft waves in the colour of the cover, so the screen never looks
  *  empty. It does not hear the music (Spotify plays elsewhere): it just breathes slowly. Still with "reduce motion". */
 const viz = (() => {
   const box = $("lyrics"), cv = document.createElement("canvas"), g = cv.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cv.id = "viz";
   box.prepend(cv);
-  let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = 0, specks = [];
+  let on = false, raf = 0, W = 0, H = 0, D = 1, color = "", colorAt = 0;
   const fit = () => {
     D = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D);
     if (w === W && h === H) return;
     W = cv.width = w; H = cv.height = h;
-    specks = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8,
-      s: .00004 + Math.random() * .00008, p: Math.random() * 6.28 }));
   };
   const draw = (t) => {
     fit();
@@ -350,12 +348,6 @@ const viz = (() => {
     if (W && H) {
       g.globalCompositeOperation = "lighter";
       g.strokeStyle = g.fillStyle = color;
-      // A glow in the middle, breathing.
-      const glow = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .5);
-      glow.addColorStop(0, color); glow.addColorStop(1, "transparent");
-      g.globalAlpha = .1 + .05 * Math.sin(t * .0011);
-      g.fillStyle = glow; g.fillRect(0, 0, W, H);
-      g.fillStyle = color;
       // Waves: thin at the ends, each with its own speed and swell.
       for (let k = 0; k < 6; k++) {
         const amp = H * .22 * (.5 + .5 * Math.sin(t * .0007 + k * 1.7)), f = (1.1 + k * .33) * 6.283 / W;
@@ -369,12 +361,6 @@ const viz = (() => {
           x ? g.lineTo(x, y) : g.moveTo(x, y);
         }
         g.stroke();
-      }
-      // Specks rising slowly and twinkling.
-      for (const p of specks) {
-        if (!calm) { p.y -= p.s * 16; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } }
-        g.globalAlpha = .25 + .35 * (.5 + .5 * Math.sin(t * .002 + p.p));
-        g.beginPath(); g.arc(p.x * W, p.y * H, p.r * D, 0, 6.28); g.fill();
       }
       g.globalAlpha = 1;
       g.globalCompositeOperation = "source-over";

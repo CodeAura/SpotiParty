@@ -1,9 +1,29 @@
 {
-  "version": "4.0.1",
-  "title": "Nieuw in SpotiParty 4.0.1",
+  "version": "4.1.0",
+  "title": "Nieuw in SpotiParty 4.1.0",
   "items": [
     [
-      "calendar",
+      "sliders-horizontal",
+      "Dashboard met pagina's",
+      "Links een zijbalk met Overzicht, Muziek, Spellen, Gasten, Sfeer, Pauze en Hub. Op het overzicht snelle knoppen naar elke pagina."
+    ],
+    [
+      "users",
+      "De avond in cijfers",
+      "Grafieken van het aantal gasten en de gedraaide nummers, de meest gedraaide artiesten en de punten per gast."
+    ],
+    [
+      "images",
+      "Mooiere slideshow",
+      "Elke foto in 4:3 op glas, met de datum erbij en een balkje dat laat zien wanneer de volgende komt."
+    ],
+    [
+      "monitor",
+      "Rustiger ontwerp",
+      "Het dashboard, de gastenpagina en de schermen zijn strakker en rustiger: minder gloed, minder iconen, duidelijkere tekst."
+    ],
+    [
+      "camera",
       "Datum bij elke foto",
       "De slideshow toont bij elke foto wanneer hij in het fotoalbum kwam: de dag en de tijd."
     ],
@@ -21,16 +41,6 @@
       "rocket",
       "Snelle ronde",
       "Na tien seconden drukt de eerste gast op de buzzer en zegt de titel hardop. Jij keurt het goed in het dashboard."
-    ],
-    [
-      "images",
-      "Fotoalbum per dag",
-      "Bekijk de foto's per dag, en laat de slideshow willekeurige foto's van één dag tonen, met de datum erbij. Gasten bewaren een nummer met Dit nummer opslaan in Spotify."
-    ],
-    [
-      "download",
-      "Back-up van je Hub",
-      "Bewaar je instellingen, wifi en foto's in één bestand en zet ze terug op een nieuwe Hub (bij Hub in het dashboard)."
     ]
   ]
 }

@@ -460,16 +460,16 @@ const Hub = (() => {
       if (Motion) {
         Motion.to(f, { x: `${rnd(-1, 1) > 0 ? "" : "-"}40cqw`, y: rnd(-8, 8) + "cqh", rotation: rnd(-25, 25), scale: .8, opacity: 0,
           duration: 1, ease: "power2.in", overwrite: true, onComplete: () => f.remove() });
-      } else { f.className = "out"; setTimeout(() => f.remove(), 1000); }
+      } else { f.className = "glass out"; setTimeout(() => f.remove(), 1000); }
     });
     const f = document.createElement("figure");
-    f.className = Motion ? "g" : FLY[slideI % FLY.length];
-    f.innerHTML = `<img alt=""><figcaption class="glass"><i></i><b></b><span></span></figcaption>`;
+    f.className = "glass " + (Motion ? "g" : FLY[slideI % FLY.length]);
+    f.innerHTML = `<div class="ph"><img alt=""></div><figcaption><div><b></b><span></span></div><i></i></figcaption>`;
     const img = f.querySelector("img");
     img.onload = () => { if (photoErr) photoErr = ""; };
     img.onerror = () => photoFailed(p, src, f);
     img.src = src;
-    // When the photo came in: its date (and time), first, so a long message never cuts it off.
+    // When the photo came in: its date and time, at the right of the white edge (a long message is cut, never the date).
     const at = p.at ? new Date(p.at * 1000) : null;
     f.querySelector("i").textContent = at ? at.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })
       + " · " + at.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -479,6 +479,8 @@ const Hub = (() => {
     const count = box.querySelector(".count");
     count.textContent = `Fotoalbum${albumDay ? " · " + albumDay : ""} · ${slideI + 1} van ${album.length}`;
     box.insertBefore(f, box.querySelector(".head"));
+    const bar = box.querySelector(".prog i");   // the line along the bottom starts over
+    bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; bar.style.animationDuration = SLIDE_MS + "ms";
     if (Motion) slideIn(f, count);
   }
   /** A photo that won't load: ask the Hub why (for the dashboard), skip it, and go straight to the next one. */

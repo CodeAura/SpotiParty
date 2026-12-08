@@ -138,6 +138,7 @@ class Party:
         #                                       winners[{voter, name}], show {name, rank, until}}
         # The evening in numbers, for the thank-you screen and the big pause: songs played, by artist, messages sent.
         self.songs, self.artists, self.msg_count = 0, {}, 0
+        self.history = []                    # [minute, guests here, songs played] for the dashboard's charts
 
     # ---------- songs ----------
     def on_song(self, song_id: str, title: str, artist: str, year: int = 0):
@@ -197,6 +198,7 @@ class Party:
         self.scores = {}
         self.winner_until = 0.0
         self.songs, self.artists, self.msg_count = 0, {}, 0
+        self.history = []
         if self.bingo:
             self.bingo["winners"] = []
 
@@ -210,6 +212,17 @@ class Party:
         return {"songs": self.songs, "artist": max(self.artists, key=self.artists.get) if self.artists else "",
                 "msgs": self.msg_count, "top": top, "winner": top[0][0] if top else "",
                 "bingo": bingo["name"] if bingo and bingo.get("bingo") else ""}
+
+    HISTORY_MAX = 720      # minutes kept for the charts: 12 hours
+
+    def sample(self):
+        """Once a minute: how many guests are here and how many songs have played, for the dashboard's charts."""
+        m = int(time.time() // 60)
+        if self.history and self.history[-1][0] == m:
+            return
+        here = sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S)
+        self.history.append([m, here, self.songs])
+        del self.history[:-self.HISTORY_MAX]
 
     # ---------- skip votes ----------
     GUEST_ACTIVE_S = 30    # a guest page that asked within this long counts as open
@@ -673,6 +686,8 @@ class Party:
                 "vote_needed": self.cfg.get("vote_needed", 3), "vote_need": self.need(), "votes": len(self.voters),
                 "guests_here": sum(1 for t in self.guests_seen.values() if time.time() - t < self.GUEST_ACTIVE_S),
                 "quiz_on": self.quiz_on, "top": self.top(20),
+                "history": self.history, "songs": self.songs, "msg_count": self.msg_count, "guests_total": len(self.names),
+                "artists": sorted(self.artists.items(), key=lambda kv: -kv[1])[:6],
                 "year_on": self.year_on, "buzz_on": self.buzz_on,
                 "buzz": {"who": self.buzz["who"]["name"] if self.buzz["who"] else "", "ok": bool(self.buzz["ok"]),
                          "open": time.time() >= self.buzz["open_at"], "live": self.buzz_live()}
