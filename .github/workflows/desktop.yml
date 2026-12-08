@@ -121,6 +121,14 @@ jobs:
           merge-multiple: true
       - name: The Home Assistant card (HACS looks for it in the release)
         run: cp dist/spotiparty-card.js out/
+      - name: The Hub for servers (Linux, Docker, Proxmox and the Pi install and update from this)
+        run: |
+          mkdir -p pkg/SpotiParty/desktop pkg/SpotiParty/brand
+          cp -R hub web server pi linux LICENSE .dockerignore pkg/SpotiParty/
+          cp desktop/*.py desktop/icon.png pkg/SpotiParty/desktop/
+          cp -R brand/app pkg/SpotiParty/brand/
+          find pkg -name __pycache__ -prune -exec rm -rf {} +
+          tar -czf out/spotiparty-hub.tar.gz -C pkg SpotiParty
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*

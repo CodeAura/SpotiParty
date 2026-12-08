@@ -16,15 +16,20 @@ Heb je [Python 3](https://www.python.org/downloads/)? Dan heb je de app niet nod
 ## De bestanden ophalen
 
 {% tabs %}
-{% tab title="Met Git" %}
+{% tab title="macOS en Linux" %}
 ```bash
-git clone https://github.com/CodeAura/SpotiParty.git
+curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz
 cd SpotiParty
 ```
 {% endtab %}
 
-{% tab title="Als ZIP" %}
-Open [github.com/CodeAura/SpotiParty](https://github.com/CodeAura/SpotiParty), klik op **Code → Download ZIP** en pak het bestand uit.
+{% tab title="Windows" %}
+Download [`spotiparty-hub.tar.gz`](https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz) en pak het uit in een terminal (Windows 10 en 11 hebben `tar` al):
+
+```bat
+tar -xzf spotiparty-hub.tar.gz
+cd SpotiParty
+```
 {% endtab %}
 {% endtabs %}
 

@@ -10,7 +10,7 @@
 #
 # What it does: copies hub/ and web/ to /opt/spotiparty, makes a system user "spotiparty" without a login, and
 # adds the service spotiparty-hub. Settings (PIN, Spotify login, Jam link) are kept in /var/lib/spotiparty.
-# Updates: every night at about 04:30 the timer spotiparty-update checks GitHub for a newer release (a v* tag) and,
+# Updates: every night at about 04:30 the timer spotiparty-update downloads the newest release from GitHub and,
 # if there is one and no music plays, installs it with this script. By hand: sudo spotiparty-update
 set -euo pipefail
 
@@ -21,6 +21,8 @@ UPD=/usr/local/sbin/spotiparty-update
 UPD_SVC=/etc/systemd/system/spotiparty-update.service
 UPD_TIMER=/etc/systemd/system/spotiparty-update.timer
 UPD_PATH=/etc/systemd/system/spotiparty-update.path   # "Nu bijwerken" in the dashboard
+# Every release has the Hub for servers as one file; this link always gives the newest.
+TAR=https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 PORT=8770 FIREWALL=0 UNINSTALL=0 AUTOUPDATE=1
 while [ $# -gt 0 ]; do
@@ -112,17 +114,18 @@ systemctl enable spotiparty-hub >/dev/null
 systemctl restart spotiparty-hub
 
 # ---------- automatic updates ----------
-if [ "$AUTOUPDATE" = 1 ] && command -v git >/dev/null && git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1; then
+if [ "$AUTOUPDATE" = 1 ]; then
   echo "→ Automatische updates (elke nacht rond 04:30)"
   cat > "$UPD" <<EOF
 #!/usr/bin/env bash
-# Made by SpotiParty's server/install.sh: updates the Hub to the newest release on GitHub (the highest v* tag).
+# Made by SpotiParty's server/install.sh: updates the Hub to the newest release on GitHub (its spotiparty-hub.tar.gz).
 # Run by the timer spotiparty-update every night, by "Nu bijwerken" in the dashboard (the Hub drops update-now in
 # its data folder and the path unit starts this), or by hand:  sudo spotiparty-update [--now]
 set -euo pipefail
 SRC="$SRC"
 PORT="$PORT"
 DATA="$DATA"
+TAR="$TAR"
 NOW="\${1:-}"
 # Asked from the dashboard: that is "now", music or not.
 if [ -e "\$DATA/update-now" ]; then rm -f "\$DATA/update-now"; NOW=--now; fi
@@ -135,25 +138,22 @@ status() {
 # A failure says which command failed, in the dashboard too.
 trap 'status error "Bijwerken mislukte bij: \$BASH_COMMAND. Logboek: journalctl -u spotiparty-update"' ERR
 status checking "Zoeken naar een nieuwe versie..."
-# systemd starts this without HOME; and git refuses a folder of another user (cloned by you, run as root) unless
-# it is marked safe. Both only for this run, nothing in your git settings changes.
-export HOME="\${HOME:-/root}" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="\$SRC"
-cd "\$SRC"
 owner="\$(stat -c %u:%g "\$SRC")"
-git fetch -q --tags --force origin
-# sed, not head: head stops reading early, and with pipefail that fails the whole line.
-latest="\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
-[ -n "\$latest" ] || { echo "Geen release gevonden op GitHub."; status error "Geen release gevonden op GitHub."; exit 0; }
-# Only forward: a checkout that already contains this release (or is newer) stays as it is.
-if git merge-base --is-ancestor "\$latest" HEAD; then
-  echo "SpotiParty is bijgewerkt (\$(git describe --tags --always))."
+tmp="\$(mktemp -d)"
+trap 'rm -rf "\$tmp"' EXIT
+# The newest release's Hub files (hub/, web/, server/, ...): one small download from GitHub.
+python3 - "\$TAR" "\$tmp/hub.tar.gz" <<'PY'
+import sys, urllib.request
+urllib.request.urlretrieve(sys.argv[1], sys.argv[2])
+PY
+tar -xzf "\$tmp/hub.tar.gz" -C "\$tmp"
+ver() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("version",""))' "\$1" 2>/dev/null || true; }
+latest="v\$(ver "\$tmp/SpotiParty/hub/whats_new.json")"
+[ "\$latest" != v ] || { echo "Geen release gevonden op GitHub."; status error "Geen release gevonden op GitHub."; exit 0; }
+if [ "\$latest" = "v\$(ver "\$SRC/hub/whats_new.json")" ]; then
+  echo "SpotiParty is bijgewerkt (\$latest)."
   status uptodate "SpotiParty is al bijgewerkt."
   exit 0
-fi
-if [ -n "\$(git status --porcelain --untracked-files=no)" ]; then
-  echo "Er zijn eigen wijzigingen in \$SRC: niet bijgewerkt naar \$latest." >&2
-  status error "Er zijn eigen wijzigingen op de server: niet bijgewerkt."
-  exit 1
 fi
 # Never in the middle of a party: with music playing, the next night.
 if [ "\$NOW" != "--now" ] && command -v python3 >/dev/null && python3 - "\$PORT" <<'PY'
@@ -171,8 +171,10 @@ then
 fi
 echo "SpotiParty bijwerken naar \$latest"
 status installing "Bijwerken naar \$latest... De Hub start zo opnieuw."
-git -c advice.detachedHead=false checkout -q "\$latest"
-chown -R "\$owner" "\$SRC"   # git ran as root: the folder stays its owner's
+rm -rf "\$SRC/hub" "\$SRC/web" "\$SRC/server" "\$SRC/pi" "\$SRC/linux"
+cp -R "\$tmp/SpotiParty/." "\$SRC/"
+chown -R "\$owner" "\$SRC"   # this ran as root: the folder stays its owner's
+rm -rf "\$tmp"
 exec "\$SRC/server/install.sh" --port "\$PORT"
 EOF
   chmod 755 "$UPD"
@@ -217,8 +219,6 @@ elif [ "$AUTOUPDATE" = 0 ]; then
   systemctl disable --now spotiparty-update.timer spotiparty-update.path 2>/dev/null || true
   rm -f "$UPD" "$UPD_SVC" "$UPD_TIMER" "$UPD_PATH"
   systemctl daemon-reload
-else
-  echo "→ Geen automatische updates: deze map is geen git-kloon (installeer met git clone voor updates)."
 fi
 
 if [ "$FIREWALL" = 1 ]; then

@@ -1,7 +1,12 @@
 {
-  "version": "3.20.0",
-  "title": "Nieuw in SpotiParty 3.20.0",
+  "version": "3.20.1",
+  "title": "Nieuw in SpotiParty 3.20.1",
   "items": [
+    [
+      "download",
+      "Nieuwe manier van bijwerken",
+      "Een Hub op een server, in Docker, op Proxmox of op een Raspberry Pi haalt updates nu als één klein bestand bij de release op, in plaats van met git."
+    ],
     [
       "house",
       "Hub-kaart voor Home Assistant",
@@ -21,11 +26,6 @@
       "lightbulb",
       "Trage lampen",
       "Lopen je ledstrips achter, vink dan Trage lampen aan: ze knipperen rustiger, met 5 seconden ertussen."
-    ],
-    [
-      "mic-vocal",
-      "Karaoke",
-      "Zet Karaoke aan onder Scherm & songtekst: elk woord licht even op in de kleur van de hoes als het gezongen wordt."
     ]
   ]
 }

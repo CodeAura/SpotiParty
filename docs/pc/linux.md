@@ -41,7 +41,7 @@ Nu start je SpotiParty in Game Mode uit je bibliotheek.
 
 ## Alleen een scherm, zonder app
 
-Wil je op deze computer alleen een feestscherm, terwijl de Hub ergens anders draait? Dan kan het ook met een klein script, zonder de app. Download de SpotiParty-map (de broncode bij de release, of `git clone`) en start daarin:
+Wil je op deze computer alleen een feestscherm, terwijl de Hub ergens anders draait? Dan kan het ook met een klein script, zonder de app. Haal de SpotiParty-map op met `curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz` en start daarin:
 
 ```bash
 ./linux/install.sh
