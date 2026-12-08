@@ -29,7 +29,7 @@ Werkt op elke Linux met systemd en Python 3.8 of nieuwer: Debian, Ubuntu, Raspbe
 Python installeert het script zelf als het er nog niet is.
 
 ```bash
-curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz
+git clone https://github.com/CodeAura/SpotiParty.git
 cd SpotiParty
 sudo ./server/install.sh
 ```
@@ -66,6 +66,7 @@ release is, en installeert die dan met hetzelfde script. Je instellingen blijven
 * Wat er gebeurde: `journalctl -u spotiparty-update`. Wanneer de volgende keer is: `systemctl list-timers spotiparty-update`.
 * Liever zelf bijwerken? Start het script met `--no-auto-update`.
 
+Dit werkt alleen als je SpotiParty met `git clone` hebt neergezet, zoals hierboven.
 
 **Status en logboek:**
 
@@ -77,7 +78,7 @@ journalctl -u spotiparty-hub -f
 ## Met Docker
 
 ```bash
-curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz
+git clone https://github.com/CodeAura/SpotiParty.git
 cd SpotiParty/server
 docker compose up -d --build
 docker compose logs hub      # het adres; open het en kies je PIN
@@ -90,10 +91,10 @@ het dashboard het goede adres toont. Dat werkt alleen op Linux. Op Docker Deskto
 **Bijwerken:** naast de Hub draait een kleine container `spotiparty-updater`. Staat er een nieuwe versie klaar, dan verschijnt in het dashboard het venster **Update beschikbaar**: druk op **Bijwerken naar …**: de updater haalt de nieuwste release op, bouwt de Hub opnieuw en start hem. Elke nacht rond **04:30** doet hij dat ook vanzelf, behalve als er muziek speelt. De instellingen blijven in het volume `spotiparty-data`.
 
 {% hint style="info" %}
-De updater gebruikt de Docker-socket (`/var/run/docker.sock`) om de Hub opnieuw te bouwen. Daarmee kan hij Docker op deze machine besturen. Wil je dat niet, start dan alleen de Hub met `docker compose up -d --build hub` en werk zelf bij: haal de nieuwste versie op met de `curl`-regel hierboven (in de map boven `SpotiParty`) en draai `docker compose up -d --build hub`.
+De updater gebruikt de Docker-socket (`/var/run/docker.sock`) om de Hub opnieuw te bouwen. Daarmee kan hij Docker op deze machine besturen. Wil je dat niet, start dan alleen de Hub met `docker compose up -d --build hub` en werk zelf bij met `git pull && docker compose up -d --build hub`.
 {% endhint %}
 
-Draaide je de Hub al met Docker vóór 3.11.6? Haal de nieuwe versie één keer zelf op met de `curl`-regel hierboven en `docker compose up -d --build`; daarna staat de updater erbij.
+Draaide je de Hub al met Docker vóór 3.11.6? Haal de nieuwe versie één keer zelf op met `git pull && docker compose up -d --build`; daarna staat de updater erbij.
 
 ## Spotify koppelen op een server
 

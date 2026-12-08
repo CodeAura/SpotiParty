@@ -1,11 +1,11 @@
 {
-  "version": "3.20.2",
-  "title": "Nieuw in SpotiParty 3.20.2",
+  "version": "3.20.3",
+  "title": "Nieuw in SpotiParty 3.20.3",
   "items": [
     [
       "download",
-      "Nieuwe manier van bijwerken",
-      "Een Hub op een server, in Docker, op Proxmox of op een Raspberry Pi haalt updates nu als één klein bestand bij de release op, in plaats van met git."
+      "Bijwerken weer via git",
+      "Een Hub op een server, in Docker, op Proxmox of op een Raspberry Pi werkt zich weer bij met git, zoals vóór 3.20.1. Dat gaat vanzelf."
     ],
     [
       "house",

@@ -56,8 +56,8 @@ bij **Spotify Jam** en klik **Op alle schermen**. Op de tv verschijnt de QR-code
 
 ## Updates
 
-Het scherm komt van de Hub. Werkt de Hub zichzelf bij (de Windows- en Mac-app doen dat vanzelf; een server doet
-dat elke nacht), dan heeft de tv de nieuwe versie zodra je SpotiParty opnieuw opent. De app zelf
+Het scherm komt van de Hub. Werkt de Hub zichzelf bij (de Windows- en Mac-app doen dat vanzelf; op een server met
+`git pull` en het installatiescript), dan heeft de tv de nieuwe versie zodra je SpotiParty opnieuw opent. De app zelf
 hoeft alleen opnieuw als dat in de release-notes staat.
 
 Klaar! Je tv is nu een feestscherm.

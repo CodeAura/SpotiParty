@@ -1,6 +1,6 @@
 #!/bin/sh
 # The "updater" service in server/docker-compose.yml: updates the SpotiParty Hub container to the newest release on
-# GitHub (its spotiparty-hub.tar.gz). It runs next to the Hub with the repository in /src, the Hub's data volume in /data
+# GitHub (the highest v* tag). It runs next to the Hub with the repository in /src, the Hub's data volume in /data
 # and the Docker socket, and:
 #   * every night at about 04:30 (local time): only when no music plays;
 #   * when you press "Bijwerken" in the dashboard (the Hub drops /data/update-now): right away.
@@ -9,11 +9,6 @@ set -u
 DATA=/data
 SRC=/src
 PORT="${PORT:-8770}"
-# Every release has the Hub for servers as one file; this link always gives the newest.
-TAR=https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz
-
-# The version in a whats_new.json (empty when it is missing).
-ver() { sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$1" 2>/dev/null | sed -n 1p; }
 
 status() {
   printf '{"state": "%s", "msg": "%s", "at": %s}\n' "$1" "$2" "$(date +%s)" > "$DATA/update-status.json"
@@ -28,25 +23,23 @@ update() {   # $1: now | night
   status checking "Zoeken naar een nieuwe versie..."
   cd "$SRC" || { status error "De map met SpotiParty ontbreekt in de updater."; return; }
   owner="$(stat -c %u:%g "$SRC")"
-  tmp="$(mktemp -d)"
-  # The newest release's Hub files (hub/, web/, server/, ...): one small download from GitHub.
-  if ! wget -qO "$tmp/hub.tar.gz" "$TAR" || ! tar -xzf "$tmp/hub.tar.gz" -C "$tmp"; then
-    rm -rf "$tmp"; status error "GitHub niet bereikbaar. Probeer het later opnieuw."; return
+  if ! git fetch -q --tags --force origin; then
+    status error "GitHub niet bereikbaar. Probeer het later opnieuw."; return
   fi
-  latest="v$(ver "$tmp/SpotiParty/hub/whats_new.json")"
-  if [ "$latest" = v ]; then rm -rf "$tmp"; status error "Geen release gevonden op GitHub."; return; fi
-  if [ "$latest" = "v$(ver "$SRC/hub/whats_new.json")" ]; then
-    rm -rf "$tmp"; status uptodate "SpotiParty is al bijgewerkt."; return
+  latest="$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
+  if [ -z "$latest" ]; then status error "Geen release gevonden op GitHub."; return; fi
+  if git merge-base --is-ancestor "$latest" HEAD; then
+    chown -R "$owner" .git; status uptodate "SpotiParty is al bijgewerkt."; return
+  fi
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    chown -R "$owner" .git; status error "Er zijn eigen wijzigingen in de SpotiParty-map: niet bijgewerkt."; return
   fi
   if [ "$1" = night ] && playing; then
-    rm -rf "$tmp"; status waiting "Er speelt muziek: $latest komt de volgende nacht, of druk op Bijwerken."; return
+    chown -R "$owner" .git; status waiting "Er speelt muziek: $latest komt de volgende nacht, of druk op Bijwerken."; return
   fi
   status installing "Bijwerken naar $latest... De Hub start zo opnieuw."
-  # Removed first, not overwritten: this script itself is in server/ and sh is still reading it.
-  rm -rf "$SRC/hub" "$SRC/web" "$SRC/server" "$SRC/pi" "$SRC/linux"
-  cp -R "$tmp/SpotiParty/." "$SRC/"
-  rm -rf "$tmp"
-  chown -R "$owner" "$SRC"   # this ran as root here: the folder stays yours
+  git -c advice.detachedHead=false checkout -q "$latest"
+  chown -R "$owner" .   # git ran as root here: the folder stays yours
   # The same Compose project as the Hub (its volume, so the settings, stay).
   project="$(docker inspect spotiparty-hub --format '{{ index .Config.Labels "com.docker.compose.project" }}' 2>/dev/null)"
   if ! docker compose -p "${project:-server}" -f "$SRC/server/docker-compose.yml" up -d --build hub; then
@@ -56,6 +49,24 @@ update() {   # $1: now | night
   exec sh "$0"   # the updater of the new release from now on
 }
 
+git config --global --add safe.directory "$SRC" 2>/dev/null
+
+# Back to git (3.20.3): an updater container made in 3.20.1 or 3.20.2 has no git, and a folder installed or updated
+# with spotiparty-hub.tar.gz then is no git copy (or git still sits on an older release tag). Both are put right here.
+command -v git >/dev/null || apk add --no-cache -q git
+ver="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$SRC/hub/whats_new.json" 2>/dev/null | sed -n 1p)"
+if [ -n "$ver" ] && cd "$SRC"; then
+  at=""
+  [ -d .git ] && at="$(git describe --tags --exact-match HEAD 2>/dev/null)"
+  if [ ! -d .git ] || { [ -n "$at" ] && [ "$at" != "v$ver" ]; }; then
+    echo "Updates weer via git: $SRC wordt een git-kopie van v$ver"
+    owner="$(stat -c %u:%g "$SRC")"
+    git init -q
+    git remote get-url origin >/dev/null 2>&1 || git remote add origin https://github.com/CodeAura/SpotiParty.git
+    git fetch -q --tags --force origin && git -c advice.detachedHead=false checkout -q -f "v$ver"
+    chown -R "$owner" .
+  fi
+fi
 night=""
 echo "SpotiParty-updater: elke nacht rond 04:30, en als het dashboard erom vraagt."
 while true; do

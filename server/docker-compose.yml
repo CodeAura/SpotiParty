@@ -1,7 +1,7 @@
 # The SpotiParty Hub with Docker Compose:
 #   cd server && docker compose up -d --build
 # Updating: "Bijwerken" in the dashboard (Hub -> Updates), every night at about 04:30 by the updater below, or by hand:
-#   download the newest spotiparty-hub.tar.gz over this folder, then: docker compose up -d --build
+#   git pull && docker compose up -d --build   (the settings stay in the volume)
 services:
   hub:
     build:
@@ -29,7 +29,7 @@ services:
     container_name: spotiparty-updater
     restart: unless-stopped
     network_mode: host
-    command: ["sh", "/src/server/docker-updater.sh"]
+    command: ["sh", "-c", "apk add --no-cache -q git && exec sh /src/server/docker-updater.sh"]
     volumes:
       - ..:/src
       - spotiparty-data:/data

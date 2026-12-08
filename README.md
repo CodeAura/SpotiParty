@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[3.20.2](../../releases/tag/v3.20.2)** (nieuwste) | **Onderhoud:** de website en de logo-bestanden staan niet meer in deze repository. In de apps en de Hub verandert er niets. |
+| **[3.20.3](../../releases/tag/v3.20.3)** (nieuwste) | **Bijwerken weer via git:** een Hub op een Linux-server, in Docker, op Proxmox of op een Raspberry Pi werkt zich weer bij met git, zoals vóór 3.20.1. Een Hub op 3.20.1 of 3.20.2 stapt vanzelf over. |
+| [3.20.2](../../releases/tag/v3.20.2) | **Onderhoud:** de website en de logo-bestanden staan niet meer in deze repository. In de apps en de Hub verandert er niets. |
 | [3.20.1](../../releases/tag/v3.20.1) | **Bijwerken zonder git:** een Hub op een Linux-server, in Docker, op Proxmox of op een Raspberry Pi haalt updates nu als één klein bestand (`spotiparty-hub.tar.gz`) bij de release op. Installeren gaat ook zo, zie [Linux-server](docs/hub/linux-server.md). |
 | [3.20.0](../../releases/tag/v3.20.0) | **Hub-kaart voor Home Assistant:** bedien de Hub vanuit Home Assistant, in de kleuren van het Hub-dashboard: muziek, meldingen, pauzes, spellen, slideshow en lampen. De kaart is beveiligd met de PIN van je Hub. Zie [Extra's](docs/home-assistant/extras.md). |
 | [3.19.1](../../releases/tag/v3.19.1) | **Slideshow bij pauze:** het fotoalbum komt alleen nog in beeld als de muziek gepauzeerd is of tijdens een pauze, of als je in het dashboard op Slideshow nu tonen klikt. Ook als je Spotify alleen op het scherm hebt gekoppeld. Nieuw bij de lampen: Trage lampen, voor ledstrips die achterlopen. |
@@ -309,11 +310,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (3.20.2)**](../../releases/latest):
+Download bij de nieuwste [**Release (3.20.3)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-3.20.2.exe`](../../releases/download/v3.20.2/SpotiParty-Setup-3.20.2.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-3.20.3.exe`](../../releases/download/v3.20.3/SpotiParty-Setup-3.20.3.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder
@@ -373,7 +374,7 @@ Een Raspberry Pi 4 of 5 aan een tv of beamer is een prima vast feestscherm, en k
 **Raspberry Pi OS (64-bit) met desktop** nodig, Bookworm of nieuwer, met automatisch inloggen aan.
 
 ```bash
-curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz
+git clone https://github.com/CodeAura/SpotiParty.git
 cd SpotiParty
 sudo ./pi/install.sh
 sudo reboot
@@ -387,7 +388,7 @@ sudo reboot
 | Een eigen naam in het dashboard | `sudo ./pi/install.sh --name "Keuken"` |
 | Verwijderen | `sudo ./pi/install.sh --uninstall` |
 
-Bijwerken: haal de nieuwste versie op met dezelfde `curl`-regel en draai `sudo ./pi/install.sh` opnieuw; je instellingen blijven bewaard. Meer in
+Bijwerken: `git pull` en `sudo ./pi/install.sh` opnieuw; je instellingen blijven bewaard. Meer in
 [docs/raspberry-pi](docs/raspberry-pi/README.md).
 
 ---

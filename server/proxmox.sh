@@ -22,12 +22,12 @@
 #   --no-auto-update  no nightly update to the newest release inside the container
 #
 # What it does: downloads the newest Debian template if needed, makes an unprivileged container that starts with
-# Proxmox, installs Python, curl and sudo in it, downloads SpotiParty (the newest release) and runs server/install.sh there.
+# Proxmox, installs git, Python and sudo in it, clones SpotiParty (the newest release) and runs server/install.sh there.
 # The container gets its own address on your network, so TVs and phones find the Hub like any other computer.
 # Every step's output goes to /tmp/spotiparty-proxmox.log. Remove the container with:  pct stop <ctid> && pct destroy <ctid>
 set -euo pipefail
 
-TAR=https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz
+REPO=https://github.com/CodeAura/SpotiParty.git
 CTID="" HOSTNAME_CT=spotiparty STORAGE="" BRIDGE=vmbr0 IP=dhcp GW="" VLAN="" MEMORY=512 DISK=4 CORES=1 PORT=8770
 AUTOUPDATE=1
 ASK=1; [ $# -eq 0 ] || ASK=0   # no options: ask (when there is a terminal)
@@ -283,8 +283,10 @@ step "Internet bereiken" dns
 # ---------- SpotiParty in the container ----------
 run() { pct exec "$CTID" -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive bash -c "$1"; }
 # sudo too: the handleiding's commands (sudo spotiparty-update ...) work in the container as they are.
-step "Python, curl en sudo installeren" run "apt-get update -qq && apt-get install -y -qq python3 curl ca-certificates sudo"
-step "SpotiParty ophalen (de nieuwste release)" run "mkdir -p /usr/local/src && curl -fsSL $TAR | tar -xz -C /usr/local/src"
+step "Git, Python en sudo installeren" run "apt-get update -qq && apt-get install -y -qq git python3 ca-certificates sudo"
+step "SpotiParty ophalen (de nieuwste release)" run "git clone -q $REPO /usr/local/src/SpotiParty && cd /usr/local/src/SpotiParty \
+  && latest=\$(git tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p) \
+  && { [ -z \"\$latest\" ] || git -c advice.detachedHead=false checkout -q \"\$latest\"; }"
 OPTS="--port $PORT"
 [ "$AUTOUPDATE" = 1 ] || OPTS="$OPTS --no-auto-update"
 step "De Hub installeren en starten" run "/usr/local/src/SpotiParty/server/install.sh $OPTS"
@@ -293,7 +295,7 @@ ADDR="$(pct exec "$CTID" -- hostname -I 2>/dev/null | awk '{print $1}')"
 [ -n "$ADDR" ] || ADDR="<adres-van-container-$CTID>"
 # The real address in the container's notes in Proxmox (Summary).
 pct set "$CTID" --description "SpotiParty Hub: http://$ADDR:$PORT/ (https://github.com/CodeAura/SpotiParty)" >/dev/null 2>&1 || true
-VERSION="$(pct exec "$CTID" -- python3 -c 'import json; print("v" + json.load(open("/usr/local/src/SpotiParty/hub/whats_new.json"))["version"])' 2>/dev/null || true)"
+VERSION="$(pct exec "$CTID" -- git -C /usr/local/src/SpotiParty describe --tags --always 2>/dev/null || true)"
 
 echo
 printf '  %s %sDe SpotiParty Hub draait!%s  %s%s%s\n\n' "$OK" "$GN$BD" "$CL" "$DM" "${VERSION:-}" "$CL"

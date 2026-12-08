@@ -11,12 +11,11 @@ Een Raspberry Pi aan een tv of beamer is een prima vast feestscherm. Hij start S
 
 * Een **Raspberry Pi 4 of 5** (een Pi 3 werkt, maar trager) met **Raspberry Pi OS (64-bit) met desktop**, Bookworm of nieuwer.
 * Automatisch inloggen aan (standaard bij Raspberry Pi OS; anders `sudo raspi-config` → **System Options → Boot / Auto Login → Desktop Autologin**).
-* Internet op de Pi: de installatie haalt SpotiParty op van GitHub.
+* De SpotiParty-map op de Pi, bijvoorbeeld via een USB-stick of `git clone`.
 
 ## Installeren
 
 ```bash
-curl -fsSL https://github.com/CodeAura/SpotiParty/releases/latest/download/spotiparty-hub.tar.gz | tar -xz
 cd SpotiParty
 sudo ./pi/install.sh
 sudo reboot
@@ -51,4 +50,4 @@ Op het scherm zelf hoef je meestal niets in te stellen. Wil je een Home Assistan
 | Hub (dashboard op `:8770`) | dienst `spotiparty-hub`, instellingen in `/var/lib/spotiparty` |
 | Chromium op volledig scherm | `~/.config/autostart/spotiparty.desktop` |
 
-Bijwerken: haal de nieuwste versie op met dezelfde `curl`-regel als bij het installeren en draai `sudo ./pi/install.sh` opnieuw. Je instellingen blijven bewaard.
+Bijwerken: haal de nieuwe versie op (`git pull` in de SpotiParty-map) en draai `sudo ./pi/install.sh` opnieuw. Je instellingen blijven bewaard.

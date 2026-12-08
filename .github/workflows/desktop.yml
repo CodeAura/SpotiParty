@@ -121,7 +121,9 @@ jobs:
           merge-multiple: true
       - name: The Home Assistant card (HACS looks for it in the release)
         run: cp dist/spotiparty-card.js out/
-      - name: The Hub for servers (Linux, Docker, Proxmox and the Pi install and update from this)
+      # Only for Hubs on 3.20.1 and 3.20.2: their updater downloads this file. From 3.20.3 servers update with git
+      # again; this step can go once those Hubs have moved on (a few releases after 3.20.3).
+      - name: The Hub for servers on 3.20.1 and 3.20.2
         run: |
           mkdir -p pkg/SpotiParty/desktop pkg/SpotiParty/brand
           cp -R hub web server pi linux LICENSE .dockerignore pkg/SpotiParty/
