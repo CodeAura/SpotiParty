@@ -694,8 +694,16 @@
     <input id="g-text" maxlength="160" placeholder="Neem je jas mee!">
     <label for="g-resume">Feest gaat verder om</label>
     <input id="g-resume" type="time">
+    <label for="g-lead">Pauze begint over <b id="g-lead-v"></b></label>
+    <input id="g-lead" type="range" min="0" max="60" step="5" value="15" style="padding:0;border:0;background:none;accent-color:var(--accent)">
+    <label for="g-last">Laatste nummer voor de pauze</label>
+    <select id="g-last">
+      <option value="now">Het nummer dat dan speelt is het laatste</option>
+      <option value="vote">Gasten stemmen op het laatste nummer</option>
+      <option value="none">Geen: meteen pauzeren</option>
+    </select>
     <label class="check"><input type="checkbox" id="g-music" checked> Muziek uitfaden en pauzeren</label>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">De schermen tonen "Feest gepauzeerd" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Net als bij afsluiten eerst een afronding: de schermen tellen af ("Over 15 min grote pauze"), dan komt het laatste nummer. Daarna tonen de schermen "Feest gepauzeerd" met het aantal nummers, de tussenstand en een QR-code naar de foto's. De lampen gaan naar warm wit. Het feest gaat alleen verder als jij hier op Feest gaat verder drukt.</p>
     <div class="row"><button class="go" id="g-start">Grote pauze starten</button></div>
     <div class="msg" id="g-msg"></div>
   </section>
@@ -1795,6 +1803,9 @@ function renderEnd(s) {
     $("e-delay").value = c.delay ?? 10;
     $("e-at").value = c.at || "";
     endHelp();
+    $("g-lead").value = c.pause_lead ?? 15;
+    $("g-last").value = c.pause_last || "now";
+    leadText();
   }
   const e = s.end, live = $("end-live");
   const key = e ? e.kind + (e.phase || "") + (e.done ? "d" : "") : "";
@@ -1802,7 +1813,12 @@ function renderEnd(s) {
     live.dataset.key = key;
     const box = (title, text, buttons) => `<div class="live"><div><b>${title}</b>${text}</div>${buttons}</div>`;
     const stop = label => `<button class="bad" id="e-clear">${label}</button>`, now = `<button id="e-now">Nu bedanken</button>`;
-    live.innerHTML = !e ? "" : e.kind === "pause"
+    const pnow = `<button id="e-now">Nu pauzeren</button>`;
+    live.innerHTML = !e ? "" : e.kind === "pause" && e.phase === "soon"
+      ? box("Grote pauze komt eraan", `Begint om ${new Date(e.until * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}, na het laatste nummer.`, pnow + stop("Stoppen"))
+      : e.kind === "pause" && e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna begint de grote pauze.", pnow + stop("Stoppen"))
+      : e.kind === "pause" && e.phase === "last" ? box("Het laatste nummer voor de pauze speelt", "Daarna begint de grote pauze.", pnow + stop("Stoppen"))
+      : e.kind === "pause"
       ? box("Feest gepauzeerd", e.resume ? `Gaat verder om ${esc(e.resume)}` : "", `<button class="go" id="e-clear">Feest gaat verder</button>`)
       : e.phase === "vote" ? box("Gasten stemmen op het laatste nummer", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
       : e.phase === "last" ? box("Het laatste nummer speelt", "Daarna komt het bedankscherm.", now + stop("Stoppen"))
@@ -1830,6 +1846,8 @@ $("e-profile").onclick = ev => {
   endHelp();
 };
 $("e-delay").oninput = endHelp;
+const leadText = () => { const v = +$("g-lead").value; $("g-lead-v").textContent = v ? v + " min" : "meteen"; };
+$("g-lead").oninput = leadText;
 const endSettings = () => api("end-settings", { profile: endProfile(), delay: +$("e-delay").value, at: $("e-at").value });
 $("e-save").onclick = () => endSettings().then(() => { msg("e-msg", "Opgeslagen."); refresh(); }).catch(x => msg("e-msg", x.message, true));
 $("e-start").onclick = async () => {
@@ -1845,8 +1863,11 @@ $("e-start").onclick = async () => {
 };
 $("g-start").onclick = async () => {
   try {
-    await api("bigpause", { title: $("g-title").value, text: $("g-text").value, resume: $("g-resume").value, music: $("g-music").checked });
-    msg("g-msg", "Het feest is gepauzeerd. Druk op Feest gaat verder als iedereen terug is.");
+    const r = await api("bigpause", { title: $("g-title").value, text: $("g-text").value, resume: $("g-resume").value,
+      music: $("g-music").checked, lead: +$("g-lead").value, last: $("g-last").value });
+    msg("g-msg", r.phase === "on" ? "Het feest is gepauzeerd. Druk op Feest gaat verder als iedereen terug is."
+      : r.phase === "soon" ? `Over ${$("g-lead").value} minuten komt het laatste nummer, daarna de pauze.`
+      : r.phase === "vote" ? "De gasten stemmen nu op het laatste nummer voor de pauze." : "Dit is het laatste nummer voor de pauze.");
     refresh();
   } catch (x) { msg("g-msg", x.message, true); }
 };

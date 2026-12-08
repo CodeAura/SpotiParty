@@ -79,7 +79,8 @@ wat over het scherm heen komt, is van glas over dezelfde wazige hoes.
 
 | Versie | Wat er veranderde |
 |---|---|
-| **[4.3.0](../../releases/tag/v4.3.0)** (nieuwste) | Bij Schermen ruimt Offline vergeten alle schermen op die niet meer aan staan. Het bedankscherm zegt "Bedankt namens" de host. |
+| **[4.4.0](../../releases/tag/v4.4.0)** (nieuwste) | De grote pauze krijgt een afronding zoals afsluiten: de schermen tellen af (standaard 15 minuten), dan komt het laatste nummer voor de pauze, daarna Feest gepauzeerd. |
+| [4.3.0](../../releases/tag/v4.3.0) | Bij Schermen ruimt Offline vergeten alle schermen op die niet meer aan staan. Het bedankscherm zegt "Bedankt namens" de host. |
 | [4.2.0](../../releases/tag/v4.2.0) | Vul in het Hub-dashboard de naam van de host in: gasten zien dan "Feest bij" met die naam op de gastenpagina en in het fotoalbum. |
 | [4.1.1](../../releases/tag/v4.1.1) | Op het overzicht van het Hub-dashboard bedien je de muziek (vorige, afspelen/pauze, volgende) en zie je meteen de schermen. |
 | [4.1.0](../../releases/tag/v4.1.0) | Het Hub-dashboard heeft pagina's met een zijbalk en een overzicht met grafieken (gasten, gedraaide nummers, artiesten, punten). De slideshow toont elke foto in 4:3 op glas. Dashboard, gastenpagina en schermen hebben een rustiger ontwerp. |
@@ -317,11 +318,11 @@ spel aan, dan leidt de QR-code op de schermen daarheen. Uitleg per spel: [Feests
 
 ### Windows-app (aanbevolen)
 
-Download bij de nieuwste [**Release (4.3.0)**](../../releases/latest):
+Download bij de nieuwste [**Release (4.4.0)**](../../releases/latest):
 
 | Bestand | Installeren |
 |---|---|
-| [`SpotiParty-Setup-4.3.0.exe`](../../releases/download/v4.3.0/SpotiParty-Setup-4.3.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
+| [`SpotiParty-Setup-4.4.0.exe`](../../releases/download/v4.4.0/SpotiParty-Setup-4.4.0.exe) | Voor **Windows 10/11** (64-bit). Dubbelklik en volg de stappen. SpotiParty komt in het Startmenu en, als je dat aanvinkt, op je bureaublad. Er zijn geen beheerdersrechten nodig. Verwijderen gaat via **Instellingen → Apps**. |
 
 SpotiParty start de Hub en opent het SpotiParty-venster: wat er speelt, het adres en de **PIN** van het dashboard, en
 de knoppen **Scherm openen** en **Dashboard**. Met **Scherm openen** komt het feestscherm in een eigen venster, zonder

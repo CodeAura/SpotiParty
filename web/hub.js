@@ -355,7 +355,11 @@ const Hub = (() => {
     const box = $("ending"), pill = $("lastpill");
     const PILL = { vote: ["Stem op het laatste nummer van de avond", "Scan de QR-code en kies op je telefoon"],
       chosen: ["Het laatste nummer komt hierna", "Gekozen door de gasten"],
-      last: ["Dit is het laatste nummer van de avond", "Daarna gaan we langzaam afronden"] };
+      last: ["Dit is het laatste nummer van de avond", "Daarna gaan we langzaam afronden"],
+      "p-soon": [`Over ${e && e.mins} min grote pauze`, "Nog even genieten"],
+      "p-vote": ["Stem op het laatste nummer voor de pauze", "Scan de QR-code en kies op je telefoon"],
+      "p-chosen": ["Het laatste nummer voor de pauze komt hierna", "Gekozen door de gasten"],
+      "p-last": ["Dit is het laatste nummer voor de pauze", "Daarna gaan we even pauzeren"] };
     pill.hidden = !(e && PILL[e.kind]);
     if (!pill.hidden) {
       pill.querySelector(".t").textContent = PILL[e.kind][0];

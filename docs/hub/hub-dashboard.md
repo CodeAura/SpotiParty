@@ -140,7 +140,13 @@ Het **bedankscherm** staat op alle schermen: "Bedankt voor een geweldige avond! 
 
 Voor een pauze van langer dan een uur, bijvoorbeeld als iedereen even naar het café gaat. Vul een **Titel** in (bijvoorbeeld "We zijn bij het Veerhuys, tot half 3"), een **Tweede tekst** en de tijd bij **Feest gaat verder om**, en klik **Grote pauze starten**.
 
-De schermen tonen "Feest gepauzeerd" met jouw teksten, "Feest gaat verder om: …", het aantal gespeelde nummers, de tussenstand van de spellen en een QR-code naar de foto's. De muziek fadet uit en pauzeert, de lampen gaan naar warm wit.
+Net als bij afsluiten komt er eerst een **afronding**:
+
+* **Pauze begint over**: met de schuif kies je hoe lang het nog duurt (standaard 15 minuten, of meteen). Bovenaan de schermen staat dan "Over 15 min grote pauze".
+* **Laatste nummer voor de pauze**: het nummer dat speelt als de tijd om is, een nummer waar de gasten op stemmen, of geen (dan pauzeert het meteen). Op de schermen staat "Dit is het laatste nummer voor de pauze".
+* Wil je niet wachten, klik dan in het dashboard op **Nu pauzeren**. **Stoppen** zet de pauze af voordat hij begint.
+
+Daarna tonen de schermen "Feest gepauzeerd" met jouw teksten, "Feest gaat verder om: …", het aantal gespeelde nummers, de tussenstand van de spellen en een QR-code naar de foto's. De muziek fadet uit en pauzeert, de lampen gaan naar warm wit.
 
 Het feest gaat **alleen** weer verder als jij op **Feest gaat verder** klikt, ook als de tijd al voorbij is. De muziek speelt dan weer en de lampen krijgen weer de kleur van de albumhoes.
 
